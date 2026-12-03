@@ -258,10 +258,11 @@
     ],
     "primaryCta": "Conversar sobre um projeto com contexto semelhante",
     "visualThesis": "Portfólio editorial da Custom Mind: tipografia expressiva, imagens reais amplas e narrativa direta. Acento roxo e fundos da marca, com identidade de cada trabalho nas imagens.",
-    "signature": "Sequência editorial estática de projetos com fotografia e arte reais.",
+    "signature": "As três coleções abrem com uma colagem de imagens reais que levam diretamente aos projetos. Nas histórias individuais, a fotografia acompanha o relato da entrega.",
     "supportingInteractions": [
       "Feedback discreto de links",
-      "Navegação por âncoras nas histórias"
+      "Navegação por âncoras nas histórias",
+      "Os recortes se alinham ao passar o ponteiro ou focar um link da colagem. No toque ou com movimento reduzido, as peças já aparecem alinhadas."
     ],
     "mobileFallback": "Fluxo vertical, imagens responsivas e metadados em duas colunas ou uma coluna.",
     "reducedMotion": "Conteúdo integralmente estático, sem dependência de animação.",
