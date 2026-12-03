@@ -1,9 +1,21 @@
 {
   "schemaVersion": 1,
+  "collages": {
+    "all": ["livia-lopes", "games-retro", "jade"],
+    "clientes": ["livia-lopes", "joias-leopoldina", "auto-eletrica-avelar"],
+    "produtos": ["games-retro", "jade", "zuri"]
+  },
   "updatedAt": "2026-11-24",
   "projects": [
     {
       "slug": "livia-lopes",
+      "collageImage": {
+        "src": "/assets/img/clients/livia/livia.webp",
+        "alt": "Retrato de Lívia Lopes",
+        "width": 640,
+        "height": 960,
+        "position": "50% 22%"
+      },
       "name": "Lívia Lopes",
       "kind": "Site profissional",
       "services": [
@@ -97,6 +109,13 @@
     },
     {
       "slug": "joias-leopoldina",
+      "collageImage": {
+        "src": "/assets/img/portfolio/joias-leopoldina.webp",
+        "alt": "Colar com pingente azul da Joias Leopoldina",
+        "width": 540,
+        "height": 540,
+        "position": "50% 50%"
+      },
       "name": "Joias Leopoldina",
       "kind": "Identidade e presença digital",
       "services": [
@@ -181,6 +200,13 @@
     },
     {
       "slug": "auto-eletrica-avelar",
+      "collageImage": {
+        "src": "/assets/img/portfolio/auto-eletrica-avelar.webp",
+        "alt": "Fachada amarela da oficina Avelar",
+        "width": 576,
+        "height": 513,
+        "position": "50% 28%"
+      },
       "img": "/assets/img/clients/avelar/fachada.webp",
       "alt": "Fachada da Auto Elétrica Avelar em Passos",
       "caption": "Fachada e identidade reais da Auto Elétrica Avelar.",
@@ -725,6 +751,13 @@
     },
     {
       "slug": "jade",
+      "collageImage": {
+        "src": "/assets/img/portfolio/jade.webp",
+        "alt": "Detalhe da tela de boas-vindas da Jade",
+        "width": 640,
+        "height": 292,
+        "position": "90% 38%"
+      },
       "name": "Jade",
       "kind": "Atendimento com IA · Produto próprio",
       "category": "produtos",
@@ -789,6 +822,13 @@
     },
     {
       "slug": "zuri",
+      "collageImage": {
+        "src": "/assets/img/portfolio/zuri.webp",
+        "alt": "Painel de contas do Zuri",
+        "width": 600,
+        "height": 381,
+        "position": "14% 22%"
+      },
       "name": "Zuri",
       "kind": "Assistente operacional · Produto próprio",
       "category": "produtos",
@@ -1009,6 +1049,13 @@
     },
     {
       "slug": "games-retro",
+      "collageImage": {
+        "src": "/assets/img/clients/games-retro/faisca-640.webp",
+        "alt": "Arte do jogo Faísca Arcade",
+        "width": 640,
+        "height": 427,
+        "position": "24% 46%"
+      },
       "name": "Games Retrô",
       "kind": "Plataforma e jogo · Projeto próprio",
       "services": [

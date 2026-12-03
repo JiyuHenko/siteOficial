@@ -36,7 +36,7 @@ async function syncPortfolio() {
     if(!p.deliveries?.length || !p.outcomes?.length || !p.services?.length) throw new Error('Missing project content: '+p.slug);
     for(const metric of p.metrics || []) if(!metric.source || !metric.asOf) throw new Error('Metric needs source and date: '+p.slug);
     for(const u of [p.officialUrl,...(p.evidence||[]).map(x=>x.url)].filter(Boolean)) publicUrl(u);
-    for(const img of [p.image,p.secondaryImage].filter(Boolean)) {
+    for(const img of [p.image,p.secondaryImage,p.collageImage].filter(Boolean)) {
       if(!img.src.startsWith('/assets/') || !fs.existsSync(path.join(root,img.src.slice(1)))) throw new Error('Missing local project image: '+p.slug);
       if(!img.alt || !img.width || !img.height) throw new Error('Image needs alt and dimensions: '+p.slug);
     }
@@ -102,9 +102,23 @@ ${p.image?`<a class="folio-catalog-image" href="${caseUrl(p)}" aria-label="Conhe
   }
   const categorySections = `<section class="folio-collections"><div class="container folio-collections-grid">${Object.entries(categories).map(([key,c])=>`<a class="folio-collection" href="/portfolio/${key}"><p class="folio-label">Portfólio ${c.name}</p><h2>${key==='clientes'?'Trabalhos para cada negócio.':'Produtos, ferramentas e novas ideias.'}</h2><p>${key==='clientes'?'Identidade, presença digital e software a partir de contextos reais.':'Soluções próprias e frentes experimentais, com escopo e estágio identificados.'}</p><span class="folio-inline-link">Explorar ${c.name.toLowerCase()}</span></a>`).join('')}</div></section>`;
   const featured = (data.featured || ['livia-lopes','joias-leopoldina','games-retro']).map(slug=>data.projects.find(p=>p.slug===slug)).filter(Boolean);
-  const listBody = `<section class="folio-hero"><div class="container"><p class="folio-label">Portfólio Custom Mind</p>
-<h1>Projetos reais.<br><span>O trabalho por trás de cada entrega.</span></h1>
-<div class="folio-intro"><p>Conheça o contexto, as escolhas e o que construímos. Projetos para clientes, produtos próprios e experiências digitais têm espaço nesta coleção.</p><p class="folio-intro-note">Explore o trabalho por cliente ou por produto. Cada história apresenta a nossa participação, seu escopo e os caminhos disponíveis para conhecê-la.</p></div>${nav('all')}</div></section>
+  function portfolioHero(key, label, heading, description) {
+    const tiles = data.collages[key].map((slug, index) => {
+      const project = data.projects.find(p => p.slug === slug);
+      if (!project?.collageImage || (key !== 'all' && key !== project.category)) {
+        throw new Error(`Invalid collage selection for ${key}: ${slug}`);
+      }
+      const img = project.collageImage;
+      return `<a class="folio-tile" href="${caseUrl(project)}">
+<img src="${esc(img.src)}" width="${img.width}" height="${img.height}" alt="" decoding="async"${index === 0 ? ' fetchpriority="high"' : ''}${img.position ? ` style="object-position:${esc(img.position)}"` : ''}>
+<span class="folio-tile-caption">${esc(project.name)}<span aria-hidden="true">↗</span></span></a>`;
+    });
+    return `<section class="folio-hero folio-hero--collage"><div class="container folio-hero-layout">
+<div class="folio-hero-copy"><p class="folio-label">${esc(label)}</p><h1>${heading}</h1>
+<p class="folio-hero-description">${esc(description)}</p>${nav(key)}</div>
+<nav class="folio-collage" aria-label="Seleção de projetos">${tiles.join('\n')}</nav></div></section>`;
+  }
+  const listBody = `${portfolioHero('all', 'Portfólio Custom Mind', 'Projetos reais.<br><span>O trabalho por trás de cada entrega.</span>', 'Conheça os sites, sistemas e produtos que criamos. Em cada projeto, contamos o que motivou o trabalho e o que foi entregue.')}
 ${categorySections}
 <section class="folio-projects" aria-label="Projetos em destaque"><div class="container">${featured.map(p=>`<article class="folio-project${p.image ? '' : ' folio-project--text'}">${p.image ? `<a class="folio-project-image" href="${caseUrl(p)}" aria-label="Conhecer o projeto ${esc(p.name)}">${image(p.image)}</a>` : ''}<div><p class="folio-project-kind">${esc(p.kind)}</p><h2><a href="${caseUrl(p)}">${esc(p.name)}</a></h2><p class="folio-project-summary">${esc(p.summary)}</p><div class="folio-project-links"><a class="btn btn-dark" href="${caseUrl(p)}">Conhecer o projeto</a>${p.officialUrl?`<a href="${esc(p.officialUrl)}" target="_blank" rel="noopener">Visitar site publicado</a>`:''}</div></div></article>`).join('\n')}</div></section>
 <section class="folio-services"><div class="container"><h2>Do projeto à sua necessidade.</h2><div class="folio-service-links">${links(site.solutions.map(x=>({label:x.name,url:x.url})))}</div><p>Conheça também os negócios e seus canais oficiais na <a class="folio-inline-link" href="/clientes/">área de clientes.</a></p></div></section>`;
@@ -112,7 +126,8 @@ ${categorySections}
   outputs.set('portfolio/index.html',page({title:'Portfólio de clientes e produtos | Custom Mind',description:'Conheça os trabalhos da Custom Mind: projetos para clientes, produtos próprios e ferramentas, com contexto, entregas e evidências.',url:'/portfolio/',body:listBody,schema:[collectionSchema('Portfólio Custom Mind','/portfolio/',data.projects),breadcrumbSchema()]}));
   for(const [key,c] of Object.entries(categories)) {
     const projects = data.projects.filter(p=>p.category===key);
-    const body = `<section class="folio-hero"><div class="container"><p class="folio-label">Portfólio ${c.name}</p><h1>${esc(c.title)}</h1><div class="folio-intro"><p>${esc(c.intro)}</p><p class="folio-intro-note">${key==='clientes'?'Cada case descreve o escopo do trabalho e a participação da Custom Mind.':'Os estágios ajudam a conhecer cada iniciativa: produtos, ferramentas, protótipos e projetos em desenvolvimento.'}</p></div>${nav(key)}</div></section><section class="folio-catalog" aria-label="Projetos ${c.name.toLowerCase()}"><div class="container folio-catalog-grid folio-catalog-grid--${key}">${projects.map(card).join('\n')}</div></section>`;
+    const body = `${portfolioHero(key, 'Portfólio ' + c.name, esc(c.title), c.intro)}
+<section class="folio-catalog" aria-label="Projetos ${c.name.toLowerCase()}"><div class="container folio-catalog-grid folio-catalog-grid--${key}">${projects.map(card).join('\n')}</div></section>`;
     outputs.set(`portfolio/${key}.html`,page({title:`Portfólio ${c.name}: ${key==='clientes'?'sites e sistemas sob medida':'soluções e ferramentas próprias'} | Custom Mind`,description:c.intro,url:'/portfolio/'+key,body,schema:[collectionSchema('Portfólio '+c.name,'/portfolio/'+key,projects),breadcrumbSchema(key)]}));
   }
   for(const p of data.projects) {
