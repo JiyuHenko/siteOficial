@@ -153,7 +153,18 @@
 }
 .trust {
   border-block: 1px solid var(--line);
-  padding-block: 48px 62px;
+  padding-block: clamp(28px, 3.6vw, 56px);
+}
+.trust-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.trust-heading .circle {
+  flex: none;
+  width: 36px;
+  height: 36px;
 }
 .trust h2 {
   text-align: center;
@@ -163,26 +174,67 @@
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
+.trust-window {
+  margin-top: clamp(24px, 2.8vw, 44px);
+}
 .marks {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 36px 4%;
-  margin-top: 44px;
+  gap: 24px;
   justify-items: center;
 }
 .marks img {
-  height: clamp(54px, 5vw, 86px);
   width: 100%;
+  height: clamp(54px, 4.6vw, 78px);
   object-fit: contain;
-  filter: grayscale(1) brightness(1.55);
-  opacity: 0.74;
-  transition:
-    filter 0.25s,
-    opacity 0.25s;
+  filter: grayscale(1) brightness(1.4) contrast(.86);
+  opacity: .86;
+  transition: filter .25s, opacity .25s, transform .25s;
+}
+.marks img:nth-child(3), .marks img:nth-child(5), .marks img:nth-child(8) {
+  filter: grayscale(1) brightness(2.2) contrast(.74);
 }
 .marks img:hover {
   filter: none;
   opacity: 1;
+  transform: scale(1.04);
+}
+.trust-running .trust-window {
+  overflow: hidden;
+  padding-block: 3px;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.trust-running .trust-belt {
+  display: flex;
+  width: max-content;
+  animation: brands-scroll 38s linear infinite;
+}
+.trust-running .marks {
+  --gap: clamp(12px, 1.2vw, 22px);
+  display: flex;
+  gap: var(--gap);
+  padding-right: var(--gap);
+}
+.trust-running .marks img {
+  width: clamp(146px, 13vw, 220px);
+  height: clamp(88px, 7.4vw, 126px);
+  padding: clamp(14px, 1.3vw, 22px) clamp(17px, 1.55vw, 28px);
+  border-radius: 16px;
+  border: 1px solid rgb(255 255 255 / 9%);
+  background-color: rgb(255 255 255 / 3%);
+}
+.trust-running .marks img:hover {
+  background-color: rgb(182 154 255 / 8%);
+  border-color: rgb(182 154 255 / 32%);
+}
+.trust-running.paused .trust-belt {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  .trust-window:hover .trust-belt {animation-play-state: paused}
+}
+@keyframes brands-scroll {
+  to { transform: translateX(-50%); }
 }
 .product-grid {
   display: grid;
@@ -342,7 +394,8 @@
   gap: 14px;
 }
 .footer-brand img {
-  width: 50px;
+  width: 40px;
+  height: auto;
 }
 .footer-brand strong {
   font-size: 20px;
@@ -495,6 +548,9 @@
   .services-list a {
     display: grid;
     grid-template-columns: 28px 1fr auto;
+  }
+  .trust-running .trust-belt {
+    animation-duration: 30s;
   }
   .marks {
     gap: 26px 12%;

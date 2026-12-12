@@ -1,10 +1,7 @@
 /* Real assets, preserved inside the approved visual grammar. */
 
-/* Official brand mark replaces the temporary illustrated SVG at rendered brand points. */
-.brand-pill img{display:none!important}
-.brand-pill::before{content:"";flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:url("../../img/custommind-symbol.png") center/contain no-repeat}
-.footer-brand img{display:none!important}
-.footer-brand::before{content:"";flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:url("../../img/custommind-symbol.png") center/contain no-repeat}
+.brand-pill img,.footer-brand img{object-fit:contain;border-radius:0}
+.footer-brand img{width:38px;height:38px}
 .core{background:#0b0b10 url("../../img/custommind-symbol.png") center/74px 74px no-repeat!important}
 .core img{visibility:hidden!important}
 
@@ -58,7 +55,7 @@
   .product-page-real{min-height:360px}.client-board-overlay{min-height:350px}
 }
 @media(max-width:640px){
-  .brand-pill::before{width:32px;height:32px;flex-basis:32px}
+  .brand-pill img{width:32px;height:32px;flex-basis:32px}
   .product-real-ui{min-height:270px}
   .case-asset-panel,.case-a .case-asset-panel,.case-b .case-asset-panel,.case-c .case-asset-panel,.case-d .case-asset-panel{right:18px;top:18px;width:54%;height:30%;border-radius:16px}
   .case-card-inner>div:not(.case-asset-panel){max-width:100%}

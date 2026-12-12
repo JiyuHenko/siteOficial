@@ -21,18 +21,23 @@
     {
       "patternId": "CM-HOME-02",
       "name": "Galeria de projetos",
-      "reason": "Uma imagem real por vez, com miniaturas, setas, teclado e gesto horizontal. Sem JavaScript, os projetos ficam em uma lista de links."
+      "reason": "O carrossel mostra os projetos vizinhos em camadas. No computador, há miniaturas, setas, teclado e navegação pela roda do mouse com a galeria em foco. No celular, é possível deslizar na horizontal. Sem JavaScript, os projetos ficam em uma grade de links."
     },
     {
       "patternId": "CM-HOME-03",
       "name": "Continuidade entre seções e páginas",
       "reason": "Transições curtas acompanham a leitura e preservam a rolagem nativa."
+    },
+    {
+      "patternId": "CM-HOME-04",
+      "name": "Faixa de empresas",
+      "reason": "As dez marcas passam em uma faixa contínua que pausa ao passar o ponteiro ou acionar o botão. Com movimento reduzido ou sem JavaScript, ficam em grade."
     }
   ],
   "motion": {
     "budget": {
       "signatureCount": 1,
-      "supportingCount": 2,
+      "supportingCount": 3,
       "maxSupporting": 3
     },
     "reducedMotion": "Abertura estática com reprodução opcional. Trocas de página, entradas e galeria sem animação.",
