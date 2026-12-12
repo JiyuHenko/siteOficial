@@ -7,7 +7,7 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Contato | Custom Mind Software Solutions"><meta name="twitter:description" content="Fale com a Custom Mind sobre sites, sistemas, automações e inteligência artificial sob medida."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/institucional.css">
+<link rel="stylesheet" href="/assets/css/institucional.css?v=2">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <!-- CM:SHARED-HEADER START -->
@@ -26,8 +26,15 @@
 </header>
 <!-- CM:SHARED-HEADER END -->
 <main id="conteudo" class="institution wrap reach">
+  <span class="reach-target" id="jade" aria-hidden="true"></span>
+  <span class="reach-target" id="loja-inteligente" aria-hidden="true"></span>
+  <span class="reach-target" id="zuri" aria-hidden="true"></span>
   <div class="reach-intro">
     <span class="eyebrow">Contato</span>
+    <div class="reach-product" hidden>
+      <img src="/assets/img/products/jade/small.webp" loading="lazy" width="118" height="79" alt="">
+      <a class="studio-link" href="/#produtos"><span></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </div>
     <h1>Vamos<br> <em>conversar?</em></h1>
     <p class="inst-lead">O que você gostaria de mudar na sua empresa? Um exemplo do dia a dia ajuda a gente a entender por onde começar.</p>
   </div>
@@ -42,11 +49,20 @@
         <label><input type="radio" name="assunto" value="Quero entender como usar IA na minha empresa."><span>IA</span></label>
         <label><input type="radio" name="assunto" value="Quero conversar sobre um projeto." checked><span>Outro</span></label>
       </div>
+      <div class="reach-options reach-products">
+        <label><input type="radio" name="assunto" data-product="jade" value="Quero saber como a Jade pode ajudar no atendimento pelo WhatsApp."><span>Jade</span></label>
+        <label><input type="radio" name="assunto" data-product="loja-inteligente" value="Quero conversar sobre a Loja Inteligente para integrar as vendas, o estoque e o caixa."><span>Loja Inteligente</span></label>
+        <label><input type="radio" name="assunto" data-product="zuri" value="Quero entender como a Zuri pode ajudar a encontrar meu público no Instagram."><span>Zuri</span></label>
+      </div>
     </fieldset>
     <label for="mensagem">Sua mensagem</label>
-    <textarea id="mensagem" name="text" rows="4" maxlength="800" aria-describedby="reach-note" placeholder="Conte o que você precisa…">Olá, Custom Mind! Quero conversar sobre um projeto.</textarea>
+    <textarea id="mensagem" name="text" rows="4" maxlength="800" required aria-describedby="reach-note" placeholder="Conte o que você precisa…">Olá, Custom Mind! Quero conversar sobre um projeto.</textarea>
     <p id="reach-note">Você pode revisar o texto no WhatsApp antes de enviar.</p>
-    <button type="submit" class="studio-btn">Abrir WhatsApp <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+    <div class="reach-send">
+      <button type="submit" class="studio-btn">Abrir WhatsApp <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+      <button class="copy-text" type="button" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5v-.5A1.5 1.5 0 0 0 13.5 3H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h.5"/></svg><span>Copiar texto</span></button>
+    </div>
+    <span class="reach-feedback" role="status"></span>
   </form>
   <address class="reach-address">
     <a href="https://wa.me/5511923734039" rel="noopener" target="_blank"><span>WhatsApp <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></span>+55 11 92373-4039</a>
@@ -69,5 +85,5 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/institucional.js" defer></script>
+<script src="/assets/js/institucional.js?v=2" defer></script>
 </body></html>

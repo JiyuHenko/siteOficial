@@ -1,8 +1,8 @@
-#sim {
+.sim-card {
   --sim-ink: #f8f7fb;
   --sim-muted: #b7b6c3;
   --sim-edge: rgb(255 255 255 / 12%);
-  --sim-accent: #b69aff;
+  --sim-accent: var(--product-color, #b69aff);
   container-type: inline-size;
   color-scheme: dark;
   color: var(--sim-ink);
@@ -20,44 +20,45 @@
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
-#sim .sim-head,
-#sim .sim-body {
+.sim-card .sim-head,
+.sim-card .sim-body {
   --pad: clamp(15px, 6cqw, 25px);
   padding-inline: var(--pad);
 }
-#sim .sim-head,
-#sim .sim-actions,
-#sim .sim-item,
-#sim .sim-step,
-#sim .sim-btn,
-#sim .sim-done,
-#sim small {
+.sim-card .sim-head,
+.sim-card .sim-actions,
+.sim-card .sim-item,
+.sim-card .sim-step,
+.sim-card .sim-btn,
+.sim-card .sim-done,
+.sim-card small {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-#sim .sim-head {
+.sim-card .sim-head {
   padding-block: 17px;
   gap: 11px;
   border-bottom: 1px solid var(--sim-edge);
 }
-#sim .sim-head img {
-  width: 34px;
+.sim-card .sim-head img {
+  width: 50px;
   height: 34px;
-  object-fit: cover;
+  object-fit: contain;
+  mix-blend-mode: screen;
   border-radius: 9px;
 }
-#sim strong {
+.sim-card strong {
   color: var(--sim-ink);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
-#sim .sim-head strong {
+.sim-card .sim-head strong {
   font-size: 17px;
   line-height: 1.2;
 }
-#sim .sim-head span {
+.sim-card .sim-head span {
   margin-left: auto;
   padding: 4px 10px;
   color: #d5d2df;
@@ -67,10 +68,10 @@
   border: 1px solid var(--sim-edge);
   background: rgb(255 255 255 / 3%);
 }
-#sim .sim-body {
+.sim-card .sim-body {
   padding-block: 20px 22px;
 }
-#sim .sim-content {
+.sim-card .sim-content {
   display: flex;
   flex-direction: column;
   justify-content: space-evenly;
@@ -78,8 +79,8 @@
   gap: 12px;
   outline: none;
 }
-#sim small,
-#sim .sim-done {
+.sim-card small,
+.sim-card .sim-done {
   color: var(--sim-muted);
   font-size: 12px;
   font-weight: 650;
@@ -87,29 +88,29 @@
   margin-bottom: 5px;
   gap: 6px;
 }
-#sim .sim-done {
+.sim-card .sim-done {
   font-size: 14px;
   letter-spacing: -0.01em;
   color: #95e6c5;
 }
-#sim .sim-actions {
+.sim-card .sim-actions {
   margin-top: 20px;
   gap: 10px;
 }
-#sim button,
-#sim select,
-#sim textarea {
+.sim-card button,
+.sim-card select,
+.sim-card textarea {
   font: inherit;
   color: inherit;
   border: 1px solid var(--sim-edge);
   border-radius: 13px;
   background: rgb(255 255 255 / 4%);
 }
-#sim button,
-#sim select {
+.sim-card button,
+.sim-card select {
   cursor: pointer;
 }
-#sim .sim-btn {
+.sim-card .sim-btn {
   min-height: 44px;
   flex: 1 1 0;
   justify-content: center;
@@ -118,31 +119,31 @@
   font-size: 14px;
   font-weight: 700;
 }
-#sim .sim-primary {
+.sim-card .sim-primary {
   color: #1a122d;
   background: var(--sim-accent);
   border-color: transparent;
 }
-#sim button:disabled,
-#sim button[aria-disabled='true'] {
+.sim-card button:disabled,
+.sim-card button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }
-#sim :is(button, select, textarea):focus-visible {
+.sim-card :is(button, select, textarea):focus-visible {
   outline: 2px solid #d5c6ff;
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  #sim button:enabled:not([aria-disabled='true']):hover,
-  #sim select:hover {
+  .sim-card button:enabled:not([aria-disabled='true']):hover,
+  .sim-card select:hover {
     border-color: var(--sim-accent);
   }
-  #sim .sim-primary:enabled:hover {
+  .sim-card .sim-primary:enabled:hover {
     background: color-mix(in srgb, var(--sim-accent), white 18%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #sim button {
+  .sim-card button {
     transition:
       border-color 0.16s,
       background-color 0.16s;
@@ -150,29 +151,29 @@
 }
 
 /* Atendimento */
-#sim .sim-incoming,
-#sim .sim-panel {
+.sim-card .sim-incoming,
+.sim-card .sim-panel {
   padding: 13px 16px;
   border: 1px solid var(--sim-edge);
   border-radius: 16px;
 }
-#sim .sim-incoming {
+.sim-card .sim-incoming {
   background: rgb(255 255 255 / 5%);
   align-self: flex-start;
   border-bottom-left-radius: 4px;
 }
-#sim .sim-panel {
-  border-color: rgb(182 154 255 / 25%);
-  background: rgb(160 119 255 / 11%);
+.sim-card .sim-panel {
+  background: color-mix(in srgb, var(--sim-accent) 9%, transparent);
+  border-color: color-mix(in srgb, var(--sim-accent) 26%, transparent);
 }
-#sim .sim-panel small {
-  color: #cebaff;
+.sim-card .sim-panel small {
+  color: var(--sim-accent);
 }
-#sim .sim-incoming + .sim-panel {
+.sim-card .sim-incoming + .sim-panel {
   align-self: flex-end;
   border-bottom-right-radius: 4px;
 }
-#sim .sim-answer textarea {
+.sim-card .sim-answer textarea {
   display: block;
   width: 100%;
   resize: none;
@@ -180,10 +181,10 @@
   font-size: 16px;
   line-height: 1.35;
 }
-#sim textarea::placeholder {
+.sim-card textarea::placeholder {
   color: var(--sim-muted);
 }
-#sim .sim-message {
+.sim-card .sim-message {
   max-height: 63px;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -191,33 +192,33 @@
 }
 
 /* Venda */
-#sim .sim-item {
+.sim-card .sim-item {
   justify-content: space-between;
 }
-#sim .sim-item small {
+.sim-card .sim-item small {
   margin: 2px 0 0;
 }
-#sim .sim-step {
+.sim-card .sim-step {
   border: 1px solid var(--sim-edge);
   border-radius: 13px;
   gap: 0;
 }
-#sim .sim-step button {
+.sim-card .sim-step button {
   display: grid;
   place-items: center;
   width: 40px;
   height: 42px;
-  color: #d0bfff;
+  color: var(--sim-accent);
   background: transparent;
   border-color: transparent;
 }
-#sim .sim-step output {
+.sim-card .sim-step output {
   min-width: 28px;
   font-size: 16px;
   font-weight: 700;
   text-align: center;
 }
-#sim .sim-totals {
+.sim-card .sim-totals {
   font-variant-numeric: tabular-nums;
   display: grid;
   grid-template-columns: 1fr auto auto auto;
@@ -226,43 +227,43 @@
   padding: 12px 0 3px;
   border-top: 1px solid var(--sim-edge);
 }
-#sim .sim-totals > div {
+.sim-card .sim-totals > div {
   display: contents;
 }
-#sim .sim-totals span,
-#sim .sim-totals svg {
+.sim-card .sim-totals span,
+.sim-card .sim-totals svg {
   color: var(--sim-muted);
 }
-#sim .sim-totals strong {
-  color: #cfbdff;
+.sim-card .sim-totals strong {
+  color: var(--sim-accent);
   font-size: 15px;
   letter-spacing: 0;
 }
-#sim .sim-totals span,
-#sim .sim-totals strong {
+.sim-card .sim-totals span,
+.sim-card .sim-totals strong {
   text-align: right;
   white-space: nowrap;
 }
 
 /* Descoberta */
-#sim .sim-picker span {
+.sim-card .sim-picker span {
   display: block;
   position: relative;
 }
-#sim .sim-picker svg {
+.sim-card .sim-picker svg {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  color: #cbb7ff;
+  color: var(--sim-accent);
 }
-#sim .sim-picker svg:first-child {
+.sim-card .sim-picker svg:first-child {
   left: 13px;
 }
-#sim .sim-picker svg:last-child {
+.sim-card .sim-picker svg:last-child {
   right: 13px;
 }
-#sim select {
+.sim-card select {
   display: block;
   appearance: none;
   width: 100%;
@@ -270,68 +271,326 @@
   padding: 6px 38px 6px 40px;
   font-size: 16px;
 }
-#sim option {
+.sim-card option {
   background: #24232d;
   color: white;
 }
 
 @container (max-width: 355px) {
-  #sim .sim-head,
-  #sim .sim-body {
+  .sim-card .sim-head,
+  .sim-card .sim-body {
     --pad: 16px;
   }
-  #sim .sim-head {
+  .sim-card .sim-head {
     gap: 8px;
   }
-  #sim .sim-head strong,
-  #sim .sim-item strong {
+  .sim-card .sim-head strong,
+  .sim-card .sim-item strong {
     font-size: 15px;
   }
-  #sim .sim-head img {
-    width: 30px;
-    height: 30px;
+  .sim-card .sim-head img {
+    width: 40px;
+    height: 28px;
   }
-  #sim .sim-head span {
+  .sim-card .sim-head span {
     padding-inline: 8px;
   }
-  #sim .sim-incoming,
-  #sim .sim-panel {
+  .sim-card .sim-incoming,
+  .sim-card .sim-panel {
     padding: 11px 12px;
   }
-  #sim .sim-totals {
+  .sim-card .sim-totals {
     font-size: 13px;
     column-gap: 6px;
   }
-  #sim .sim-totals strong {
+  .sim-card .sim-totals strong {
     font-size: 13px;
   }
 }
 @container (max-width: 305px) {
-  #sim .sim-head,
-  #sim .sim-body {
+  .sim-card .sim-head,
+  .sim-card .sim-body {
     --pad: 13px;
   }
-  #sim .sim-head strong,
-  #sim .sim-item strong {
+  .sim-card .sim-head strong,
+  .sim-card .sim-item strong {
     font-size: 14px;
   }
-  #sim .sim-body {
+  .sim-card .sim-body {
     padding-block: 15px 17px;
   }
-  #sim .sim-step output {
+  .sim-card .sim-step output {
     min-width: 20px;
   }
-  #sim .sim-btn {
+  .sim-card .sim-btn {
     font-size: 13px;
     gap: 5px;
   }
 }
 
-#sim[data-product="1"] {--sim-accent:#68e5bb}
-#sim[data-product="2"] {--sim-accent:#8ecbff}
-#sim[data-product="3"] {--sim-accent:#db9aff}
-#sim .sim-panel {
-  background:color-mix(in srgb,var(--sim-accent) 9%,transparent);
-  border-color:color-mix(in srgb,var(--sim-accent) 26%,transparent);
+[data-product="1"] { --product-color: #68e5bb }
+[data-product="2"] { --product-color: #8ecbff }
+[data-product="3"] { --product-color: #db9aff }
+
+/* A seção de produtos reutiliza o painel da abertura sem mover a página. */
+html.testing {
+  overflow: hidden;
 }
-#sim .sim-panel small, #sim .sim-totals strong, #sim .sim-picker svg {color:var(--sim-accent)}
+#try-products {
+  --panel-pad: clamp(22px, 3.2vw, 44px);
+  padding: 0;
+  width: min(940px, 92vw);
+  max-width: none;
+  max-height: calc(100dvh - 36px);
+  border-radius: 30px;
+  border: 1px solid rgb(255 255 255 / 17%);
+  background: #0b0b11;
+  color: var(--white);
+  box-shadow: 0 24px 140px #0008;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#try-products::backdrop {
+  background-color: rgb(3 4 8 / 82%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.try-shell {
+  padding: 20px var(--panel-pad) var(--panel-pad);
+  background: radial-gradient(ellipse 58% 85% at 103% 70%, color-mix(in srgb, var(--product-color) 8%, transparent), transparent);
+}
+.try-top,
+.try-switch,
+.try-links,
+.try-links a {
+  display: flex;
+  align-items: center;
+}
+.try-top,
+.try-links {
+  justify-content: space-between;
+}
+.try-top {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 17px;
+}
+.try-switch {
+  gap: 26px;
+}
+.try-switch button {
+  color: #bdbbcf;
+  position: relative;
+  font-weight: 630;
+  letter-spacing: -.02em;
+  font-size: 15px;
+  min-height: 44px;
+}
+.try-switch button[aria-pressed="true"],
+.try-links .try-more:hover {
+  color: var(--product-color);
+}
+.try-switch button[aria-pressed="true"]::after {
+  content: "";
+  display: block;
+  background: currentColor;
+  position: absolute;
+  inset: auto 0 -18px;
+  height: 2px;
+}
+.try-close.circle {
+  width: 42px;
+  height: 42px;
+  color: white;
+  flex-shrink: 0;
+}
+.try-close.circle svg {
+  width: 18px;
+  height: 18px;
+}
+.try-stage {
+  display: grid;
+  grid-template-columns: 44% minmax(0,1fr);
+  align-items: center;
+  gap: 7%;
+  padding-top: var(--panel-pad);
+}
+.try-art img {
+  width: 112%;
+  margin-left: -6%;
+  height: auto;
+  display: block;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse, black 55%, transparent 73%);
+}
+.try-art h2 {
+  text-wrap: balance;
+  margin: 10px 0 0;
+  font-size: clamp(35px, 4vw, 56px);
+  font-weight: 570;
+  line-height: 1.05;
+  letter-spacing: -.062em;
+}
+#try-hint {
+  font-size: clamp(16px, 1.4vw, 18px);
+  letter-spacing: -.018em;
+  line-height: 1.55;
+  margin-top: 14px;
+  max-width: 34ch;
+  color: #c8c5d4;
+}
+.try-links {
+  padding: 18px 4px 0;
+  gap: 12px;
+}
+.try-links a {
+  font-size: 14px;
+  font-weight: 670;
+  min-height: 44px;
+  gap: 8px;
+}
+.try-links svg {
+  width: 16px;
+  height: 16px;
+}
+.try-links .try-contact {
+  background: var(--product-color);
+  color: #0d1016;
+  border-radius: 30px;
+  padding: 10px 17px;
+}
+.try-links .try-contact:hover { background: white; }
+.try-switch button:not([aria-pressed="true"]):hover { color: white; }
+.try-switch button:focus-visible, .try-links a:focus-visible { outline-color: var(--product-color); }
+.try-art .try-label {
+  display: block;
+  margin-top: 16px;
+  color: var(--product-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.try-work .sim-head { display: none; }
+.try-work .sim-card { background: linear-gradient(150deg, #1c1c25, #111119); }
+.try-work .sim-card .sim-actions { margin-top: 16px; }
+.try-work .sim-card .sim-content { min-height: 188px; }
+.try-work .sim-card .sim-body { padding-block: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  #try-products[open] {
+    animation: appear .22s ease-out;
+  }
+  #try-products[open]::backdrop {
+    animation: shade-in .2s ease-out;
+  }
+  @keyframes shade-in {
+    from { opacity: 0; }
+  }
+}
+@media (max-width: 800px) {
+  #try-products {
+    width: min(480px, 95vw);
+    --panel-pad: clamp(14px, 4vw, 24px);
+    border-radius: 22px;
+    max-height: calc(100dvh - 20px);
+  }
+  .try-shell {
+    padding-block: 0 18px;
+  }
+  .try-top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 10px;
+    background-color: #0b0b11;
+  }
+  .try-close.circle {
+    width: 38px;
+    height: 38px;
+  }
+  .try-switch {
+    gap: clamp(14px, 4vw, 24px);
+  }
+  .try-switch button {
+    font-size: clamp(13px, 3.6vw, 15px);
+  }
+  .try-switch button[aria-pressed="true"]::after {
+    bottom: -11px;
+  }
+  .try-stage {
+    display: block;
+    padding-top: 0;
+  }
+  .try-art {
+    display: grid;
+    grid-template-columns: 1fr 29%;
+    align-items: center;
+    gap: 6px 12px;
+    padding-block: 16px;
+  }
+  .try-art h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .try-art img {
+    margin: 0 -8px 0 0;
+    width: 110%;
+    grid-row: 1/3;
+    grid-column: 2;
+  }
+  #try-hint {
+    font-size: 14px;
+    line-height: 1.45;
+    margin-top: 0;
+  }
+  .try-links {
+    padding: 16px 4px 0;
+  }
+  .try-links a {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .try-art .try-label { margin: 0; font-size: 10px; align-self: end; }
+  #try-hint { align-self: start; }
+  .try-work .sim-card .sim-body { padding-block: 16px; }
+  .try-work .sim-card .sim-content { min-height: 182px; }
+  .try-work .sim-card .sim-actions { margin-top: 12px; }
+}
+@media (max-height: 690px) and (max-width: 800px) {
+  .try-art { padding-block: 10px; }
+  .try-links { padding-top: 12px; }
+  .try-shell { padding-bottom: 12px; }
+  .try-work .sim-card .sim-content { min-height: 156px; gap: 8px; }
+}
+@media (max-width: 359px) {
+  .try-links { padding-inline: 0; gap: 6px; }
+  .try-links a { font-size: 12px; gap: 4px; }
+  .try-links .try-contact { padding-inline: 10px; }
+  .try-links svg { width: 14px; }
+}
+@media (max-height: 700px) and (max-width: 660px) {
+  .details { gap: 12px; }
+  .description h2 { font-size: 32px; }
+  .description p { font-size: 13px; margin-top: 8px; }
+  .description .back { margin-bottom: 4px; }
+  .active .page { padding-top: 64px; }
+  .active #sim .sim-body { padding-block: 12px; }
+  .active #sim .sim-head { padding-block: 10px; }
+  .active #sim .sim-content { min-height: 148px; gap: 8px; }
+  .active #sim .sim-actions { margin-top: 12px; }
+}
+
+@media (min-width: 661px) and (max-width: 900px) and (max-height: 850px) {
+  .active .tools { right:57%; top:42px; }
+  .active .details { display:grid; grid-template-columns: 43% 54%; gap: 16px 3%; padding-block: 22px; }
+  .active .description { align-items:flex-start; text-align:left; }
+  .active .description h2 { font-size:clamp(32px,4.8vw,43px); }
+  .active .description p { font-size:15px; text-wrap:pretty; }
+  .active .details .actions { width:100%; flex-wrap:wrap; gap:4px 15px; justify-content:flex-start; }
+  .active .details .pill { min-height:46px; padding:10px 15px; font-size:13px; gap:8px; }
+  .active .details .plain { font-size:13px; }
+  .active .details .back { margin-bottom:12px; }
+  .active .visual { opacity:.4; }
+}

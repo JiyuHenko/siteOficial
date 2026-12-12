@@ -20,6 +20,8 @@ As páginas da Custom Mind compartilham `assets/css/studio.css` e `assets/js/stu
 
 As ilustrações originais em `assets/img/products/<produto>/` têm versões de 720 e 1440 px. Em cada página de produto, `#produto` abre uma simulação local com exemplos fictícios. Ao testar, revise e assuma uma conversa na Jade, venda e desfaça um pedido na Loja Inteligente e combine filtros na Zuri. A Loja também permite abrir o configurador e testar a configuração em `/demo/`.
 
+Na seção `/#produtos`, os três testes compartilham a simulação da abertura. Cada exemplo mantém o estado em memória durante a visita. Confira se o botão de fechar, Esc e o botão Voltar devolvem o foco ao produto de origem, inclusive em telas pequenas. Em `/contato#jade`, `/contato#loja-inteligente` e `/contato#zuri`, só o identificador do produto define a introdução sugerida. Confira a troca de assunto depois de editar a mensagem.
+
 As páginas de pilares são:
 - `/presenca-digital`
 - `/software-sob-medida`

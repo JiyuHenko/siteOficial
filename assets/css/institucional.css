@@ -289,3 +289,64 @@
 @container (max-width: 280px) {
   .reach-options span { font-size: 12px; padding-inline: 1px; }
 }
+
+/* O assunto acompanha a passagem da simulação para a conversa. */
+.reach-target { position: absolute; top: 0; left: 0; }
+.reach[data-topic="jade"] { --topic: #70ecc0; }
+.reach[data-topic="loja-inteligente"] { --topic: #8acbff; }
+.reach[data-topic="zuri"] { --topic: #e4a8ff; }
+.reach-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px -12px;
+}
+.reach-product img {
+  width: clamp(92px, 9vw, 140px);
+  height: auto;
+  mask-image: radial-gradient(ellipse, #000 50%, transparent 72%);
+}
+.reach-product a { color: var(--topic); border-color: currentColor; }
+.reach-intro:has(.reach-product:not([hidden])) .eyebrow { display: none; }
+.reach .reach-intro em { color: var(--topic, #ceb9ff); }
+.reach-products { margin-top: 8px; }
+.reach-products input {
+  margin: 0;
+}
+.reach-products input:checked + span,
+.reach-send .studio-btn:hover { background: var(--topic, #cbb9ff); }
+.reach-send {
+  display: flex;
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.copy-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 14px;
+  min-height: 44px;
+}
+.copy-text:enabled:hover { color: var(--topic, var(--violet)); }
+.copy-text:disabled { opacity: .6; cursor: default; }
+.reach-feedback:not(:empty) { display: block; margin-top: 10px; color: var(--topic, #cbb9ff); font-size: 14px; }
+@container (max-width: 430px) {
+  .reach-options.reach-products { grid-template-columns: 1fr 1.85fr 1fr; }
+  .reach-options.reach-products label { grid-column: auto; }
+}
+@container (max-width: 350px) {
+  .reach-send { justify-content: center; gap: 4px; }
+  .reach-send .studio-btn { width: 100%; }
+}
+@media (max-width: 600px) {
+  .reach-product { margin: 0 0 6px -6px; }
+  .reach:has(.reach-product:not([hidden])) { padding-top: 10px; gap: 20px; }
+  .reach:has(.reach-product:not([hidden])) .inst-lead { margin-top: 12px; }
+  .reach-product img { width: 78px; }
+  .reach-products { margin-top: 6px; }
+  .reach-compose textarea { height: 130px; }
+  .reach-send { justify-content: center; gap: 6px; }
+}

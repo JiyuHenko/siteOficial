@@ -277,7 +277,9 @@
   text-transform:uppercase;
   margin-top:clamp(22px,2.3vw,40px);
 }
-.product-link:is(:hover,:focus-visible) img { transform:translateY(-5px) scale(1.035) }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .product-grid article:is(:hover,:focus-within) img { transform:translateY(-5px) scale(1.035) }
+}
 .product-grid .product-link h3 {
   font-size:clamp(26px,2.65vw,48px);
   margin-top:12px;
@@ -296,7 +298,12 @@
   transition:background .25s;
 }
 .product-grid .path svg { width:14px; color:inherit }
-.product-grid .path:hover { background:color-mix(in srgb,var(--tint) 12%,transparent) }
+.product-grid .path:is(:hover,:focus-visible) {
+  background:var(--tint);
+  color:var(--ink);
+}
+.product-grid .path:is(:hover,:focus-visible) svg { transform:none }
+.product-grid .product-link:focus-visible, .product-grid .path:focus-visible { outline-color:var(--tint) }
 .process-steps,
 .regional ul {
   list-style: none;
