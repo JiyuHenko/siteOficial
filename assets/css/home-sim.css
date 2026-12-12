@@ -1,0 +1,328 @@
+#sim {
+  --sim-ink: #f8f7fb;
+  --sim-muted: #b7b6c3;
+  --sim-edge: rgb(255 255 255 / 12%);
+  --sim-accent: #b69aff;
+  container-type: inline-size;
+  color-scheme: dark;
+  color: var(--sim-ink);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgb(32 31 41 / 97%), rgb(16 16 22 / 96%));
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 4%),
+    0 22px 68px rgb(0 0 0 / 28%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+#sim .sim-head,
+#sim .sim-body {
+  --pad: clamp(15px, 6cqw, 25px);
+  padding-inline: var(--pad);
+}
+#sim .sim-head,
+#sim .sim-actions,
+#sim .sim-item,
+#sim .sim-step,
+#sim .sim-btn,
+#sim .sim-done,
+#sim small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#sim .sim-head {
+  padding-block: 17px;
+  gap: 11px;
+  border-bottom: 1px solid var(--sim-edge);
+}
+#sim .sim-head img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+#sim strong {
+  color: var(--sim-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+#sim .sim-head strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+#sim .sim-head span {
+  margin-left: auto;
+  padding: 4px 10px;
+  color: #d5d2df;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 20px;
+  border: 1px solid var(--sim-edge);
+  background: rgb(255 255 255 / 3%);
+}
+#sim .sim-body {
+  padding-block: 20px 22px;
+}
+#sim .sim-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  min-height: 195px;
+  gap: 12px;
+  outline: none;
+}
+#sim small,
+#sim .sim-done {
+  color: var(--sim-muted);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  margin-bottom: 5px;
+  gap: 6px;
+}
+#sim .sim-done {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  color: #95e6c5;
+}
+#sim .sim-actions {
+  margin-top: 20px;
+  gap: 10px;
+}
+#sim button,
+#sim select,
+#sim textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--sim-edge);
+  border-radius: 13px;
+  background: rgb(255 255 255 / 4%);
+}
+#sim button,
+#sim select {
+  cursor: pointer;
+}
+#sim .sim-btn {
+  min-height: 44px;
+  flex: 1 1 0;
+  justify-content: center;
+  color: var(--sim-ink);
+  padding: 9px 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#sim .sim-primary {
+  color: #1a122d;
+  background: var(--sim-accent);
+  border-color: transparent;
+}
+#sim button:disabled,
+#sim button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+#sim :is(button, select, textarea):focus-visible {
+  outline: 2px solid #d5c6ff;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  #sim button:enabled:not([aria-disabled='true']):hover,
+  #sim select:hover {
+    border-color: var(--sim-accent);
+  }
+  #sim .sim-primary:enabled:hover {
+    background: #cab5ff;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #sim button {
+    transition:
+      border-color 0.16s,
+      background-color 0.16s;
+  }
+}
+
+/* Atendimento */
+#sim .sim-incoming,
+#sim .sim-panel {
+  padding: 13px 16px;
+  border: 1px solid var(--sim-edge);
+  border-radius: 16px;
+}
+#sim .sim-incoming {
+  background: rgb(255 255 255 / 5%);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+#sim .sim-panel {
+  border-color: rgb(182 154 255 / 25%);
+  background: rgb(160 119 255 / 11%);
+}
+#sim .sim-panel small {
+  color: #cebaff;
+}
+#sim .sim-incoming + .sim-panel {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+#sim .sim-answer textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  padding: 9px 12px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+#sim textarea::placeholder {
+  color: var(--sim-muted);
+}
+#sim .sim-message {
+  max-height: 63px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Venda */
+#sim .sim-item {
+  justify-content: space-between;
+}
+#sim .sim-item small {
+  margin: 2px 0 0;
+}
+#sim .sim-step {
+  border: 1px solid var(--sim-edge);
+  border-radius: 13px;
+  gap: 0;
+}
+#sim .sim-step button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 42px;
+  color: #d0bfff;
+  background: transparent;
+  border-color: transparent;
+}
+#sim .sim-step output {
+  min-width: 28px;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+}
+#sim .sim-totals {
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 8px clamp(6px, 3cqw, 14px);
+  padding: 12px 0 3px;
+  border-top: 1px solid var(--sim-edge);
+}
+#sim .sim-totals > div {
+  display: contents;
+}
+#sim .sim-totals span,
+#sim .sim-totals svg {
+  color: var(--sim-muted);
+}
+#sim .sim-totals strong {
+  color: #cfbdff;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+#sim .sim-totals span,
+#sim .sim-totals strong {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Descoberta */
+#sim .sim-picker span {
+  display: block;
+  position: relative;
+}
+#sim .sim-picker svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #cbb7ff;
+}
+#sim .sim-picker svg:first-child {
+  left: 13px;
+}
+#sim .sim-picker svg:last-child {
+  right: 13px;
+}
+#sim select {
+  display: block;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 38px 6px 40px;
+  font-size: 16px;
+}
+#sim option {
+  background: #24232d;
+  color: white;
+}
+
+@container (max-width: 355px) {
+  #sim .sim-head,
+  #sim .sim-body {
+    --pad: 16px;
+  }
+  #sim .sim-head {
+    gap: 8px;
+  }
+  #sim .sim-head strong,
+  #sim .sim-item strong {
+    font-size: 15px;
+  }
+  #sim .sim-head img {
+    width: 30px;
+    height: 30px;
+  }
+  #sim .sim-head span {
+    padding-inline: 8px;
+  }
+  #sim .sim-incoming,
+  #sim .sim-panel {
+    padding: 11px 12px;
+  }
+  #sim .sim-totals {
+    font-size: 13px;
+    column-gap: 6px;
+  }
+  #sim .sim-totals strong {
+    font-size: 13px;
+  }
+}
+@container (max-width: 305px) {
+  #sim .sim-head,
+  #sim .sim-body {
+    --pad: 13px;
+  }
+  #sim .sim-head strong,
+  #sim .sim-item strong {
+    font-size: 14px;
+  }
+  #sim .sim-body {
+    padding-block: 15px 17px;
+  }
+  #sim .sim-step output {
+    min-width: 20px;
+  }
+  #sim .sim-btn {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
