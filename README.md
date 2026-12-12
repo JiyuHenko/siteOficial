@@ -14,7 +14,9 @@ Jade, Zuri e Loja Inteligente permanecem como produtos desenvolvidos pela Custom
 As páginas em `clientes/` continuam centradas nas empresas e iniciativas apresentadas. A área `portfolio/` documenta o contexto, a participação da Custom Mind e as entregas verificáveis dos trabalhos publicados. A home também reaproveita `assets/img/empresas/` como prova social separada dos projetos em destaque.
 
 ## Arquitetura
-A camada visual v3 permanece modular: `assets/css/custommind-site-v3.css` carrega os módulos em `assets/css/v3/`. O comportamento principal fica em `assets/js/custommind-site-v3.js`.
+A abertura e as seções da home usam os módulos `assets/css/home*.css` e `assets/js/home*.js`. O perfil de partículas usa WebGL e uma versão estática em `assets/scene/`, que também contém os créditos da malha. Sirva a raiz por HTTP para testar. O som é opcional. Os exemplos de Jade, Loja Inteligente e Zuri são simulações locais com dados fictícios e podem ser abertos por `/#jade`, `/#loja-inteligente` e `/#zuri`.
+
+As páginas internas mantêm a camada visual v3 modular. `assets/css/custommind-site-v3.css` carrega os módulos em `assets/css/v3/`. O comportamento principal fica em `assets/js/custommind-site-v3.js`.
 
 As páginas de pilares são:
 - `/presenca-digital`
@@ -32,7 +34,7 @@ O CI usa `--check` para impedir que páginas voltem a divergir.
 
 Nos links internos, use a URL pública sem `.html`, como `/sobre` e `/clientes/livia-lopes`. Diretórios com página de índice usam barra final, como `/clientes/`. O GitHub Pages serve o mesmo arquivo HTML nos endereços com e sem extensão, então links antigos continuam funcionando.
 
-Mudanças visuais exigem revisão em desktop e mobile, especialmente hero neural, deck de projetos, marquee de empresas e carrossel mobile.
+Mudanças visuais exigem revisão em desktop e mobile, especialmente o perfil da marca, as simulações, a galeria de projetos e a navegação com movimento reduzido.
 
 ## Portfólio
 

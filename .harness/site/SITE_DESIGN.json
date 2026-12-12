@@ -8,22 +8,25 @@
     "negócios que precisam de site, sistema, automação ou IA sob medida",
     "clientes locais em Passos-MG e projetos remotos no Brasil"
   ],
-  "visualThesis": "Laboratório digital preciso com energia criativa controlada — tecnologia que parece desenhada para o problema, não saída de um template.",
+  "visualThesis": "A marca ganha movimento com um perfil de partículas em fundo escuro. Manrope orienta a leitura, Cormorant itálica destaca frases e o lilás acompanha as interações. Os projetos mantêm suas próprias imagens e cores.",
   "signature": {
-    "patternId": "CM-S01",
-    "name": "Hero Shrink Frame",
-    "reason": "A home precisa criar uma primeira impressão memorável sem contaminar o restante da narrativa com efeitos concorrentes."
+    "patternId": "CM-HOME-01",
+    "name": "Perfil de partículas",
+    "reason": "O rosto olha para a direita e retoma os cinco circuitos da marca. A escolha de uma necessidade transforma a cena em uma simulação local, com contato contextual pelo WhatsApp.",
+    "desktop": "Arrastar gira o perfil. A rolagem dispersa os fios sem prender a página.",
+    "mobile": "A imagem fica acima do título. Toque e botões permitem todas as ações.",
+    "fallback": "Imagem estática quando o WebGL falha ou quando há preferência por economia de dados ou movimento reduzido. Som somente por escolha do visitante."
   },
   "supportingPatterns": [
     {
-      "patternId": "CM-S05",
-      "name": "Depth Case Deck",
-      "reason": "Projetos são a principal prova visual da Custom Mind. No desktop, a roda do mouse e as setas navegam o deck; clicar num card ao fundo coloca esse projeto em foco, e clicar no projeto em foco abre a página. No celular, carrossel nativo; reduced motion, grade estática."
+      "patternId": "CM-HOME-02",
+      "name": "Galeria de projetos",
+      "reason": "Uma imagem real por vez, com miniaturas, setas, teclado e gesto horizontal. Sem JavaScript, os projetos ficam em uma lista de links."
     },
     {
-      "patternId": "CM-S09",
-      "name": "Contextual Spotlight",
-      "reason": "Usado somente nos cards de produto para reforçar interação sem virar efeito global."
+      "patternId": "CM-HOME-03",
+      "name": "Continuidade entre seções e páginas",
+      "reason": "Transições curtas acompanham a leitura e preservam a rolagem nativa."
     }
   ],
   "motion": {
@@ -32,8 +35,8 @@
       "supportingCount": 2,
       "maxSupporting": 3
     },
-    "reducedMotion": "Todas as transformações de scroll e reveals tornam-se estáticas; o conteúdo permanece visível e navegável.",
-    "mobileFallback": "O hero não encolhe e a galeria de cases usa carrossel horizontal nativo com scroll-snap, sem perspectiva."
+    "reducedMotion": "Abertura estática com reprodução opcional. Trocas de página, entradas e galeria sem animação.",
+    "mobileFallback": "Composição vertical, simulação por toque e controles de galeria sem capturar a rolagem vertical."
   },
   "brandConstraints": [
     "preservar o símbolo oficial da Custom Mind",

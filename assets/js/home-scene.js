@@ -1,0 +1,465 @@
+// Posição e normais do rosto derivadas de MediaPipe. Ver assets/scene/NOTICE.txt.
+(() => {
+  const canvas = document.querySelector('.page canvas');
+  const motion = document.getElementById('motion');
+  if (!canvas || !motion) return;
+
+  const vertex = `
+ precision highp float;
+ attribute vec3 pos;
+ attribute vec3 normal;
+ attribute vec2 info;
+ uniform float time,scale,unit,turn,mode,choice,travel;
+ uniform vec2 mouse,center,viewport;
+ varying vec3 rgb;
+ varying float halo;
+ #define PI 3.14159265359
+ mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+ float hash(float x){return fract(sin(x*542.73)*2741.5209);}
+ void main(){
+    float r=info.x, r2=hash(r*8.+pos.y),r3=hash(r2+pos.x),r4=hash(r3+pos.z);
+    float T=time;
+    vec3 p=pos, n=normal;
+
+    vec3 lavender=vec3(.63,.35,1.);
+    vec3 ice=vec3(.32,.68,1.);
+    vec3 lilac=vec3(.94,.83,1.);
+    float motion=sin(T*.83+p.y*.91+.48*p.x+p.z*.48);
+    float fade=(1.-smoothstep(-4.6,2.5,p.z));
+    float intensity=1.;
+    halo=0.;
+    float size=1.;
+    vec3 col=lavender;
+    float pitch=.072+mouse.y*.067+.020*cos(T*.42);
+    float yaw=1.31+mouse.x*.12+.045*sin(T*.46)-turn+.08*travel;
+    if(info.y<.5){
+       float light=clamp(.20+.82*dot(n,normalize(vec3(.43,.72,.58))),.05,1.);
+       p+=n*(.017*motion+.05*r3*r3);
+       p.yz=R(-pitch)*p.yz;
+       n.yz=R(-pitch)*n.yz;
+       p.xz=R(yaw)*p.xz;
+       n.xz=R(yaw)*n.xz;
+       p.x+=1.45+.85*travel;
+       p.y-=1.25;
+       float fres=pow(1.-abs(clamp(n.z,-1.,1.)),5.);
+       float front=smoothstep(-.14,.18,n.z);
+       float ca=smoothstep(-1.,2.35,pos.x);
+       float orbit=length((pos.xy-vec2(3.,2.55))*vec2(.64,1.4));
+
+       float scatter=fade*(.085+.13*r4+r3*r3*r3*.85);
+       p.x+=scatter*(4.8+2.1*travel);
+       p.z+=scatter*(r-.5)*4.;
+       p.y+=scatter*(sin(-T*.84+.4*pos.x+.5*pos.y)*.91+(r2-.5)*2.);
+       p.y+=fade*.45*sin(p.x*.67+T*.81+p.y*.4);
+       float beam=pow(max(0.,cos(p.y*.47-p.x*.2-T*.77)),9.);
+       col=mix(ice,lavender,smoothstep(-10.,2.,p.x+.29*p.y+2.6*motion));
+       col=mix(col,lilac,clamp(.34*light+.52*fres+beam*.17,0.,1.));
+       intensity=(.14+.75*light+fres*1.1+.14*beam) * (.75+.47*r2)*(.008+.992*front)*mix(ca,1.,smoothstep(0.,2.0,n.z*2.))* (1.-fade*.59);
+       intensity*=smoothstep(-12.6,-8.,p.y+fade*2.)*1.09;
+       intensity*=.17+.83*smoothstep(.55,1.52,orbit);
+       float eyebrow=pos.y-3.56-.38*cos((pos.x-2.9)*1.5);
+       float lid=pos.y-2.51+.16*cos((pos.x-2.85)*1.72);
+       intensity+=(4.2*exp(-125.*lid*lid)+.38*exp(-6.*eyebrow*eyebrow))*(1.-smoothstep(.88,1.91,abs(pos.x-3.18)));
+       intensity+=.84*front*exp(-pos.x*pos.x*.53)*smoothstep(1.,4.,pos.z);intensity+=.21*max(0.,n.x)*smoothstep(1.,5.,pos.z);
+       intensity*=.14+.86*smoothstep(.12,.34,abs(pos.y+4.17)+.30*smoothstep(1.25,2.3,pos.x));
+       size=(.88+r*.56+fres*.32);
+       if(r>.991){size*=1.65;intensity*=1.8;}
+    }else if(info.y<1.5){
+       // Trace bundles of light from the temples out into the space beyond the model.
+       float u=pos.x, b=pos.y, d=pos.z;
+       float h=normal.x, offset=normal.y, k=normal.z;
+       float a=sin(T*.63+b+u*4.5);
+       p.x=1.18+u*30.-d*1.45;
+       p.y=h+u*offset+u*3.*a+1.4*sin(u*7.+b+T*.4)+k*(.4+sin(b+u*4.)*.38)*clamp(3.8*u,0.,2.);
+       p.z=d*4.+cos(u*9.+b)*3.;
+       p.x+=mouse.x*p.z*.25;
+       p.y+=mouse.y*p.z*.19;
+       // Open up the strands as the desktop hero leaves the viewport.
+       p.y+=travel*smoothstep(.0,.4,u)*(h*.34+1.4*(r2-.5));
+       float pulse=pow(max(0.,cos(u*11.-T*1.42-b)),16.);
+       col=mix(lavender,ice,smoothstep(-.9,1.,sin(b+p.x*.07)));
+       col=mix(col,lilac,.4*pulse);
+       intensity=(.36+pulse*.91)*smoothstep(.0,.19,u)*(.5+r2*.8)*(1.-.73*smoothstep(.26,.82,u));
+       size=1.07+r*.84;
+       if(r>.982){size*=1.9;intensity*=2.1;}
+       if(r>.995){halo=1.;size*=6.;}
+    }else if(info.y>2.5){
+       // Circuitos e contorno na mesma escala do símbolo da marca.
+       float glow=pow(max(0.,cos(T*1.6-p.y*.52)),7.);
+       float wave=sin(p.y*.57+T*.6);
+       p.x+=(.34*mouse.x+turn*2.2)*(.4+pos.z*.15)+wave*.035;
+       p.y+=.26*mouse.y+.15*sin(T*.42);
+       col=mix(lavender,lilac,.16+.62*glow);
+       size=1.06+r*.75;
+       intensity=.42+r*.43;
+       if(info.y<3.5){
+         p.xy+=normal.xy*(.26+.25*wave);
+         intensity*=.68+.71*glow;
+         col=mix(lavender,ice,.21+.25*wave);
+       }else if(info.y>4.5){
+         col=mix(ice,lilac,glow*.74);
+         intensity=.85+.4*glow;
+         if(info.y>5.5){halo=1.;size=26.+glow*13.;intensity=.64+.55*glow;}
+       }else{
+         p.xy+=normal.xy*(.21+.05*wave);
+         intensity*=.88+glow*.4;
+         col=mix(lavender,lilac,.14+.52*glow+.15*r2);
+       }
+    }else{
+       p.y+=sin(T*.26+p.z)*.82;
+       p.x+=cos(T*.32+p.z)*1.27;
+       p.xy+=vec2(mouse.x,mouse.y)*p.z*.19;
+       col=mix(ice,lavender,r2);
+       intensity=(.1+.9*r3*r3)*(.75+.46*sin(r*7.+T*.9+pos.y));
+       size=.62+pow(r,6.)*2.5;
+       if(r2>.95){size*=5.4;halo=1.;}
+    }
+    if(info.y<1.5){
+       p.x=4.1-p.x;
+       if(info.y<.5){
+         float side=smoothstep(1.2,7.2,p.x);
+         p.y+=.6 + .78*smoothstep(.0,8.,-p.y);
+         intensity*=.24+.76*side;
+         intensity*=smoothstep(-10.,-6.8,p.y+side*2.);
+         p.xy+=vec2(-.34*mouse.x-turn*1.9,.16*mouse.y);
+       }else{
+         p.x-=3.45;
+         p.y*=.88;
+         intensity*=.53*(1.-smoothstep(8.,20.,-p.x));
+       }
+    }
+    float m=smoothstep(0.,1.,mode);
+    if(mode>.0){
+       float a=6.283185*r3+T*.13+mode*3.3;
+       float f=r2*2.-1.;
+       float b=12.6+1.35*sin(a*3.+T*.35)+f*(1.+.68*sin(4.*a-T*.5))+5.*r*r*r;
+       vec3 orb=vec3(b*cos(a),.88*b*sin(a),sin(a*3.+f+T)*4.);
+       orb.x+=mouse.x*orb.z*.24;
+       orb.y+=mouse.y*orb.z*.19;
+       p.xy=R(m*.8)*p.xy;
+       p=mix(p,orb,m);
+       float e=sin(PI*m);
+       p.xy+=e*vec2(cos(a),sin(a))*r4*6.;
+       col=mix(col,choice>2.5?ice:(choice>1.5?vec3(.2,1.,.85):lavender),m*.56);
+       intensity=mix(intensity,.042+r*r*.15,m)*(1.-.51*e);
+    }
+    p.y+=sin(T*.64)*.24;
+    if(info.y>5.5)size*=1.-m;
+    vec2 P=center+p.xy*scale;
+    gl_Position=vec4(P/viewport*2.-1.,0.,1.);
+    gl_PointSize=max(1.,size*unit);
+    rgb=col*clamp(intensity,0.,1.5)*.91;
+ }
+ `;
+  const fragment = `
+ precision mediump float;
+ varying vec3 rgb;
+ varying float halo;
+ void main() {
+   vec2 delta=gl_PointCoord*2.-1.;
+   float k=dot(delta,delta);
+   float a=mix(1.-smoothstep(.02,1.,k),.68*exp(-k*24.)+.2*exp(-k*4.),halo);
+   gl_FragColor=vec4(rgb*a,1.);
+ }
+ `;
+
+  // Ponto do rosto em 10 bytes: XYZ int16, normal int8 e semente uint8.
+  // Os feixes e a poeira são gerados uma única vez, com a mesma sequência a cada visita.
+  const stride = 8;
+
+  // Traços vetoriais em coordenadas do símbolo oficial de 207 × 218.
+  // Cada percurso vira uma sequência de pontos no mesmo espaço 3D do rosto.
+  function brandPoints(random) {
+    const brand = [];
+    function dot(x, y, type, spread = 0) {
+      const angle = random() * 2 * Math.PI;
+      const radius = random() ** 3 * spread;
+      brand.push(
+        (x - 105) * 0.104,
+        (109 - y) * 0.104,
+        random() * 1.2,
+        Math.cos(angle) * radius,
+        Math.sin(angle) * radius,
+        0,
+        random(),
+        type,
+      );
+    }
+    function trace(path, type, density, spread) {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      line.setAttribute('d', path);
+      const length = line.getTotalLength();
+      for (let d = 0; d < length; d += 1 / density) {
+        const { x, y } = line.getPointAtLength(d);
+        dot(x, y, type, spread);
+      }
+    }
+    trace('M18 217 C32 183 31 166 17 142 C-23 77 23 1 91 3 C122 3 151 14 165 31', 3, 8, 1.4);
+    trace('M125 218 Q129 189 150 196 Q177 200 182 189', 3, 7, 0.82);
+    const branches = [
+      'M83 185 V82 Q83 76 79 73 L64 59',
+      'M83 126 L71 115 Q68 112 68 102 V100 Q68 94 62 91 L48 87',
+      'M83 105 L93 97 V47',
+      'M98 185 V120 Q98 115 103 111 L109 106 V81 Q109 73 116 69 L125 61',
+      'M98 137 L120 115 Q124 111 124 106 V99 Q124 92 130 90 L137 88',
+    ];
+    for (const path of branches) trace(path, 4, 7, 0.86);
+    for (const [x, y] of [
+      [39, 84],
+      [58, 54],
+      [93, 39],
+      [129, 55],
+      [146, 86],
+    ]) {
+      for (let i = 0; i < 188; i++) {
+        const angle = (i / 188) * Math.PI * 2;
+        const radius = 7.4 + (random() - 0.5) * 1.4;
+        dot(x + radius * Math.cos(angle), y + radius * Math.sin(angle), 5);
+      }
+      dot(x, y, 6);
+    }
+    return brand;
+  }
+  function makePoints(buffer) {
+    const input = new DataView(buffer);
+    const faceCount = input.byteLength / 10;
+    if (!Number.isInteger(faceCount) || !faceCount) throw new Error('Malha inválida');
+
+    const bundles = 12,
+      strands = 9,
+      samples = 350,
+      dust = 1650;
+
+    let seed = 9138;
+    let cursor = 0;
+    function random() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+
+    const brand = brandPoints(random);
+    seed = 9138;
+    const points = new Float32Array((faceCount + bundles * strands * samples + dust) * stride + brand.length);
+    for (let i = 0; i < input.byteLength; i += 10) {
+      for (let j = 0; j < 6; j += 2) points[cursor++] = input.getInt16(i + j, true) / 2000;
+      for (let j = 6; j < 9; j++) points[cursor++] = input.getInt8(i + j) / 127;
+      points[cursor++] = input.getUint8(i + 9) / 255;
+      points[cursor++] = 0;
+    }
+    for (let i = 0; i < bundles; i++) {
+      const phase = random() * 10;
+      const height = -7 + i * 1.34 + 2 * (random() - 0.5);
+      const offset = 23 * (random() - 0.5);
+      const depth = 2 * random() - 1;
+      for (let j = 0; j < strands; j++) {
+        const spread = (random() - 0.5) * 4;
+        for (let k = 0; k < samples; k++) {
+          points.set([(k + random()) / samples, phase, depth, height, offset, spread, random(), 1], cursor);
+          cursor += stride;
+        }
+      }
+    }
+    for (let i = 0; i < dust; i++) {
+      points.set(
+        [-25 + 56 * random(), 44 * (random() - 0.5), random() * 22 - 11, 0, 0, 0, random(), 2],
+        cursor,
+      );
+      cursor += stride;
+    }
+    points.set(brand, cursor);
+    return points;
+  }
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktop = matchMedia('(min-width: 901px)');
+  let paused = reduced.matches || Boolean(navigator.connection?.saveData);
+  let visible = !('IntersectionObserver' in window);
+  let loading = false;
+  let failed = false;
+  let render;
+  let frame = 0,
+    last = 0,
+    time = 4.7;
+  let choice = 0,
+    morph = 0;
+  let pointerX = 0,
+    pointerY = 0,
+    x = 0,
+    y = 0,
+    turn = 0,
+    drag;
+
+  function createRenderer(gl, points) {
+    const program = gl.createProgram();
+    function attach(type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+      gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER, vertex);
+    attach(gl.FRAGMENT_SHADER, fragment);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(program));
+    }
+    gl.useProgram(program);
+    const count = points.length / stride;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, points, gl.STATIC_DRAW);
+    const bytes = Float32Array.BYTES_PER_ELEMENT;
+    ['pos', 'normal', 'info'].forEach((name, i) => {
+      const slot = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(slot);
+      gl.vertexAttribPointer(slot, i === 2 ? 2 : 3, gl.FLOAT, false, stride * bytes, i * 3 * bytes);
+    });
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.clearColor(0, 0, 0, 1);
+    const names = [
+      'center',
+      'time',
+      'viewport',
+      'unit',
+      'mode',
+      'choice',
+      'scale',
+      'mouse',
+      'turn',
+      'travel',
+    ];
+    const loc = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)]));
+
+    function resize() {
+      const { clientWidth: width, clientHeight: height } = canvas;
+      if (!width || !height) return;
+      const ratio = Math.min(2, devicePixelRatio || 1, Math.sqrt(3200000 / (width * height)));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform2f(loc.viewport, canvas.width, canvas.height);
+      gl.uniform2f(loc.center, canvas.width * 0.52, canvas.height * 0.51);
+      const scale = canvas.height / 32;
+      gl.uniform1f(loc.scale, scale);
+      gl.uniform1f(loc.unit, Math.pow(scale / 20, 0.74) * 1.54);
+    }
+    resize();
+    return function draw(resized) {
+      if (resized) resize();
+      const travel =
+        desktop.matches && !reduced.matches && !choice
+          ? Math.min(1, Math.max(0, window.scrollY / window.innerHeight))
+          : 0;
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(loc.time, time);
+      gl.uniform1f(loc.mode, morph);
+      gl.uniform1f(loc.choice, choice);
+      gl.uniform1f(loc.turn, turn);
+      gl.uniform1f(loc.travel, travel);
+      gl.uniform2f(loc.mouse, x, y);
+      gl.drawArrays(gl.POINTS, 0, count);
+    };
+  }
+
+  function fallback() {
+    failed = true;
+    cancelAnimationFrame(frame);
+    document.documentElement.classList.remove('gpu');
+    motion.hidden = true;
+    canvas.hidden = true;
+    render = null;
+  }
+
+  async function load() {
+    loading = true;
+    try {
+      const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+      if (!gl) return fallback();
+      const response = await fetch('/assets/scene/sculpture.bin');
+      if (!response.ok) return fallback();
+      const data = await response.arrayBuffer();
+      if (failed) return;
+      render = createRenderer(gl, makePoints(data));
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(() => refresh(true)).observe(canvas);
+      } else {
+        window.addEventListener('resize', () => refresh(true));
+      }
+      refresh();
+    } catch {
+      fallback();
+    } finally {
+      loading = false;
+    }
+  }
+
+  function animate(now) {
+    const dt = Math.min(0.08, (now - last) / 1000);
+    if (dt >= 0.022) {
+      last = now;
+      time += dt;
+      morph = Math.min(1, Math.max(0, morph + (choice ? 1 : -1) * dt * 1.52));
+      x += (pointerX - x) * dt * 4;
+      y += (pointerY - y) * dt * 4;
+      if (!drag) turn *= Math.pow(0.07, dt);
+      render();
+    }
+    // A simulação fica estática quando o anel termina de se formar.
+    if (!choice || morph < 1) frame = requestAnimationFrame(animate);
+  }
+
+  function refresh(resized = false) {
+    cancelAnimationFrame(frame);
+    if (failed || !visible || document.hidden) return;
+    if (!render) {
+      if (!paused && !loading && !choice) load();
+      return;
+    }
+    if (paused) morph = choice ? 1 : 0;
+    render(resized);
+    document.documentElement.classList.add('gpu');
+    if (paused || (choice && morph === 1)) return;
+    last = performance.now();
+    frame = requestAnimationFrame(animate);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    motion.setAttribute('aria-label', paused ? 'Reproduzir animação' : 'Pausar animação');
+    motion.classList.toggle('paused', paused);
+    refresh();
+  }
+
+  motion.addEventListener('click', () => setPaused(!paused));
+  reduced.addEventListener('change', () => setPaused(reduced.matches));
+  document.addEventListener('visibilitychange', () => refresh(true));
+  window.addEventListener('scene', (event) => {
+    choice = event.detail;
+    refresh();
+  });
+  canvas.addEventListener('webglcontextlost', fallback);
+  if (!visible) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      refresh(visible);
+    }).observe(canvas);
+  }
+  window.addEventListener('pointermove', (event) => {
+    if (paused || !visible || !render || choice || (event.pointerType === 'touch' && !drag)) return;
+    pointerX = (event.clientX / innerWidth) * 2 - 1;
+    pointerY = 1 - (event.clientY / innerHeight) * 2;
+    if (drag) turn = Math.max(-0.75, Math.min(0.68, drag.turn + (drag.x - event.clientX) * 0.005));
+  });
+  canvas.addEventListener('pointerdown', (event) => {
+    if (paused || choice || !render || !event.isPrimary) return;
+    drag = { x: event.clientX, turn };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('lostpointercapture', () => {
+    drag = null;
+  });
+
+  motion.hidden = false;
+  setPaused(paused);
+})();

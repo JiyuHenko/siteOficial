@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-12",
   "brand": {
     "name": "Custom Mind",
     "alternateName": "Custom Mind Software Solutions",
@@ -10,7 +10,7 @@
     "instagram": "https://www.instagram.com/custommind.solutions/"
   },
   "pages": [
-    {"path": "/", "lastmod": "2026-11-24", "priority": "1.0"},
+    {"path": "/", "lastmod": "2026-12-12", "priority": "1.0"},
     {"path": "/solucoes", "lastmod": "2026-11-24", "priority": "0.9"},
     {"path": "/presenca-digital", "lastmod": "2026-11-24", "priority": "0.9"},
     {"path": "/software-sob-medida", "lastmod": "2026-11-24", "priority": "0.9"},

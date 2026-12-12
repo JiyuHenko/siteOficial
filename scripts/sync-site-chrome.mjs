@@ -70,7 +70,21 @@ function syncWhatsappLinks(html) {
   });
 }
 
+// A abertura da home possui navegação transparente sobre a cena.
 function header(file, message) {
+  if (file === 'index.html') return `<!-- CM:SHARED-HEADER START -->
+<header class="site-header">
+ <a class="brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
+ <nav id="nav" aria-label="Principal">
+   <a href="/solucoes">Soluções</a>
+   <a href="/portfolio/">Portfólio</a>
+   <a href="/sobre">Sobre</a>
+ </nav>
+ <a class="nav-cta" data-wa="${message}" href="#"><span><span class="full">Vamos conversar</span><span class="short">Conversar</span></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+ <button id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Abrir menu"><svg aria-hidden="true"><use href="#menu"/></svg></button>
+</header>
+<!-- CM:SHARED-HEADER END -->`;
+
   const {prefix:p,active}=pageContext(file);
   const clientContact = clientHeaderContacts.get(file);
   const contactLink = clientContact
