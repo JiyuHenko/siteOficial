@@ -158,6 +158,8 @@
 @media (min-width: 761px) {
   .cm-works-arrows svg { transform: rotate(90deg); }
   .cm-works-ready .cm-works-stage {
+    overflow-x: clip;
+    overflow-clip-margin: 32px;
     padding-block: clamp(92px, 7.5vw, 130px);
     perspective: 1400px;
   }
@@ -170,7 +172,7 @@
     background: var(--panel);
     border: 1px solid rgb(255 255 255 / 18%);
     border-radius: clamp(22px, 2vw, 32px);
-    box-shadow: 0 12px 40px rgb(0 0 0 / 44%);
+    box-shadow: 0 10px 26px rgb(0 0 0 / 40%);
     transform: translate3d(0, calc(var(--step) * var(--pitch, 28%)), calc(var(--level) * -155px))
       rotateX(calc(var(--step) * -3deg)) scale(calc(1 - var(--level) * .065));
     z-index: calc(5 - var(--level));
@@ -183,6 +185,10 @@
   .cm-works-ready .cm-work:is([data-offset="-2"],[data-offset="2"]) {
     --pitch: 23%;
     opacity: .55;
+  }
+  /* Os cartões ocultos entram pelo fundo sem passar por cima da pilha. */
+  .cm-works-ready .cm-work[inert] {
+    transform: translate3d(0, calc(clamp(-2, var(--step), 2) * 23%), -310px) scale(.87);
   }
   .cm-works-ready .cm-work::before {
     content: attr(data-project);
@@ -331,28 +337,30 @@
   .cm-works-top > a span span { display: none; }
   .cm-works-top svg { width: 14px; }
   .cm-works-ready .cm-works-stage {
-    position: relative;
-    display: flex;
-    gap: 10px;
     margin-inline: calc(-1 * var(--pad));
     padding-inline: var(--pad);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    touch-action: auto;
+    overflow-x: clip;
   }
-  .cm-works-ready .cm-works-stage::-webkit-scrollbar { display: none; }
   .cm-works-ready .cm-work {
-    flex: 0 0 100%;
-    scroll-snap-align: center;
-    scroll-snap-stop: always;
+    transform: translate3d(calc(var(--step) * (100% + 10px) + var(--drag, 0px)), 0, 0);
+  }
+  .cm-works-ready .cm-work:is([data-offset="-1"], [data-offset="1"]) {
     visibility: visible;
+    opacity: .68;
     pointer-events: auto;
   }
-  .cm-works-ready .cm-work:not(.cm-work-current) { opacity: .55; }
+  .cm-works-ready .cm-works-stage.dragging .cm-work {
+    transition: none;
+  }
+  .cm-works-ready .cm-works-stage.dragging .cm-work:not([inert]) {
+    opacity: 1;
+  }
   .cm-works-ready .cm-work:not(.cm-work-current) .cm-work-copy {
     opacity: 0;
+  }
+  .cm-works-ready .cm-works-stage.dragging .cm-work-copy {
+    opacity: 1;
+    transition: none;
   }
   .cm-works-ready .cm-work-copy h3 {
     font-size: clamp(39px, 11vw, 68px);
@@ -380,12 +388,16 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cm-works-ready .cm-work {
-    transition: transform .46s cubic-bezier(.2,.75,.2,1), opacity .32s, visibility .32s, border-color .2s;
+  .cm-works-ready .cm-work:not([inert]) {
+    transition: transform .32s cubic-bezier(.2,.75,.2,1), opacity .18s, z-index .06s step-end;
   }
-  .cm-works-ready .cm-work > img { transition: transform .46s cubic-bezier(.2,.75,.2,1), opacity .3s; }
-  .cm-works-ready .cm-work::before,
-  .cm-works-ready .cm-work-copy { transition: opacity .22s; }
+  .cm-works-ready .cm-work:not([inert]) .cm-work-copy { transition: opacity .15s; }
+  .cm-works-ready .cm-work:is([data-offset="-1"], [data-offset="1"])::before {
+    transition: opacity .15s;
+  }
+  .cm-works-ready .cm-work:is([data-offset="-1"], [data-offset="1"], .cm-work-current) > img {
+    transition: transform .22s cubic-bezier(.2,.75,.2,1), opacity .18s;
+  }
   .cm-works-arrows button, .cm-work-copy strong, .cm-works-top > a {
     transition: color .2s, background-color .2s;
   }
