@@ -16,6 +16,19 @@
  #define PI 3.14159265359
  mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
  float hash(float x){return fract(sin(x*542.73)*2741.5209);}
+ // Mesmo espaço de projeção para a superfície e as extremidades da silhueta.
+ vec3 surface(vec3 p, float pitch, float yaw) {
+    p.yz=R(-pitch)*p.yz;
+    p.xz=R(yaw)*p.xz;
+    p.x=2.65-p.x-.85*travel-.34*mouse.x-turn*1.9;
+    p.y-=1.25;
+    p.y+=.6+.78*smoothstep(.0,8.,-p.y)+.16*mouse.y;
+    return p;
+ }
+ vec2 arc(vec2 a, vec2 b, vec2 c, vec2 d, float t){
+    float u=1.-t;
+    return u*u*u*a+3.*u*u*t*b+3.*u*t*t*c+t*t*t*d;
+ }
  void main(){
     float r=info.x, r2=hash(r*8.+pos.y),r3=hash(r2+pos.x),r4=hash(r3+pos.z);
     float T=time;
@@ -31,28 +44,25 @@
     float size=1.;
     vec3 col=lavender;
     float pitch=.072+mouse.y*.067+.020*cos(T*.42);
-    float yaw=1.31+mouse.x*.12+.045*sin(T*.46)-turn+.08*travel;
+    float yaw=clamp(1.31+mouse.x*.12+.045*sin(T*.46)-turn+.08*travel,.98,1.565);
     if(info.y<.5){
        float light=clamp(.20+.82*dot(n,normalize(vec3(.43,.72,.58))),.05,1.);
        p+=n*(.017*motion+.05*r3*r3);
-       p.yz=R(-pitch)*p.yz;
+       p=surface(p,pitch,yaw);
        n.yz=R(-pitch)*n.yz;
-       p.xz=R(yaw)*p.xz;
        n.xz=R(yaw)*n.xz;
-       p.x+=1.45+.85*travel;
-       p.y-=1.25;
        float fres=pow(1.-abs(clamp(n.z,-1.,1.)),5.);
        float front=smoothstep(-.14,.18,n.z);
        float ca=smoothstep(-1.,2.35,pos.x);
        float orbit=length((pos.xy-vec2(3.,2.55))*vec2(.64,1.4));
 
        float scatter=fade*(.085+.13*r4+r3*r3*r3*.85);
-       p.x+=scatter*(4.8+2.1*travel);
+       p.x-=scatter*(4.8+2.1*travel);
        p.z+=scatter*(r-.5)*4.;
        p.y+=scatter*(sin(-T*.84+.4*pos.x+.5*pos.y)*.91+(r2-.5)*2.);
-       p.y+=fade*.45*sin(p.x*.67+T*.81+p.y*.4);
-       float beam=pow(max(0.,cos(p.y*.47-p.x*.2-T*.77)),9.);
-       col=mix(ice,lavender,smoothstep(-10.,2.,p.x+.29*p.y+2.6*motion));
+       p.y+=fade*.45*sin((4.1-p.x)*.67+T*.81+p.y*.4);
+       float beam=pow(max(0.,cos(p.y*.47-(4.1-p.x)*.2-T*.77)),9.);
+       col=mix(ice,lavender,smoothstep(-10.,2.,4.1-p.x+.29*p.y+2.6*motion));
        col=mix(col,lilac,clamp(.34*light+.52*fres+beam*.17,0.,1.));
        intensity=(.14+.75*light+fres*1.1+.14*beam) * (.75+.47*r2)*(.008+.992*front)*mix(ca,1.,smoothstep(0.,2.0,n.z*2.))* (1.-fade*.59);
        intensity*=smoothstep(-12.6,-8.,p.y+fade*2.)*1.09;
@@ -87,12 +97,27 @@
        // Circuitos e contorno na mesma escala do símbolo da marca.
        float glow=pow(max(0.,cos(T*1.6-p.y*.52)),7.);
        float wave=sin(p.y*.57+T*.6);
-       p.x+=(.34*mouse.x+turn*2.2)*(.4+pos.z*.15)+wave*.035;
-       p.y+=.26*mouse.y+.15*sin(T*.42);
+       vec2 drift=vec2(-.24*mouse.x-turn*1.7-.55*travel,.16*mouse.y+.13*sin(T*.42));
+       p.xy+=drift;
        col=mix(lavender,lilac,.16+.62*glow);
        size=1.06+r*.75;
        intensity=.42+r*.43;
        if(info.y<3.5){
+         // O parâmetro do arco fica no eixo z. As duas curvas terminam na malha,
+         // inclusive durante o arraste, a inclinação vertical e a rolagem.
+         if (pos.z>=0.) {
+           float t=pos.z;
+           vec2 crown=vec2(-1.456,11.024)+drift;
+           vec2 temple=surface(vec3(.15,9.,4.2),pitch,yaw).xy;
+           p.xy=arc(crown,crown+vec2(3.15,0.),temple+vec2(-1.55,1.34),temple,t);
+           intensity*=1.-smoothstep(.52,1.,t);
+         } else if (pos.z>=-1.){
+           float t=-pos.z;
+           vec2 neck=vec2(2.08,-11.336)+drift;
+           vec2 chin=surface(vec3(0.,-9.03,4.53),pitch,yaw).xy;
+           p.xy=arc(neck,neck+vec2(.46,3.78),chin+vec2(-1.14,-1.32),chin,t);
+           intensity*=1.-smoothstep(.66,1.,t);
+         }
          p.xy+=normal.xy*(.26+.25*wave);
          intensity*=.68+.71*glow;
          col=mix(lavender,ice,.21+.25*wave);
@@ -115,15 +140,12 @@
        if(r2>.95){size*=5.4;halo=1.;}
     }
     if(info.y<1.5){
-       p.x=4.1-p.x;
        if(info.y<.5){
          float side=smoothstep(1.2,7.2,p.x);
-         p.y+=.6 + .78*smoothstep(.0,8.,-p.y);
          intensity*=.24+.76*side;
-         intensity*=smoothstep(-10.,-6.8,p.y+side*2.);
-         p.xy+=vec2(-.34*mouse.x-turn*1.9,.16*mouse.y);
+         intensity*=smoothstep(-9.39,-9.14,pos.y)*smoothstep(-10.,-6.8,p.y+side*2.);
        }else{
-         p.x-=3.45;
+         p.x=.65-p.x;
          p.y*=.88;
          intensity*=.53*(1.-smoothstep(8.,20.,-p.x));
        }
@@ -171,13 +193,13 @@
   // Cada percurso vira uma sequência de pontos no mesmo espaço 3D do rosto.
   function brandPoints(random) {
     const brand = [];
-    function dot(x, y, type, spread = 0) {
+    function dot(x, y, type, spread = 0, arcPosition = -2) {
       const angle = random() * 2 * Math.PI;
       const radius = random() ** 3 * spread;
       brand.push(
         (x - 105) * 0.104,
         (109 - y) * 0.104,
-        random() * 1.2,
+        arcPosition,
         Math.cos(angle) * radius,
         Math.sin(angle) * radius,
         0,
@@ -194,8 +216,10 @@
         dot(x, y, type, spread);
       }
     }
-    trace('M18 217 C32 183 31 166 17 142 C-23 77 23 1 91 3 C122 3 151 14 165 31', 3, 8, 1.4);
-    trace('M125 218 Q129 189 150 196 Q177 200 182 189', 3, 7, 0.82);
+    trace('M18 217 C32 183 31 166 17 142 C-23 77 23 1 91 3', 3, 8, 1.4);
+    // No contorno, z codifica o trecho da curva que acompanha a malha.
+    for (let i = 0; i < 630; i++) dot(91, 3, 3, 1.23, i / 630);
+    for (let i = 1; i <= 405; i++) dot(125, 218, 3, .82, -i / 405);
     const branches = [
       'M83 185 V82 Q83 76 79 73 L64 59',
       'M83 126 L71 115 Q68 112 68 102 V100 Q68 94 62 91 L48 87',
@@ -449,7 +473,7 @@
     if (paused || !visible || !render || choice || (event.pointerType === 'touch' && !drag)) return;
     pointerX = (event.clientX / innerWidth) * 2 - 1;
     pointerY = 1 - (event.clientY / innerHeight) * 2;
-    if (drag) turn = Math.max(-0.75, Math.min(0.68, drag.turn + (drag.x - event.clientX) * 0.005));
+    if (drag) turn = Math.max(-0.24, Math.min(0.32, drag.turn + (drag.x - event.clientX) * 0.003));
   });
   canvas.addEventListener('pointerdown', (event) => {
     if (paused || choice || !render || !event.isPrimary) return;

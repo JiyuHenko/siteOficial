@@ -9,7 +9,7 @@
   .site-header{top:8px;padding:0 2px}
   .nav-shell{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:calc(100% - 20px)!important}
   .brand-pill{padding:6px 10px 6px 7px;gap:8px;min-width:0;max-width:calc(100vw - 76px)}
-  .brand-pill::before{width:31px!important;height:31px!important;flex-basis:31px!important}
+  .brand-pill img{width:31px!important;height:31px!important;flex-basis:31px!important}
   .brand-pill strong{font-size:13px;white-space:nowrap}
   .brand-pill small,.nav-pill,.nav-cta{display:none!important}
   .menu-toggle{display:grid!important;place-items:center;width:42px;height:42px;flex:0 0 42px;background:rgba(244,241,234,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}

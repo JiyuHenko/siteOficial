@@ -13,6 +13,8 @@
   const count = controls.querySelector('.cm-works-counter');
   const number = n => String(n).padStart(2, '0');
   const titles = slides.map(slide => slide.querySelector('h3').textContent);
+  const desktop = matchMedia('(min-width: 761px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0;
 
   const thumbnails = slides.map((slide, i) => {
@@ -46,9 +48,18 @@
     const onStrip = strip.contains(document.activeElement);
     index = (target + slides.length) % slides.length;
     slides.forEach((slide, i) => {
-      const active = i === index;
-      slide.inert = !active;
+      let offset = i - index;
+      if (offset > slides.length / 2) offset -= slides.length;
+      if (offset < -slides.length / 2) offset += slides.length;
+      const active = offset === 0;
+      // Só os dois vizinhos de cada lado participam da pilha em perspectiva.
+      const level = Math.abs(offset);
+      slide.dataset.offset = offset;
+      slide.style.setProperty('--level', level);
+      slide.style.setProperty('--step', offset);
+      slide.inert = level > 2;
       slide.tabIndex = active ? 0 : -1;
+      slide.setAttribute('aria-label', (active ? 'Abrir projeto ' : 'Selecionar projeto ') + titles[i]);
       slide.classList.toggle('cm-work-current', active);
       thumbnails[i].tabIndex = active ? 0 : -1;
       thumbnails[i].setAttribute('aria-current', String(active));
@@ -59,13 +70,46 @@
     if (onStrip) thumbnails[index].focus({ preventScroll: true });
   }
 
+  slides.forEach((slide, i) => {
+    slide.dataset.project = titles[i];
+    slide.addEventListener('click', event => {
+      if (i === index || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(i);
+    });
+  });
+
+  // A roda só navega após o foco explícito. Nas pontas, a página volta a rolar.
+  let wheel = 0;
+  let lastWheel = 0;
+  let lastChange = -Infinity;
+  stage.addEventListener('wheel', event => {
+    if (!desktop.matches || reduced.matches || !gallery.contains(document.activeElement)) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.cancelable) return;
+    if (!event.target.closest('.cm-work') || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const direction = Math.sign(event.deltaY);
+    if (!direction || !slides[index + direction]) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 160 || Math.sign(wheel) !== direction) wheel = 0;
+    lastWheel = now;
+    if (now - lastChange < 320) return;
+    wheel += event.deltaY * (event.deltaMode ? 32 : 1);
+    if (Math.abs(wheel) >= 28) {
+      wheel = 0;
+      lastChange = now;
+      select(index + direction);
+    }
+  }, { passive: false });
+
   previous.addEventListener('click', () => select(index - 1));
   next.addEventListener('click', () => select(index + 1));
   gallery.addEventListener('keydown', event => {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    const vertical = desktop.matches && (event.key === 'ArrowUp' || event.key === 'ArrowDown');
+    if (!vertical && event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
-    select(index + (event.key === 'ArrowRight' ? 1 : -1));
+    select(index + (event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1));
   });
 
   // O navegador continua responsável pela rolagem vertical e pelo zoom.
@@ -85,6 +129,8 @@
   }, { passive: false });
 
   count.querySelector('span').textContent = number(slides.length);
+  stage.setAttribute('role', 'group');
+  stage.setAttribute('aria-label', 'Use as setas para escolher um projeto e Enter para abrir.');
   select(0);
   gallery.setAttribute('aria-roledescription', 'carrossel');
   gallery.classList.add('cm-works-ready');

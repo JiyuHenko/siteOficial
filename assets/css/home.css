@@ -232,7 +232,7 @@ canvas {
   mix-blend-mode: screen;
 }
 .still {
-  background: url('/assets/scene/fallback.webp') 52% 50% / auto 100% no-repeat;
+  background: url('/assets/scene/fallback.webp?v=2') 52% 50% / auto 100% no-repeat;
 }
 .gpu .still,
 .active .still {

@@ -331,6 +331,31 @@
   document.addEventListener('click', (e) => {
     if (!header.contains(e.target) || e.target.closest('a')) navigation(false);
   });
+  // Uma única lista de marcas para leitura. A repetição só existe durante a animação.
+  function initMarks() {
+    const trust = $('.trust');
+    const button = $('#marks-motion');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const group = trust.querySelector('.marks');
+    const copy = group.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    const update = () => {
+      button.hidden = motion.matches;
+      trust.classList.toggle('trust-running', !motion.matches);
+      if (motion.matches) copy.remove();
+      else group.after(copy);
+    };
+
+    button.addEventListener('click', () => {
+      const paused = trust.classList.toggle('paused');
+      button.querySelector('use').setAttribute('href', paused ? '#play' : '#pause');
+      button.setAttribute('aria-label', paused ? 'Retomar faixa de empresas' : 'Pausar faixa de empresas');
+    });
+    motion.addEventListener('change', update);
+    update();
+  }
+  initMarks();
+
   const panels = document.querySelectorAll(
     '.services-list a,.process-steps li,.product-grid article,.finale .wrap',
   );
