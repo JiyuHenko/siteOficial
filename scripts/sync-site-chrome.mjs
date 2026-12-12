@@ -77,6 +77,7 @@ function header(file, message) {
  <a class="brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
  <nav id="nav" aria-label="Principal">
    <a href="/solucoes">Soluções</a>
+   <a href="/#produtos">Produtos</a>
    <a href="/portfolio/">Portfólio</a>
    <a href="/sobre">Sobre</a>
  </nav>
@@ -86,6 +87,25 @@ function header(file, message) {
 <!-- CM:SHARED-HEADER END -->`;
 
   const {prefix:p,active}=pageContext(file);
+  if (!file.startsWith('clientes/') || file === 'clientes/index.html') {
+    const section = file.startsWith('products/') ? 'products' : active;
+    const link = (key, href, label) => `<a href="${href}"${section === key ? ' aria-current="true"' : ''}>${label}</a>`;
+    return `<!-- CM:SHARED-HEADER START -->
+<header class="site-header">
+ <div class="wrap studio-bar">
+  <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
+  <nav id="studio-nav" aria-label="Principal">
+   ${link('solutions', '/solucoes', 'Soluções')}
+   ${link('products', '/#produtos', 'Produtos')}
+   ${link('projects', '/portfolio/', 'Portfólio')}
+   ${link('about', '/sobre', 'Sobre')}
+  </nav>
+  <a class="nav-cta" data-wa="${message}" href="#"><span>Vamos conversar</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5.8 5H19v13.2"/></svg></a>
+  <button class="studio-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="studio-nav"><span></span><span></span></button>
+ </div>
+</header>
+<!-- CM:SHARED-HEADER END -->`;
+  }
   const clientContact = clientHeaderContacts.get(file);
   const contactLink = clientContact
     ? `<a class="nav-cta" href="${clientContact.href}" target="_blank" rel="noopener">${clientContact.label} <i>↗</i></a>`
@@ -97,6 +117,20 @@ function header(file, message) {
 }
 
 function footer(file) {
+  if (!file.startsWith('clientes/') || file === 'clientes/index.html') return `<!-- CM:SHARED-FOOTER START -->
+<footer class="site-footer">
+ <div class="container">
+  <div class="footer-grid">
+   <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
+   <div class="footer-col"><h4>Soluções</h4><a href="/presenca-digital">Presença digital</a><a href="/software-sob-medida">Software sob medida</a><a href="/automacao">Automação</a><a href="/inteligencia-artificial">Inteligência artificial</a></div>
+   <div class="footer-col"><h4>Produtos</h4><a href="/products/jade">Jade</a><a href="/products/loja-inteligente">Loja Inteligente</a><a href="/products/zuri">Zuri</a><a href="/portfolio/produtos">Outros projetos</a></div>
+   <div class="footer-col"><h4>Empresa</h4><a href="/sobre">Sobre</a><a href="/portfolio/">Portfólio</a><a href="/portfolio/clientes">Projetos de clientes</a><a href="/clientes/">Clientes e negócios</a><a href="/politica-de-privacidade">Privacidade</a></div>
+   <div class="footer-col"><h4>Contato</h4><a data-wa="Olá! Vim pelo site da Custom Mind." href="#">WhatsApp <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="mailto:custommind.softwaresolutions@gmail.com">E-mail <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://www.instagram.com/custommind.solutions/" target="_blank" rel="noopener">Instagram <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="/contato">Fale com a gente</a></div>
+  </div>
+  <div class="footer-bottom"><span>© Custom Mind. Todos os direitos reservados.</span><span>Passos, Minas Gerais · Brasil</span></div>
+ </div>
+</footer>
+<!-- CM:SHARED-FOOTER END -->`;
   const {prefix:p}=pageContext(file);
   return `<!-- CM:SHARED-FOOTER START -->\n<footer class="site-footer"><div class="container"><div class="footer-grid"><div><a class="footer-brand" href="/"><img src="${p}assets/img/custommind-symbol.png" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Presença digital, software, automação e inteligência artificial construídos a partir da necessidade real de cada negócio.</p></div><div class="footer-col"><h4>Soluções</h4><a href="/presenca-digital">Presença Digital</a><a href="/software-sob-medida">Software sob medida</a><a href="/automacao">Automação</a><a href="/inteligencia-artificial">Inteligência Artificial</a></div><div class="footer-col"><h4>Empresa</h4><a href="/portfolio/clientes">Portfólio de clientes</a><a href="/portfolio/produtos">Portfólio de produtos</a><a href="/clientes/">Clientes e negócios</a><a href="/sobre">Sobre</a><a href="/contato">Contato</a><a href="/politica-de-privacidade">Privacidade</a></div><div class="footer-col"><h4>Contato</h4><a data-wa="Olá! Vim pelo site da Custom Mind." href="#">WhatsApp</a><a href="mailto:custommind.softwaresolutions@gmail.com">E-mail</a><a href="https://www.instagram.com/custommind.solutions/" target="_blank" rel="noopener">Instagram</a><span class="kicker">Passos–MG • Brasil</span></div></div><div class="footer-bottom"><span>© Custom Mind. Todos os direitos reservados.</span><span>Design + engenharia + operação</span></div></div></footer>\n<!-- CM:SHARED-FOOTER END -->`;
 }

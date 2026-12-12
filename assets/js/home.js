@@ -3,9 +3,9 @@
   // Os exemplos são locais e não enviam dados nem consultam contas reais.
 
   const products = {
-    1: ['Jade', '/assets/img/products/jade/jade-icon.png', jade],
-    2: ['Loja Inteligente', '/assets/img/products/loja-inteligente/loja-inteligente-icon.png', loja],
-    3: ['Zuri', '/assets/img/products/zuri/zuri-icon.png', zuri],
+    1: ['Jade', '/assets/img/products/jade/small.webp', jade],
+    2: ['Loja Inteligente', '/assets/img/products/loja-inteligente/small.webp', loja],
+    3: ['Zuri', '/assets/img/products/zuri/small.webp', zuri],
   };
   const paths = {
     check: 'm5 12 4 4L19 6',
@@ -29,6 +29,7 @@
     const card = document.getElementById('sim');
     if (!card || !Object.hasOwn(products, id)) return;
     const [name, src, render] = products[id];
+    card.dataset.product = id;
     card.setAttribute('aria-label', 'Simulação de ' + name);
     card.innerHTML = `
       <div class="sim-head">
@@ -287,7 +288,8 @@
       origin?.focus({ preventScroll: true });
     }
     window.dispatchEvent(new CustomEvent('scene', { detail: id }));
-    if (id || !origin?.hasAttribute('data-demo')) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (location.hash === '#produtos') $('#produtos').scrollIntoView();
+    else if (id || !origin?.hasAttribute('data-demo')) window.scrollTo({ top: 0, behavior: 'instant' });
     chime(id);
   }
   function jump(id, trigger) {

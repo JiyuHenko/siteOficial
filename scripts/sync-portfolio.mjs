@@ -16,7 +16,6 @@ async function syncPortfolio() {
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const json = x=>JSON.stringify(x).replaceAll('<','\\u003c');
   const caseUrl = p=>`/portfolio/${p.slug}`;
-  const absolute = url=>new URL(url,base).href;
   const org = {'@type':'Organization',name:'Custom Mind',url:base+'/'};
   const date = d=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'}).format(new Date(d+'T00:00:00Z'));
   const categories = {
@@ -41,19 +40,66 @@ async function syncPortfolio() {
       if(!img.alt || !img.width || !img.height) throw new Error('Image needs alt and dimensions: '+p.slug);
     }
   }
-  const image = (img,hero=false)=>`<img src="${esc(img.src)}" width="${img.width}" height="${img.height}" alt="${esc(img.alt)}" ${hero?'fetchpriority="high"':'loading="lazy"'} decoding="async"${img.position?` style="--folio-position:${esc(img.position)}"`:''}>`;
-  const markImage = p=>p.image && (p.image.presentation==='logo' || /icon\.(png|webp)$/.test(p.image.src));
-  const links = services=>services.map(s=>`<a href="${esc(s.url)}">${esc(s.label)}</a>`).join('');
+  const arrow = '<svg class="fp-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17 17 3M4 3h13v13"/></svg>';
+  const link = (href, label, cls = 'fp-link', outside = false) =>
+    `<a class="${cls}" href="${esc(href)}"${outside ? ' target="_blank" rel="noopener"' : ''}>${esc(label)}${arrow}</a>`;
   const talk = p=>`https://wa.me/5511923734039?text=${encodeURIComponent(p?'Olá! Conheci o projeto '+p.name+' no portfólio da Custom Mind e quero conversar sobre uma solução semelhante.':'Olá! Conheci o portfólio da Custom Mind e quero conversar sobre um projeto.')}`;
-  const nav = current=>`<nav class="folio-category-nav" aria-label="Áreas do portfólio"><a href="/portfolio/"${current==='all'?' aria-current="page"':''}>Visão geral</a>${Object.entries(categories).map(([key,c])=>`<a href="/portfolio/${key}"${current===key?' aria-current="page"':''}>${c.name}</a>`).join('')}</nav>`;
-  const cta = `<section class="folio-cta"><div class="container folio-cta-inner"><div><h2>Qual desafio o seu projeto precisa resolver?</h2><p>Conte o contexto do seu negócio. A partir dele, podemos definir uma primeira entrega e um caminho para evoluir.</p></div><a class="btn" href="${talk()}" target="_blank" rel="noopener">Conversar sobre meu projeto</a></div></section>`;
-  function page({title,description,url,ogImage='/assets/img/custommind-og.jpg',body,schema}) {
+  const number = n=>String(n).padStart(2,'0');
+  const photo = (img, priority = false, decorative = false)=>
+    `<img src="${esc(img.src)}" width="${img.width}" height="${img.height}" alt="${decorative ? '' : esc(img.alt)}" ${priority ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"${img.position ? ` style="--position:${esc(img.position)}"` : ''}>`;
+  const hasDemo = p => !!p.officialUrl && p.officialUrl.startsWith(base + '/products/');
+  const visual = p=>hasDemo(p) ? p.collageImage : p.image;
+  const fpKind = p=> esc(p.kind.split(' · ')[0]);
+  const tag = p=>p.stage ? `<span class="fp-tag">${esc(p.stage)}</span>` : '';
+  const stageInfo = p=>`<div class="fp-type"><span class="eyebrow">${fpKind(p)}</span>${tag(p)}</div>`;
+
+  // Projetos sem fotografia pública recebem uma gravura ligada ao seu uso.
+  // A mesma matriz desenha a vinheta do índice e o relevo da capa.
+  const plates = {
+    'jp-mix-crm': ['#76e6c3', 'M34 32H78Q88 32 88 42V83Q88 92 78 92H34Q22 92 22 81V31Q22 23 31 22L72 15V31 M88 52H69Q59 52 59 62T69 72H88 M70 62H71 M33 42H48'],
+    'caligulas-poker-manager': ['#efc984', 'M33 20H79V40C79 81 33 81 33 40Z M33 28H16Q16 56 38 56 M79 28H96Q96 56 74 56 M56 71V88 M36 91H76 M56 30Q50 34 46 40C40 49 50 54 56 48C62 54 72 49 66 40Q62 34 56 30Z M56 47V54'],
+    'avaliacao-de-materiais': ['#ffbbab', 'M30 20H90V80H30Z M30 52L46 38L64 56L75 45L90 60 M62 32A5 5 0 1 1 62 42A5 5 0 1 1 62 32 M20 31V91H78 M52 66L60 73L75 58'],
+    'macro-studio': ['#b3a0ff', 'M26 22L84 55L59 60L73 86L59 93L45 66L26 83Z M57 21V10 M74 29L84 19 M83 43H96 M14 49H6'],
+    'transcritor-wpp': ['#8dd0ff', 'M13 53V61 M24 38V75 M35 29V85 M46 43V70 M57 14V98 M68 29V85 M79 42V72 M90 35V79 M101 50V65'],
+    'gerenciamento-de-empresa': ['#e8b083', 'M18 33H94V87H18Z M40 32V20H72V32 M18 48L46 62H66L94 48 M48 54H64V69H48Z'],
+    'project-fit': ['#83ea99', 'M25 32L80 87L91 76L36 21Z M14 47L46 15L55 24L23 56Z M57 88L89 56L98 65L66 97Z M23 24L30 31 M82 82L91 91'],
+    violet: ['#dd90ff', 'M56 56C-35 25 31-18 56 56C82-18 147 25 56 56C147 87 82 130 56 56C31 130-35 87 56 56Z M56 46A10 10 0 1 1 56 66A10 10 0 1 1 56 46'],
+    'dnd-manager': ['#ff977f', 'M56 10L95 32V78L56 100L17 78V32Z M56 10L27 69H85Z M27 69L56 100L85 69L95 32H17L27 69 M17 32L56 100L95 32 M17 78L27 69 M95 78L85 69'],
+    'editor-violet': ['#c291ff', 'M35 33L12 56L35 79 M77 33L100 56L77 79 M66 19L46 93'],
+    siga: ['#9ae4a3', 'M32 78Q9 31 92 17Q93 94 32 78Z M18 96L79 32 M41 68L41 51 M41 68H61 M54 55V39 M54 55H73'],
+    'restaurant-system': ['#ffc789', 'M18 71A38 38 0 0 1 94 71Z M33 60Q37 50 47 48 M56 33V21 M49 21H63 M10 81H102L91 90H21Z'],
+    'bluepen-imoveis': ['#8eb4ff', 'M15 51L56 16L97 51 M25 43V92H87V43 M45 91V60H67V91 M71 27V19H83V39'],
+    followcheck: ['#f09bc6', 'M49 32A14 14 0 1 1 21 32A14 14 0 0 1 49 32 M90 32A14 14 0 1 1 62 32A14 14 0 0 1 90 32 M12 80Q12 55 36 55Q48 55 55 66Q62 55 77 55Q100 55 100 80 M41 81L51 91L70 72'],
+    'hytale-automator': ['#91d4db', 'M14 36L56 12L98 36L56 60Z M14 36V80L56 103L98 80V36 M56 60V103 M28 43L42 35L56 43L77 31 M21 56L42 68V85 M73 50V73L90 64'],
+    'agentic-sdlc': ['#83c1ff', 'M28 19A9 9 0 1 1 28 37A9 9 0 1 1 28 19 M84 19A9 9 0 1 1 84 37A9 9 0 1 1 84 19 M56 76A9 9 0 1 1 56 94A9 9 0 0 1 56 76 M28 37V46Q28 56 39 56H73Q84 56 84 46V37 M56 57V76'],
+    'painel-de-ganhos': ['#a6e8ce', 'M16 17V91H98 M26 62L48 41L65 56L94 23 M75 23H94V42 M35 75V68 M54 75V59 M73 75V64 M92 75V55'],
+    'bolao-copa-2026': ['#c8ef84', 'M56 13A43 43 0 1 1 56 99A43 43 0 0 1 56 13 M56 34L77 50L69 73H43L35 50Z M56 34V13 M77 50L97 44 M69 73L82 90 M43 73L30 90 M35 50L15 44'],
+    'portal-de-servicos': ['#e3bbfa', 'M18 25H94V89H18Z M18 42H94 M27 34H30 M39 34H42 M51 34H54 M30 57H44V73H30Z M56 57H82 M56 71H70']
+  };
+  function engraving(p, large = false) {
+    const plate = plates[p.slug];
+    if (!plate) return '';
+    const [tone, outline] = plate;
+    const id = 'trace-' + p.slug;
+    if (!large) return `<svg viewBox="0 0 112 112" aria-hidden="true" style="--tone:${tone}"><path d="${outline}"/></svg>`;
+    return `<svg class="fp-plate" aria-hidden="true" viewBox="0 0 176 136" style="--tone:${tone}">
+      <defs>
+        <path id="${id}" d="${outline}"/>
+        <linearGradient id="foil" x1="0" x2="1" y1="0" y2="1"><stop stop-color="${tone}"/><stop offset=".39" stop-color="white"/><stop offset=".67" stop-color="${tone}"/><stop offset="1" stop-color="#7159dd"/></linearGradient>
+      </defs>
+      <g transform="translate(27 10) rotate(-9 56 56)">
+        ${Array.from({length:16}, (_,i)=>`<use href="#${id}" transform="translate(${(16-i)*.66} ${(16-i)*.35})" stroke="${tone}" stroke-width=".24" stroke-dasharray=".7 1.35" opacity="${(.12+i*.04).toFixed(2)}"/>`).join('')}
+        <use href="#${id}" stroke="url(#foil)" stroke-width="1.3"/>
+      </g>
+    </svg>`;
+  }
+  function page({title, description, url, ogImage='/assets/img/custommind-og.jpg', body, schema, project}) {
     return `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#09090d">
+<meta name="theme-color" content="#08090d">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
@@ -70,8 +116,8 @@ async function syncPortfolio() {
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${base}${ogImage}">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
-<link rel="stylesheet" href="/assets/css/custommind-site-v3.css">
-<link rel="stylesheet" href="/assets/css/portfolio-v1.css">
+<link rel="stylesheet" href="/assets/css/studio.css">
+<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=2">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@graph':schema})}</script>
 ${analytics}
 </head>
@@ -79,9 +125,13 @@ ${analytics}
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 ${header}
 <main id="conteudo">${body}</main>
-${cta}
+<section class="fp-cta wrap">
+  <h2>O que você quer <em>construir?</em></h2>
+  ${link(talk(project), 'Conversar sobre meu projeto', 'studio-btn', true)}
+</section>
 ${footer}
-<script src="/assets/js/custommind-site-v3.js?v=20261112-urls" defer></script>
+<script src="/assets/js/studio.js" defer></script>
+<script src="/assets/js/portfolio.js" defer></script>
 </body>
 </html>
 `;
@@ -93,67 +143,143 @@ ${footer}
     ...(p?[{'@type':'ListItem',position:4,name:p.name,item:base+caseUrl(p)}]:[])
   ]});
   const collectionSchema = (name,url,projects)=>({'@type':'CollectionPage',name,url:base+url,publisher:org,mainEntity:{'@type':'ItemList',itemListElement:projects.map((p,i)=>({'@type':'ListItem',position:i+1,url:base+caseUrl(p),name:p.name}))}});
-  const stage = p=>p.stage?`<span class="folio-stage">${esc(p.stage)}</span>`:'';
-  function card(p) {
-    return `<article class="folio-catalog-card${p.image?'':' folio-catalog-card--text'}${markImage(p)?' folio-catalog-card--mark':''}">
-${p.image?`<a class="folio-catalog-image" href="${caseUrl(p)}" aria-label="Conhecer ${esc(p.name)}">${image(p.image)}</a>`:''}
-<div class="folio-catalog-copy"><div class="folio-card-meta">${stage(p)}<p class="folio-project-kind">${esc(p.kind)}</p></div><h2><a href="${caseUrl(p)}">${esc(p.name)}</a></h2><p>${esc(p.summary)}</p><a class="folio-inline-link" href="${caseUrl(p)}">Conhecer o projeto</a></div>
-</article>`;
-  }
-  const categorySections = `<section class="folio-collections"><div class="container folio-collections-grid">${Object.entries(categories).map(([key,c])=>`<a class="folio-collection" href="/portfolio/${key}"><p class="folio-label">Portfólio ${c.name}</p><h2>${key==='clientes'?'Trabalhos para cada negócio.':'Produtos, ferramentas e novas ideias.'}</h2><p>${key==='clientes'?'Identidade, presença digital e software a partir de contextos reais.':'Soluções próprias e frentes experimentais, com escopo e estágio identificados.'}</p><span class="folio-inline-link">Explorar ${c.name.toLowerCase()}</span></a>`).join('')}</div></section>`;
-  const featured = (data.featured || ['livia-lopes','joias-leopoldina','games-retro']).map(slug=>data.projects.find(p=>p.slug===slug)).filter(Boolean);
-  function portfolioHero(key, label, heading, description) {
-    const tiles = data.collages[key].map((slug, index) => {
-      const project = data.projects.find(p => p.slug === slug);
-      if (!project?.collageImage || (key !== 'all' && key !== project.category)) {
-        throw new Error(`Invalid collage selection for ${key}: ${slug}`);
-      }
-      const img = project.collageImage;
-      return `<a class="folio-tile" href="${caseUrl(project)}">
-<img src="${esc(img.src)}" width="${img.width}" height="${img.height}" alt="" decoding="async"${index === 0 ? ' fetchpriority="high"' : ''}${img.position ? ` style="object-position:${esc(img.position)}"` : ''}>
-<span class="folio-tile-caption">${esc(project.name)}<span aria-hidden="true">↗</span></span></a>`;
+  const links = services=>services.map(s=>link(s.url, s.label || s.name)).join('');
+  const collection = key => key==='all'? data.projects : data.projects.filter(p=>p.category===key);
+  function portfolioHero(key, heading, description) {
+    const tiles = data.collages[key].map((slug,i) => {
+      const project=data.projects.find(p=>p.slug===slug);
+      if (!project?.collageImage || (key!=='all' && key!==project.category)) throw new Error('Invalid collage selection '+slug);
+      return `<a class="fp-tile" href="${caseUrl(project)}">${photo(project.collageImage,true,true)}<span>${esc(project.name)}${arrow}</span></a>`;
     });
-    return `<section class="folio-hero folio-hero--collage"><div class="container folio-hero-layout">
-<div class="folio-hero-copy"><p class="folio-label">${esc(label)}</p><h1>${heading}</h1>
-<p class="folio-hero-description">${esc(description)}</p>${nav(key)}</div>
-<nav class="folio-collage" aria-label="Seleção de projetos">${tiles.join('\n')}</nav></div></section>`;
+    const choices = [['all','Tudo'],['clientes','Clientes'],['produtos','Produtos']];
+    const nav = choices.map(([id,label])=>`<a href="/portfolio/${id==='all'?'':id}"${key===id?' aria-current="page"':''}>${label}<sup>${collection(id).length}</sup></a>`).join('');
+    return `<section class="fp-hero fp-hero--${key} wrap">
+      <div class="fp-hero-copy">
+        <p class="eyebrow">Portfólio${key==='all'?' Custom Mind':' / '+categories[key].name}</p>
+        <h1>${heading}</h1>
+        <p class="fp-intro">${esc(description)}</p>
+        <nav class="fp-switch" aria-label="Coleções do portfólio">${nav}</nav>
+      </div>
+      <nav class="fp-collage" aria-label="Seleção de projetos">${tiles.join('\n')}</nav>
+    </section>`;
   }
-  const listBody = `${portfolioHero('all', 'Portfólio Custom Mind', 'Projetos reais.<br><span>O trabalho por trás de cada entrega.</span>', 'Conheça os sites, sistemas e produtos que criamos. Em cada projeto, contamos o que motivou o trabalho e o que foi entregue.')}
-${categorySections}
-<section class="folio-projects" aria-label="Projetos em destaque"><div class="container">${featured.map(p=>`<article class="folio-project${p.image ? '' : ' folio-project--text'}">${p.image ? `<a class="folio-project-image" href="${caseUrl(p)}" aria-label="Conhecer o projeto ${esc(p.name)}">${image(p.image)}</a>` : ''}<div><p class="folio-project-kind">${esc(p.kind)}</p><h2><a href="${caseUrl(p)}">${esc(p.name)}</a></h2><p class="folio-project-summary">${esc(p.summary)}</p><div class="folio-project-links"><a class="btn btn-dark" href="${caseUrl(p)}">Conhecer o projeto</a>${p.officialUrl?`<a href="${esc(p.officialUrl)}" target="_blank" rel="noopener">Visitar site publicado</a>`:''}</div></div></article>`).join('\n')}</div></section>
-<section class="folio-services"><div class="container"><h2>Do projeto à sua necessidade.</h2><div class="folio-service-links">${links(site.solutions.map(x=>({label:x.name,url:x.url})))}</div><p>Conheça também os negócios e seus canais oficiais na <a class="folio-inline-link" href="/clientes/">área de clientes.</a></p></div></section>`;
+  function projectIndex(key, projects) {
+    const services = site.solutions.filter(s=>projects.some(p=>p.services.some(item=>item.url===s.url)));
+    const filters = services.map(s=>`<option value="${esc(s.url)}">${esc(s.name)}</option>`).join('');
+    const entries = projects.map((p,i)=>{
+      const asset = visual(p);
+      return `<li data-services="${esc(p.services.map(s=>s.url).join(' '))}" data-kind="${esc(p.kind)}">
+        <a class="fp-item" href="${caseUrl(p)}">
+          <span class="fp-number">${number(i+1)}</span>
+          <span class="fp-thumb">${asset ? photo(asset,false,true) : engraving(p)}</span>
+          <span class="fp-name"><strong>${esc(p.name)}</strong>${tag(p)}</span>
+          <span class="fp-detail">${esc(p.summary)}</span>${arrow}
+        </a>
+      </li>`;
+    }).join('\n');
+    return `<section class="fp-index wrap" id="projetos" aria-labelledby="fp-index-title">
+      <div class="fp-index-top">
+        <h2 id="fp-index-title">${key==='all'?'Todos os projetos':key==='clientes'?'Projetos para clientes':'Produtos e ferramentas'}</h2>
+        <div class="fp-filters" hidden>
+          <label><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg><input type="search" placeholder="Buscar projeto" autocomplete="off" aria-label="Buscar projeto"></label>
+          <select aria-label="Filtrar por solução"><option value="">Todas as soluções</option>${filters}</select>
+        </div>
+      </div>
+      <p class="fp-results" aria-live="polite"></p>
+      <button type="button" class="fp-link" hidden>Limpar filtros</button>
+      <ol>${entries}</ol>
+    </section>`;
+  }
+  function showcase(projects) {
+    return `<section class="fp-feature wrap" aria-label="Projetos em destaque">${projects.map(p=>
+      `<a href="${caseUrl(p)}" class="fp-feature-item">
+        <div>${photo(visual(p),false,true)}</div>
+        <p class="eyebrow">${fpKind(p)}</p>
+        <h2>${esc(p.name)} ${arrow}</h2><p>${esc(p.summary)}</p>
+      </a>`).join('')}</section>`;
+  }
   const outputs = new Map();
-  outputs.set('portfolio/index.html',page({title:'Portfólio de clientes e produtos | Custom Mind',description:'Conheça os trabalhos da Custom Mind: projetos para clientes, produtos próprios e ferramentas, com contexto, entregas e evidências.',url:'/portfolio/',body:listBody,schema:[collectionSchema('Portfólio Custom Mind','/portfolio/',data.projects),breadcrumbSchema()]}));
-  for(const [key,c] of Object.entries(categories)) {
-    const projects = data.projects.filter(p=>p.category===key);
-    const body = `${portfolioHero(key, 'Portfólio ' + c.name, esc(c.title), c.intro)}
-<section class="folio-catalog" aria-label="Projetos ${c.name.toLowerCase()}"><div class="container folio-catalog-grid folio-catalog-grid--${key}">${projects.map(card).join('\n')}</div></section>`;
-    outputs.set(`portfolio/${key}.html`,page({title:`Portfólio ${c.name}: ${key==='clientes'?'sites e sistemas sob medida':'soluções e ferramentas próprias'} | Custom Mind`,description:c.intro,url:'/portfolio/'+key,body,schema:[collectionSchema('Portfólio '+c.name,'/portfolio/'+key,projects),breadcrumbSchema(key)]}));
+  const featured = data.featured.map(slug=>data.projects.find(p=>p.slug===slug));
+  const listBody = `${portfolioHero('all', 'Por dentro<br><em>dos projetos.</em>', 'Do site de uma maquiadora a uma plataforma de jogos, veja o que cada negócio precisava e como construímos a solução.')}
+    ${showcase(featured)}
+    ${projectIndex('all',data.projects)}
+    <section class="fp-cross wrap">
+      <h2>Conheça as soluções</h2>
+      <div>${links(site.solutions)}${link('/clientes/', 'Clientes e canais oficiais')}</div>
+    </section>`;
+  outputs.set('portfolio/index.html', page({
+    title:'Portfólio de clientes e produtos | Custom Mind',
+    description:'Conheça os trabalhos da Custom Mind: projetos para clientes, produtos próprios e ferramentas, com contexto, entregas e evidências.',
+    url:'/portfolio/', body:listBody,
+    schema:[collectionSchema('Portfólio Custom Mind','/portfolio/',data.projects),breadcrumbSchema()]
+  }));
+  for (const [key,c] of Object.entries(categories)) {
+    const projects=collection(key);
+    const clients=key==='clientes';
+    const heading=clients?'Trabalho a<br><em>quatro mãos.</em>':'Produtos<br><em>da casa.</em>';
+    const description=clients?'Um catálogo de joias, um site para uma oficina, um aplicativo para organizar torneios. Cada projeto começa com uma rotina diferente.':'Da primeira resposta no WhatsApp à venda no caixa, conheça os produtos da Custom Mind e os protótipos que estamos explorando.';
+    const body = `${portfolioHero(key,heading,description)}
+      ${projectIndex(key,projects)}
+      <div class="fp-cross wrap">${link(clients?'/clientes/':'/portfolio/clientes',clients?'Visitar os perfis e canais oficiais':'Conhecer os projetos para clientes')}</div>`;
+    outputs.set(`portfolio/${key}.html`,page({
+      title:`Portfólio ${c.name}: ${clients?'sites e sistemas sob medida':'soluções e ferramentas próprias'} | Custom Mind`,
+      description:c.intro,url:'/portfolio/'+key,body,
+      schema:[collectionSchema('Portfólio '+c.name,'/portfolio/'+key,projects),breadcrumbSchema(key)]
+    }));
+  }
+  function story(p) {
+    const details = items=>`<ul class="fp-details">${items.map(x=>`<li><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>`;
+    const metrics = p.metrics?.length ? `<dl class="fp-metrics">${p.metrics.map(m=>`<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('')}</dl>` : '';
+    const notes = p.metrics?.length ? `<p class="fp-notes">${p.metrics.map(m=>`${esc(m.value)} ${esc(m.label)} — ${esc(m.source)}. Conferência em ${date(m.asOf)}.`).join('<br>')}</p>` : '';
+    const evidence = (p.evidence||[]).map(e=>`<div>${link(e.url,e.label,'fp-link',true)}<p>${esc(e.text)}</p></div>`).join('');
+    const profile = p.profileUrl ? `<div>${link(p.profileUrl,p.profileLabel)}<p>Perfil e canais oficiais na nossa área de clientes e projetos.</p></div>` : '';
+    const extra = p.secondaryImage ? `<figure class="fp-extra">${photo(p.secondaryImage)}<figcaption>${esc(p.secondaryImage.caption||'')}</figcaption></figure>` : '';
+    const sections = [
+      ['contexto','O contexto',`<p>${esc(p.context)}</p>`],
+      ['participacao','Nossa participação',`<p>${esc(p.approach)}</p>`],
+      ['entregas',/protótipo|desenvolvimento|pesquisa/i.test(p.stage)?'A proposta':'O que construímos',details(p.deliveries),extra],
+      ['resultado','Na prática',metrics+details(p.outcomes)+notes]
+    ];
+    if(evidence || profile) sections.push(['publicado','Confira o projeto',`<div class="fp-sources">${evidence}${profile}</div>`]);
+    return `<nav class="fp-chapters wrap" aria-label="Nesta história">${sections.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')}</nav>
+      <div class="fp-paper"><div class="wrap"><p class="fp-statement">${esc(p.title)}</p>
+        ${sections.map(([id,title,copy,figure],i)=>`<section class="fp-chapter" id="${id}">
+          <div><h2><span class="fp-number">${number(i+1)}</span>${title}</h2>${figure||''}</div><div>${copy}</div>
+        </section>`).join('\n')}
+      </div></div>`;
+  }
+  function caseHero(p) {
+    const primary = p.officialUrl ? link(p.officialUrl,p.officialLabel||'Conhecer o projeto','studio-btn',true) : link(talk(p),'Conversar sobre esta solução','studio-btn',true);
+    const secondary = hasDemo(p) ? link(p.officialUrl+'#produto','Ver demonstração') : link('#participacao','Nossa participação');
+    const aspect = !p.image ? 'art' : p.image.width < p.image.height ? 'portrait' : 'photo';
+    const media = p.image ? photo(p.image,true)+(p.image.caption?`<figcaption>${esc(p.image.caption)}</figcaption>`:'') : engraving(p,true);
+    return `<div class="wrap">
+      <nav class="fp-path" aria-label="Indicadores de localização"><a href="/">Início</a><a href="/portfolio/">Portfólio</a><a href="/portfolio/${p.category}">${categories[p.category].name}</a><span aria-current="page">${esc(p.name)}</span></nav>
+      <section class="fp-case fp-case--${aspect}">
+        <div>${stageInfo(p)}<h1${p.name.length>18?' class="fp-long"':''}><em>${esc(p.name)}</em></h1><p class="fp-intro">${esc(p.summary)}</p>
+          <div class="fp-actions">${primary}${secondary}</div>
+        </div>
+        <figure>${media}</figure>
+      </section>
+    </div>`;
   }
   for(const p of data.projects) {
-    const section = (id,title,body)=>`<section class="folio-story" id="${id}"><h2>${title}</h2><div class="folio-story-copy">${body}</div></section>`;
-    const deliveries = items=>`<ul class="folio-deliveries">${items.map(x=>`<li><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>`;
-    const metricBlock = p.metrics?.length?`<dl class="folio-metrics">${p.metrics.map(m=>`<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('')}</dl>`:'';
-    const metricSource = p.metrics?.length?`<p class="folio-metric-source">${p.metrics.map(m=>`${esc(m.value)} ${esc(m.label)} — ${esc(m.source)}. Conferência em ${date(m.asOf)}.`).join('<br>')}</p>`:'';
-    const evidence = (p.evidence||[]).map(e=>`<div><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.label)}</a><p>${esc(e.text)}</p></div>`).join('');
-    const profile = p.profileUrl?`<div><a href="${esc(p.profileUrl)}">${esc(p.profileLabel)}</a><p>Identidade e canais oficiais na nossa área de clientes e projetos.</p></div>`:'';
-    const hasEvidence = !!(evidence||profile);
-    const primaryAction = p.officialUrl?`<a class="btn btn-dark" href="${esc(p.officialUrl)}" target="_blank" rel="noopener">${esc(p.officialLabel||'Conhecer o projeto')}</a>`:`<a class="btn btn-dark" href="${talk(p)}" target="_blank" rel="noopener">Conversar sobre esta solução</a>`;
-    const body = `<div class="container">
-<nav aria-label="Indicadores de localização"><ol class="folio-breadcrumb"><li><a href="/">Início</a></li><li><a href="/portfolio/">Portfólio</a></li><li><a href="/portfolio/${p.category}">${categories[p.category].name}</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
-<section class="folio-case-hero"><div class="folio-card-meta"><p class="folio-label">${esc(p.kind)}</p>${stage(p)}</div><h1>${esc(p.name)}</h1><p class="folio-case-title">${esc(p.title)}</p><p class="folio-case-lead">${esc(p.summary)}</p><div class="folio-case-actions">${primaryAction}<a class="folio-inline-link" href="#participacao">Conhecer nossa participação</a></div></section>
-${p.image?`<figure class="folio-cover${markImage(p)?' folio-cover--mark':''}">${image(p.image,true)}${p.image.caption?`<figcaption>${esc(p.image.caption)}</figcaption>`:''}</figure>`:''}
-<nav class="folio-case-nav" aria-label="Nesta história"><a href="#contexto">Contexto</a><a href="#participacao">Nossa participação</a><a href="#entregas">O projeto</a><a href="#resultado">Na prática</a>${hasEvidence?'<a href="#publicado">Confira o projeto</a>':''}</nav>
-${section('contexto','O contexto',`<p>${esc(p.context)}</p>`)}
-${section('participacao','Nossa participação',`<p>${esc(p.approach)}</p>`)}
-${section('entregas',p.stage && /protótipo|desenvolvimento|pesquisa/i.test(p.stage)?'Como o projeto foi estruturado':'O que construímos',deliveries(p.deliveries)+(p.secondaryImage?`<figure class="folio-story-figure">${image(p.secondaryImage)}<figcaption>${esc(p.secondaryImage.caption||'')}</figcaption></figure>`:''))}
-${section('resultado','O que o projeto permite',metricBlock+deliveries(p.outcomes)+metricSource)}
-${hasEvidence?section('publicado','Confira o projeto',`<div class="folio-evidence">${evidence}${profile}</div>`):''}
-<section class="folio-services"><h2>Soluções relacionadas</h2><div class="folio-service-links">${links(p.services)}</div></section>
-<section class="folio-related"><h2>Continue explorando</h2><div>${data.projects.filter(x=>x.slug!==p.slug && x.category===p.category).slice(0,3).map(x=>`<a href="${caseUrl(x)}">${esc(x.name)}</a>`).join('')}<a href="/portfolio/${p.category}">Portfólio ${categories[p.category].name.toLowerCase()}</a></div></section>
-</div>`;
+    const family=collection(p.category);
+    const next=family[(family.indexOf(p)+1)%family.length];
+    const asset=visual(next);
+    const body = `${caseHero(p)}
+      ${story(p)}
+      <section class="fp-cross wrap"><h2>Soluções relacionadas</h2><div>${links(p.services)}</div></section>
+      <section class="fp-next wrap">
+        <a href="${caseUrl(next)}">
+          <span class="eyebrow">Próximo projeto</span>
+          <span class="fp-thumb">${asset ? photo(asset,false,true) : engraving(next)}</span>
+          <h2><em>${esc(next.name)}</em></h2>${arrow}
+        </a>
+        ${link('/portfolio/'+p.category,'Ver todos os projetos da coleção')}
+      </section>`;
     const work = {'@type':'CreativeWork',name:p.name,description:p.description,url:base+caseUrl(p),creator:org,...(p.image?{image:base+p.image.src}:{})};
-    outputs.set(`portfolio/${p.slug}.html`,page({title:p.seoTitle||`${p.name} | Portfólio Custom Mind`,description:p.description,url:caseUrl(p),ogImage:p.image?.src,body,schema:[{'@type':'WebPage',name:p.name,url:base+caseUrl(p),description:p.description,dateModified:p.updatedAt||data.updatedAt,mainEntity:work},breadcrumbSchema(p.category,p)]}));
+    outputs.set(`portfolio/${p.slug}.html`,page({title:p.seoTitle||`${p.name} | Portfólio Custom Mind`,description:p.description,url:caseUrl(p),ogImage:p.image?.src,body,project:p,schema:[{'@type':'WebPage',name:p.name,url:base+caseUrl(p),description:p.description,dateModified:p.updatedAt||data.updatedAt,mainEntity:work},breadcrumbSchema(p.category,p)]}));
   }
   const portfolioDir=path.join(root,'portfolio');
   const extra=fs.existsSync(portfolioDir)?fs.readdirSync(portfolioDir).filter(file=>file.endsWith('.html')&&!outputs.has('portfolio/'+file)):[];

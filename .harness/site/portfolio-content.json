@@ -3,9 +3,9 @@
   "collages": {
     "all": ["livia-lopes", "games-retro", "jade"],
     "clientes": ["livia-lopes", "joias-leopoldina", "auto-eletrica-avelar"],
-    "produtos": ["games-retro", "jade", "zuri"]
+    "produtos": ["jade", "loja-inteligente", "zuri"]
   },
-  "updatedAt": "2026-11-24",
+  "updatedAt": "2026-12-12",
   "projects": [
     {
       "slug": "livia-lopes",
@@ -752,26 +752,24 @@
     {
       "slug": "jade",
       "collageImage": {
-        "src": "/assets/img/portfolio/jade.webp",
-        "alt": "Detalhe da tela de boas-vindas da Jade",
-        "width": 640,
-        "height": 292,
-        "position": "90% 38%"
+        "src": "/assets/img/products/jade/small.webp",
+        "alt": "Dois balões de vidro verde com uma mensagem e um sinal de aprovação.",
+        "width": 720,
+        "height": 480,
+        "position": "50% 50%"
       },
       "name": "Jade",
       "kind": "Atendimento com IA · Produto próprio",
       "category": "produtos",
-      "title": "Uma central de atendimento com contexto e controle humano.",
-      "summary": "Produto para organizar conexões do WhatsApp, conversas, respostas assistidas e os pontos em que a equipe precisa assumir.",
+      "title": "Quem responde à próxima mensagem?",
+      "summary": "No WhatsApp, a Jade sugere uma resposta com base nas regras da empresa. A equipe pode revisar o texto ou assumir a conversa.",
       "description": "Projeto Jade: central de atendimento para WhatsApp com IA, contexto da empresa, rascunhos, revisão e participação humana.",
       "image": {
-        "src": "/assets/img/products/jade/jade-icon.png",
-        "alt": "Identidade visual do produto Jade",
-        "width": 512,
-        "height": 512,
-        "position": "50% 50%",
-        "caption": "Identidade visual da Jade.",
-        "presentation": "logo"
+        "src": "/assets/img/products/jade/cover.webp",
+        "alt": "Dois balões de vidro verde com uma mensagem e um sinal de aprovação.",
+        "width": 1440,
+        "height": 960,
+        "position": "50% 50%"
       },
       "officialUrl": "https://www.custommind.com.br/products/jade",
       "officialLabel": "Conhecer a Jade",
@@ -823,26 +821,24 @@
     {
       "slug": "zuri",
       "collageImage": {
-        "src": "/assets/img/portfolio/zuri.webp",
-        "alt": "Painel de contas do Zuri",
-        "width": 600,
-        "height": 381,
-        "position": "14% 22%"
+        "src": "/assets/img/products/zuri/small.webp",
+        "alt": "Uma lupa violeta destaca um perfil entre várias conexões.",
+        "width": 720,
+        "height": 480,
+        "position": "50% 50%"
       },
       "name": "Zuri",
       "kind": "Assistente operacional · Produto próprio",
       "category": "produtos",
-      "title": "Critérios de público transformados em uma rotina acompanhável.",
-      "summary": "Uma assistente operacional para Instagram que combina critérios, comandos, rotinas de descoberta e acompanhamento de contas.",
+      "title": "Como definir quem procurar no Instagram?",
+      "summary": "A Zuri ajuda a procurar perfis no Instagram por critérios como localização e nicho. A equipe define os limites e acompanha a rotina de cada conta.",
       "description": "Projeto Zuri: assistente operacional para Instagram com critérios de público, comandos, rotinas de descoberta e acompanhamento.",
       "image": {
-        "src": "/assets/img/products/zuri/zuri-icon.png",
-        "alt": "Identidade visual do produto Zuri",
-        "width": 512,
-        "height": 512,
-        "position": "50% 50%",
-        "caption": "Identidade visual da Zuri.",
-        "presentation": "logo"
+        "src": "/assets/img/products/zuri/cover.webp",
+        "alt": "Uma lupa violeta destaca um perfil entre várias conexões.",
+        "width": 1440,
+        "height": 960,
+        "position": "50% 50%"
       },
       "officialUrl": "https://www.custommind.com.br/products/zuri",
       "officialLabel": "Conhecer a Zuri",
@@ -896,17 +892,22 @@
       "name": "Loja Inteligente",
       "kind": "Gestão comercial · Produto próprio",
       "category": "produtos",
-      "title": "Vendas, estoque e financeiro acompanhando o mesmo fluxo.",
-      "summary": "Uma base modular de gestão comercial para reunir produtos, vendas, estoque, financeiro e regras específicas da operação.",
+      "title": "O que muda na loja quando sai um pedido?",
+      "summary": "Uma venda muda a quantidade de produtos na prateleira e o saldo no caixa. A Loja Inteligente reúne esses registros em um sistema modular.",
       "description": "Projeto Loja Inteligente: produto modular de gestão comercial com vendas, estoque, financeiro e adaptação de rotinas à operação.",
+      "collageImage": {
+        "src": "/assets/img/products/loja-inteligente/small.webp",
+        "alt": "Sacola azul de vidro com três caixas empilhadas.",
+        "width": 720,
+        "height": 480,
+        "position": "50% 50%"
+      },
       "image": {
-        "src": "/assets/img/products/loja-inteligente/loja-inteligente-icon.png",
-        "alt": "Identidade visual do produto Loja Inteligente",
-        "width": 512,
-        "height": 512,
-        "position": "50% 50%",
-        "caption": "Identidade visual da Loja Inteligente.",
-        "presentation": "logo"
+        "src": "/assets/img/products/loja-inteligente/cover.webp",
+        "alt": "Sacola azul de vidro com três caixas empilhadas.",
+        "width": 1440,
+        "height": 960,
+        "position": "50% 50%"
       },
       "officialUrl": "https://www.custommind.com.br/products/loja-inteligente",
       "officialLabel": "Conhecer a Loja Inteligente",
@@ -1415,7 +1416,7 @@
       "kind": "MVP · Integração de pedidos",
       "stage": "Protótipo",
       "title": "Do pedido recebido ao acompanhamento de status.",
-      "summary": "Um MVP que conecta a entrada de pedidos a uma fila de processamento e à eventos de atualização de status.",
+      "summary": "Um MVP que conecta a entrada de pedidos a uma fila de processamento e a eventos de atualização de status.",
       "description": "MVP Restaurant System: recebimento de pedidos por webhook, fila de processamento, atualização de status e acompanhamento de pedidos.",
       "context": "Receber um pedido em um site e acompanhar sua preparação envolve mais de uma etapa. O projeto explora a conexão entre entrada, processamento e consulta de status para uma operação de restaurante.",
       "approach": "A implementação usa Flask e uma fila com Redis e RQ para separar o recebimento do processamento. O fluxo inclui validação de assinatura, controle de repetição e eventos para comunicar mudanças de status.",

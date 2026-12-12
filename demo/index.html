@@ -5,68 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="robots" content="noindex,follow"/>
   <title>Área de Teste — Loja Inteligente</title>
-  <meta name="description" content="Área de teste (sem backend) para simular Dashboard, Produtos e Vendas com tema e módulos escolhidos."/>
-  <meta name="theme-color" content="#07060b"/>
+  <meta name="description" content="Simule o cadastro de produtos, acompanhe o estoque e registre vendas de teste com as cores e os módulos da sua loja."/>
+  <meta name="theme-color" content="#08090d"/>
   <link rel="icon" href="../assets/img/logo.webp"/>
-  <!-- seu theme.css (o mesmo usado no sistema) -->
   <link rel="stylesheet" href="../configurator/assets/css/theme.css"/>
   <link rel="stylesheet" href="assets/css/demo.css"/>
 </head>
 <body>
   <div class="shell">
     <aside class="side">
-      <a class="brand" href="/configurator/" title="Voltar ao configurador">
-        <img id="logo" src="" alt="Logo"/>
+      <a class="brand" href="/configurator/#configArea" title="Voltar ao configurador">
+        <img id="logo" src="/assets/img/products/loja-inteligente/small.webp" alt="" width="46" height="46">
         <div class="t">
-          <strong id="company">Loja</strong>
-          <span>Área de Teste • sem backend</span>
+          <strong id="company">Loja Inteligente</strong>
+          <span>Área de teste</span>
         </div>
       </a>
-
-      <div class="card section">
-        <div class="row" style="justify-content:space-between">
-          <div class="badge">Tenant</div>
-          <select id="tenantSelect"></select>
-        </div>
-        <div class="note" style="margin-top:10px">
-          O tema e módulos vêm do configurador (cache do navegador).
-        </div>
+      <div class="tenant">
+        <label for="tenantSelect">Unidade</label>
+        <select id="tenantSelect"></select>
       </div>
-
-      <div class="card section">
-        <div class="nav" id="nav"></div>
-      </div>
-
-      <div class="card section">
-        <div class="row">
-          <a class="btn" href="/products/loja-inteligente">Sobre a Loja Inteligente</a>
-          <a class="cta" href="/#contato">Quero isso pra mim</a>
-        </div>
-      </div>
-
-      <div class="note">
-        Dica: esta é uma simulação estática. Em produção, o JSON gerado configura o sistema real.
+      <nav class="nav" id="nav" aria-label="Seções da loja"></nav>
+      <div class="aside-links">
+        <p class="note">Esta loja usa as cores e os módulos do configurador. Os dados de teste ficam neste navegador.</p>
+        <a href="/products/loja-inteligente">Sobre a Loja Inteligente</a>
+        <a class="btn" href="/contato">Falar com a Custom Mind</a>
       </div>
     </aside>
-
     <main class="main">
       <div class="top">
-        <div class="inner">
-          <div class="row">
-            <div class="badge" id="routeBadge">Dashboard</div>
-            <div class="badge" id="modulesBadge">Módulos: —</div>
+        <div class="tools">
+          <div class="status">
+            <span id="routeBadge">Dashboard</span>
+            <details>
+              <summary>Módulos</summary>
+              <div id="modulesBadge"></div>
+            </details>
           </div>
           <div class="row">
-            <button class="btn" id="seed">Gerar dados de exemplo</button>
-            <button class="btn" id="resetDemo">Limpar dados do teste</button>
+            <button class="btn" id="seed" title="Gerar dados de exemplo">Gerar exemplos</button>
+            <button class="btn" id="resetDemo" title="Limpar dados do teste">Limpar teste</button>
           </div>
         </div>
       </div>
-
       <div class="content" id="view"></div>
     </main>
   </div>
-
-  <script src="assets/js/demo.js?v=20261112-urls"></script>
+  <script src="assets/js/demo.js"></script>
 </body>
 </html>

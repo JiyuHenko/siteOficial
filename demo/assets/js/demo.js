@@ -42,6 +42,11 @@ function money(n){
   return v.toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
 function todayKey(){
   const d=new Date();
   const pad = (x)=> String(x).padStart(2,"0");
@@ -71,7 +76,10 @@ function route(){
 
 function setActiveNav(routeId){
   document.querySelectorAll("#nav a").forEach(a=>{
-    a.classList.toggle("active", a.dataset.route === routeId);
+    const active = a.dataset.route === routeId;
+    a.classList.toggle("active", active);
+    if (active) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   });
   const badge = document.getElementById("routeBadge");
   badge.textContent = MODULE_LABELS[routeId] || routeId;
@@ -88,23 +96,26 @@ function renderNav(mods){
     ["registro_vendas","registro_vendas"]
   ];
 
+  const icons = {
+    dashboard: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    produtos: "M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5",
+    vendas: "M2 3h3l3 13h11l3-9H6 M11 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0 M19 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0",
+    registro_vendas: "M5 3h14v18l-3-2-4 2-4-2-3 2z M9 9h6 M9 13h4"
+  };
   items.forEach(([key, routeId])=>{
     if(!mods[key]) return;
     const a = document.createElement("a");
     a.href = `#${routeId}`;
-    a.textContent = MODULE_LABELS[key] || key;
+    a.innerHTML = `<svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[key]}"/></svg>`;
+    a.append(MODULE_LABELS[key] || key);
     a.dataset.route = routeId;
     nav.appendChild(a);
   });
 
   // sempre mostrar link para voltar ao configurador
-  const hr = document.createElement("div");
-  hr.style.height="1px"; hr.style.background="rgba(255,255,255,.10)"; hr.style.margin="8px 0";
-  nav.appendChild(hr);
-
   const b = document.createElement("a");
-  b.href = "/configurator/";
-  b.textContent = "↩ Voltar ao configurador";
+  b.href = "/configurator/#configArea";
+  b.textContent = "← Voltar ao configurador";
   b.dataset.route = "__back";
   nav.appendChild(b);
 }
@@ -121,7 +132,7 @@ function viewDashboard(cfg){
 
   return `
     <h1 class="h1">Dashboard</h1>
-    <p class="p">Visão geral do sistema (simulação) — com base nos dados que você cadastrar aqui.</p>
+    <p class="p">Acompanhe as vendas e o estoque da sua loja de teste.</p>
 
     <div class="kpi">
       <div class="k"><strong>${products.length}</strong><span>Produtos cadastrados</span></div>
@@ -134,20 +145,19 @@ function viewDashboard(cfg){
     <div class="grid2">
       <div class="card section">
         <div class="row" style="justify-content:space-between">
-          <div><b>Alertas</b><div class="p" style="margin:4px 0 0">Só para demonstração</div></div>
+          <div><b>Alertas</b><div class="p" style="margin:4px 0 0">Estoque mínimo</div></div>
           <div class="badge">Estoque</div>
         </div>
-        <div class="p" style="margin-top:10px">Itens com estoque baixo (≤ 3): <b>${lowStock}</b></div>
-        <div class="note">Você controla o estoque na aba “Produtos”.</div>
+        <div class="p" style="margin-top:10px"><b>${lowStock}</b> ${lowStock === 1 ? "produto" : "produtos"} com até 3 unidades em estoque.</div>
+        ${mods.produtos ? '<div class="note">Você controla o estoque na aba “Produtos”.</div>' : ""}
       </div>
 
       <div class="card section">
         <div class="row" style="justify-content:space-between">
-          <div><b>Módulos habilitados</b><div class="p" style="margin:4px 0 0">Do configurador</div></div>
-          <div class="badge">Config</div>
+          <div><b>Módulos ativos</b><div class="p" style="margin:4px 0 0">Escolhidos no configurador</div></div>
         </div>
-        <div class="note" style="margin-top:10px">
-          ${Object.keys(mods).filter(k=>mods[k]).map(k=>`• ${MODULE_LABELS[k]||k}`).join("<br/>") || "—"}
+        <div class="modules">
+          ${Object.keys(mods).filter(k=>mods[k]).map(k=>`<span class="badge">${escapeHtml(MODULE_LABELS[k]||k)}</span>`).join("") || "—"}
         </div>
       </div>
     </div>
@@ -155,6 +165,7 @@ function viewDashboard(cfg){
 }
 
 function productsSeed(){
+  CART = [];
   save(DEMO_PRODUCTS, [
     { id: "P001", name: "Café especial 250g", price: 29.90, stock: 12 },
     { id: "P002", name: "Pão de queijo (un)", price: 3.50, stock: 25 },
@@ -167,10 +178,10 @@ function viewProdutos(){
   const products = load(DEMO_PRODUCTS, []);
   const rows = products.map((p,i)=>`
     <tr>
-      <td>${p.id||""}</td>
-      <td>${p.name||""}</td>
+      <td>${escapeHtml(p.id||"")}</td>
+      <td>${escapeHtml(p.name||"")}</td>
       <td>${money(p.price||0)}</td>
-      <td>${p.stock ?? ""}</td>
+      <td>${escapeHtml(p.stock ?? "")}</td>
       <td>
         <button class="btn" data-act="edit" data-i="${i}">Editar</button>
         <button class="btn" data-act="del" data-i="${i}">Excluir</button>
@@ -180,25 +191,25 @@ function viewProdutos(){
 
   return `
     <h1 class="h1">Produtos</h1>
-    <p class="p">Cadastre produtos e controle estoque (simulação em cache).</p>
+    <p class="p">Cadastre produtos e ajuste o estoque da loja de teste.</p>
 
     <div class="card section">
-      <div class="row" style="justify-content:space-between">
-        <div class="row">
+      <div class="row product-form">
+        <div class="row product-fields">
           <div class="field">
-            <label>Código</label>
+            <label for="p_id">Código</label>
             <input id="p_id" type="text" placeholder="P001"/>
           </div>
-          <div class="field" style="min-width:260px">
-            <label>Nome</label>
+          <div class="field">
+            <label for="p_name">Nome</label>
             <input id="p_name" type="text" placeholder="Nome do produto"/>
           </div>
           <div class="field">
-            <label>Preço</label>
+            <label for="p_price">Preço</label>
             <input id="p_price" type="number" step="0.01" placeholder="0,00"/>
           </div>
           <div class="field">
-            <label>Estoque</label>
+            <label for="p_stock">Estoque</label>
             <input id="p_stock" type="number" step="1" placeholder="0"/>
           </div>
         </div>
@@ -207,7 +218,7 @@ function viewProdutos(){
           <button class="btn" id="p_clear">Limpar</button>
         </div>
       </div>
-      <div class="note" style="margin-top:10px">Dica: depois use “Vendas” para vender e registrar no “Registro”.</div>
+      ${enabledModules(CFG).vendas ? '<div class="note" style="margin-top:10px">Acesse Vendas para simular um pedido com os produtos cadastrados.</div>' : ""}
     </div>
 
     <div class="card section">
@@ -221,10 +232,10 @@ function viewProdutos(){
 
 function viewVendas(){
   const products = load(DEMO_PRODUCTS, []);
-  const opts = products.map(p=>`<option value="${p.id}">${p.id} — ${p.name} (${money(p.price)})</option>`).join("");
+  const opts = products.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)} — ${escapeHtml(p.name)} (${money(p.price)})</option>`).join("");
   return `
     <h1 class="h1">Vendas</h1>
-    <p class="p">Simule uma venda: selecione produtos, quantidade e finalize.</p>
+    <p class="p">Escolha o produto e a quantidade. Confira o carrinho antes de finalizar.</p>
 
     <div class="grid2">
       <div class="card section">
@@ -234,20 +245,18 @@ function viewVendas(){
         </div>
 
         <div class="row" style="margin-top:10px">
-          <div class="field" style="flex:1; min-width:260px">
-            <label>Produto</label>
+          <div class="field wide">
+            <label for="s_prod">Produto</label>
             <select id="s_prod">${opts}</select>
           </div>
           <div class="field">
-            <label>Qtd</label>
+            <label for="s_qtd">Quantidade</label>
             <input id="s_qtd" type="number" value="1" min="1" step="1"/>
           </div>
           <button class="cta" id="s_add" style="margin-top:22px">Adicionar</button>
         </div>
 
-        <div class="note" style="margin-top:10px">
-          * Se não tiver produtos, cadastre primeiro na aba “Produtos”.
-        </div>
+        ${!products.length ? '<div class="note" style="margin-top:10px">Use “Gerar exemplos” para testar uma venda sem cadastrar produtos.</div>' : ""}
       </div>
 
       <div class="card section">
@@ -270,16 +279,16 @@ function viewRegistro(){
   const sales = load(DEMO_SALES, []);
   const rows = sales.slice().reverse().map(s=>`
     <tr>
-      <td>${s.date}</td>
-      <td>${s.id}</td>
+      <td>${escapeHtml(s.date)}</td>
+      <td>${escapeHtml(s.id)}</td>
       <td>${s.items?.length || 0}</td>
       <td>${money(s.total||0)}</td>
-      <td><button class="btn" data-act="detail" data-id="${s.id}">Ver</button></td>
+      <td><button class="btn" data-act="detail" data-id="${escapeHtml(s.id)}">Ver</button></td>
     </tr>
   `).join("");
 
   return `
-    <h1 class="h1">Registro de Vendas</h1>
+    <h1 class="h1">Registro de vendas</h1>
     <p class="p">Histórico das vendas finalizadas na área de teste.</p>
 
     <div class="card section">
@@ -287,7 +296,7 @@ function viewRegistro(){
         <thead><tr><th>Data</th><th>ID</th><th>Itens</th><th>Total</th><th></th></tr></thead>
         <tbody>${rows || `<tr><td colspan="5" class="note">Nenhuma venda registrada.</td></tr>`}</tbody>
       </table>
-      <div class="note" style="margin-top:10px">As vendas também reduzem o estoque dos produtos (simulação).</div>
+      <div class="note" style="margin-top:10px">Ao finalizar uma venda de teste, o estoque dos produtos é atualizado.</div>
     </div>
   `;
 }
@@ -295,6 +304,10 @@ function viewRegistro(){
 function mount(viewHtml){
   const el = document.getElementById("view");
   el.innerHTML = viewHtml;
+  const labels = [...el.querySelectorAll("th")].map(th => th.textContent);
+  el.querySelectorAll("td:not([colspan])").forEach(td => {
+    if (labels[td.cellIndex]) td.dataset.label = labels[td.cellIndex];
+  });
 }
 
 function wireProdutos(){
@@ -338,7 +351,7 @@ function wireProdutos(){
     btn.addEventListener("click", ()=>{
       editingIndex = Number(btn.dataset.i);
       setForm(products[editingIndex]);
-      window.scrollTo({ top: 0, behavior:"smooth" });
+      window.scrollTo({ top: 0, behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     });
   });
 
@@ -371,9 +384,9 @@ function wireVendas(){
     const total = CART.reduce((acc,it)=>acc + it.subtotal, 0);
     totalEl.textContent = `Total: ${money(total)}`;
     cartEl.innerHTML = CART.map((it,idx)=>`
-      <div class="row" style="justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.06); padding:8px 0">
+      <div class="row" style="justify-content:space-between">
         <div>
-          <b>${it.name}</b><div class="note">${it.id} • ${it.qtd}x • ${money(it.price)}</div>
+          <b>${escapeHtml(it.name)}</b><div class="note">${escapeHtml(it.id)} • ${it.qtd}x • ${money(it.price)}</div>
         </div>
         <div class="row">
           <span class="badge">${money(it.subtotal)}</span>
@@ -419,7 +432,7 @@ function wireVendas(){
 
     CART = [];
     alert("Venda registrada!");
-    location.hash = "#registro_vendas";
+    if (enabledModules(CFG).registro_vendas) location.hash = "#registro_vendas";
     renderCurrent();
   });
 
@@ -444,10 +457,14 @@ let CFG = null;
 function renderCurrent(){
   if(!CFG){
     mount(`
-      <h1 class="h1">Configuração não encontrada</h1>
-      <p class="p">Abra primeiro o configurador e salve uma configuração para gerar o teste.</p>
-      <div class="row">
-        <a class="cta" href="/configurator/">Ir para o configurador</a>
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">Área de teste</div>
+          <h1 class="h1">Prepare sua <em>Loja Inteligente.</em></h1>
+          <p class="p">Abra o configurador neste navegador para escolher as cores e os módulos. Depois, volte aqui para testar sua loja com dados de exemplo.</p>
+          <a class="cta" href="/configurator/#configArea">Abrir configurador →</a>
+        </div>
+        <img src="/assets/img/products/loja-inteligente/small.webp" srcset="/assets/img/products/loja-inteligente/small.webp 720w, /assets/img/products/loja-inteligente/cover.webp 1440w" sizes="(max-width: 730px) 320px, (max-width: 1440px) 41vw, 620px" width="720" height="480" alt="">
       </div>
     `);
     return;
@@ -458,7 +475,15 @@ function renderCurrent(){
   const enabled = Object.keys(mods).filter(k=>mods[k]).map(k=>MODULE_LABELS[k]||k);
   document.getElementById("modulesBadge").textContent = `Módulos: ${enabled.join(", ") || "—"}`;
 
-  const r = route();
+  const available = ["dashboard", "produtos", "vendas", "registro_vendas"].filter(id => mods[id]);
+  if (!available.length) {
+    setActiveNav("Área de teste");
+    mount(`<h1 class="h1">Escolha o que testar</h1>
+      <p class="p">Ative Dashboard, Produtos, Vendas ou Registro de vendas no configurador para experimentar a loja.</p>
+      <a class="cta" href="/configurator/#configArea">Abrir configurador →</a>`);
+    return;
+  }
+  const r = available.includes(route()) ? route() : available[0];
   setActiveNav(r);
 
   if(r==="dashboard") mount(viewDashboard(CFG));
@@ -475,6 +500,7 @@ function renderCurrent(){
 
 function init(){
   CFG = loadConfig();
+  document.body.classList.toggle("unconfigured", !CFG);
 
   // tenant select
   const sel = document.getElementById("tenantSelect");
@@ -486,6 +512,9 @@ function init(){
     });
   }
 
+  const selected = sessionStorage.getItem("cm_loja_unidade");
+  if (selected && CFG?.tenants?.some(t => t.id === selected)) sel.value = selected;
+
   const applyCurrentTenant = ()=>{
     if(!CFG) return;
     const t = pickTenant(CFG, sel.value);
@@ -493,12 +522,13 @@ function init(){
     applyTheme(t?.theme || CFG.theme);
     // brand
     document.getElementById("company").textContent = t?.name || CFG.app?.company_name || "Loja";
-    document.getElementById("logo").src = t?.logo || "";
+    document.getElementById("logo").src = t?.logo || "/assets/img/products/loja-inteligente/small.webp";
     // nav
     renderNav(enabledModules(CFG));
   };
 
   sel.addEventListener("change", ()=>{
+    sessionStorage.setItem("cm_loja_unidade", sel.value);
     applyCurrentTenant();
     renderCurrent();
   });
@@ -510,20 +540,19 @@ function init(){
   });
 
   document.getElementById("resetDemo").addEventListener("click", ()=>{
+    CART = [];
     localStorage.removeItem(DEMO_PRODUCTS);
     localStorage.removeItem(DEMO_SALES);
     alert("Dados do teste apagados.");
     renderCurrent();
   });
 
-  window.addEventListener("hashchange", ()=> renderCurrent());
+  window.addEventListener("hashchange", ()=>{
+    renderCurrent();
+    window.scrollTo({top: 0, behavior: "instant"});
+  });
 
   applyCurrentTenant();
-  // default hash to first enabled module
-  const mods = enabledModules(CFG||{});
-  const first = (mods.dashboard && "dashboard") || (mods.produtos && "produtos") || (mods.vendas && "vendas") || "dashboard";
-  if(!location.hash) location.hash = "#" + first;
-
   renderCurrent();
 }
 
