@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Configurar Loja Inteligente — Custom Mind</title>
   <meta name="description" content="Configure tema e módulos da Loja Inteligente em minutos. Escolha: fazer você mesmo com tutorial ou deixar a Custom Mind configurar tudo por você."/>
-  <meta name="theme-color" content="#07060b"/>
-  <link rel="icon" href="../assets/img/logo.webp"/>
+  <meta name="theme-color" content="#08090d"/>
+  <link rel="icon" href="/assets/img/favicon-32.png"/>
 
 
 
@@ -16,12 +16,12 @@
   <meta property="og:title" content="Configurar Loja Inteligente — Tutorial e configurador | Custom Mind">
   <meta property="og:description" content="Veja o tutorial de configuração da Loja Inteligente e monte seu pacote com preview ao vivo.">
   <meta property="og:url" content="https://www.custommind.com.br/configurator/">
-  <meta property="og:image" content="https://img.youtube.com/vi/bwELzY4TyH4/maxresdefault.jpg">
+  <meta property="og:image" content="https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp">
   
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Configurar Loja Inteligente — Tutorial e configurador | Custom Mind">
   <meta name="twitter:description" content="Veja o tutorial de configuração da Loja Inteligente e monte seu pacote com preview ao vivo.">
-  <meta name="twitter:image" content="https://img.youtube.com/vi/bwELzY4TyH4/maxresdefault.jpg">
+  <meta name="twitter:image" content="https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp">
 
   <script type="application/ld+json">
   {
@@ -45,673 +45,285 @@
   }
   </script>
   
-  <style>
-    :root{
-      --bg: #07060b;
-      --bg2:#0c0a14;
-      --card:#0f0c1c;
-      --text:#e9e7ff;
-      --muted:#b9b6d9;
-      --line: rgba(255,255,255,.10);
-      --violet:#8b5cf6;
-      --violet2:#a78bfa;
-      --cyan:#22d3ee;
-      --shadow: 0 14px 50px rgba(0,0,0,.55);
-      --radius: 18px;
-      --radius2: 26px;
-      --max: 1180px;
-      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-
-      /* UI tokens */
-      --surface: rgba(255,255,255,.03);
-      --surface2: rgba(0,0,0,.18);
-      --focus: rgba(139,92,246,.6);
-    }
-
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;
-      font-family:var(--font);
-      color:var(--text);
-      background:
-        radial-gradient(900px 500px at 15% 10%, rgba(139,92,246,.18), transparent 60%),
-        radial-gradient(900px 500px at 85% 20%, rgba(34,211,238,.10), transparent 60%),
-        radial-gradient(900px 500px at 45% 80%, rgba(167,139,250,.10), transparent 60%),
-        linear-gradient(180deg, var(--bg), var(--bg2));
-      line-height:1.6;
-      overflow-x:hidden;
-    }
-
-    a{color:inherit; text-decoration:none}
-    button, input, select, textarea{font-family:inherit}
-    .container{max-width:var(--max); margin:0 auto; padding:0 22px}
-
-    .skip{
-      position:absolute; left:-999px; top:10px;
-      background: rgba(255,255,255,.08);
-      border:1px solid var(--line);
-      padding:10px 12px;
-      border-radius:12px;
-    }
-    .skip:focus{left:10px; z-index:9999; outline:none}
-
-    /* ===== Topbar ===== */
-    .topbar{
-      position:sticky; top:0; z-index:60;
-      backdrop-filter: blur(12px);
-      background: rgba(7,6,11,.55);
-      border-bottom: 1px solid var(--line);
-    }
-    .topbar-inner{
-      height:70px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:14px;
-    }
-    .brand{
-      display:flex; align-items:center; gap:12px;
-      min-width: 220px;
-    }
-    .brand img{
-      width:34px; height:34px; border-radius:0;
-      object-fit:contain;
-      background: transparent;
-      border:0;
-      filter: drop-shadow(0 0 12px rgba(139,92,246,.55));
-    }
-    .brand .t{display:flex; flex-direction:column; line-height:1.15; min-width:0}
-    .brand .t strong{font-size:14px; letter-spacing:.2px}
-    .brand .t span{font-size:12px; color:var(--muted)}
-
-    .top-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
-
-    .cta{
-      display:inline-flex; align-items:center; justify-content:center;
-      height:40px; padding:0 14px; border-radius:12px;
-      background: linear-gradient(90deg, rgba(139,92,246,.95), rgba(34,211,238,.75));
-      color:#0b0713;
-      font-weight:800; font-size:13px;
-      box-shadow: 0 10px 30px rgba(139,92,246,.18);
-      border: 1px solid rgba(255,255,255,.10);
-      white-space:nowrap;
-    }
-    .cta:hover{filter:brightness(1.05)}
-    .cta:focus-visible{outline:2px solid rgba(34,211,238,.75); outline-offset:3px}
-
-    .btn{
-      display:inline-flex; align-items:center; justify-content:center;
-      height:40px; padding:0 14px; border-radius:12px;
-      border:1px solid var(--line);
-      background: rgba(255,255,255,.04);
-      color:var(--text);
-      font-weight:700; font-size:13px;
-      white-space:nowrap;
-      cursor:pointer;
-    }
-    .btn:hover{background: rgba(255,255,255,.06)}
-    .btn:focus-visible{outline:2px solid var(--focus); outline-offset:3px}
-    .btn.ghost{background: rgba(0,0,0,.12)}
-    .btn.danger{border-color: rgba(255,90,90,.25); background: rgba(255,90,90,.06)}
-    .btn.danger:hover{background: rgba(255,90,90,.10)}
-
-    /* ===== Layout ===== */
-    .shell{ padding: 18px 0 30px; }
-    .grid{
-      display:grid;
-      grid-template-columns: 360px 1fr;
-      gap:14px;
-      align-items:start;
-    }
-
-    .card{
-      border:1px solid var(--line);
-      border-radius: var(--radius2);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      min-width: 0;
-    }
-    .panel{padding:16px}
-    .h1{font-size:28px; margin:0; letter-spacing:-.4px; line-height:1.12}
-    .h2{font-size:18px; margin:0 0 10px}
-    .p{color:var(--muted); margin:8px 0 0; max-width: 70ch; overflow-wrap:anywhere; word-break:break-word}
-    .small{font-size:12px; color:var(--muted)}
-    .hr{border:0; border-top:1px solid var(--line); margin:14px 0}
-
-    .badge{
-      display:inline-flex; align-items:center; gap:8px;
-      padding:6px 10px;
-      border-radius:999px;
-      border:1px solid var(--line);
-      background: rgba(255,255,255,.03);
-      color:var(--muted);
-      font-size:12px;
-      width:fit-content;
-    }
-    .badge b{color:var(--text)}
-    .grad{
-      background:linear-gradient(90deg,var(--violet),var(--cyan));
-      -webkit-background-clip:text; background-clip:text; color:transparent;
-    }
-
-    /* ===== Step chooser ===== */
-    .chooser{
-      padding:18px;
-      border-radius: var(--radius2);
-      border:1px solid var(--line);
-      background: rgba(0,0,0,.12);
-      min-width:0;
-    }
-    .chooser-grid{
-      margin-top:14px;
-      display:grid;
-      grid-template-columns: 1fr 1fr;
-      gap:12px;
-    }
-    .choice{
-      padding:14px;
-      border-radius: 18px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.03);
-      display:flex;
-      flex-direction:column;
-      gap:10px;
-      min-height: 170px;
-      min-width:0;
-    }
-    .choice .title{font-weight:850; font-size:14px}
-    .choice .desc{color:var(--muted); font-size:12.5px; margin-top:-4px; overflow-wrap:anywhere}
-    .choice .actions{margin-top:auto; display:flex; gap:10px; flex-wrap:wrap}
-    .pill{
-      display:inline-flex;
-      align-items:center;
-      padding:6px 10px;
-      border-radius:999px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(139,92,246,.12);
-      color: var(--text);
-      font-size:12px;
-      font-weight:750;
-      width:fit-content;
-    }
-
-    /* ===== Video ===== */
-    .video{
-      border-radius: 18px;
-      overflow:hidden;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.02);
-      aspect-ratio: 16 / 9;
-    }
-    .video iframe{width:100%; height:100%; border:0}
-
-    /* ===== Mobile notice ===== */
-    .device-note{
-      display:none;
-      margin-top:12px;
-      padding:12px 14px;
-      border-radius: 16px;
-      border:1px solid rgba(34,211,238,.18);
-      background: rgba(34,211,238,.08);
-      color: var(--text);
-      font-size:12.5px;
-    }
-    .device-note b{color:#fff}
-    .device-note .muted{color: rgba(233,231,255,.78)}
-    .device-note .actions{margin-top:10px; display:flex; gap:10px; flex-wrap:wrap}
-
-    /* ===== Config UI ===== */
-    .tabs{
-      display:flex;
-      gap:8px;
-      flex-wrap:wrap;
-      padding:10px;
-      border-radius: 18px;
-      border:1px solid var(--line);
-      background: rgba(0,0,0,.10);
-    }
-    .tab{
-      padding:10px 12px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.03);
-      color: var(--muted);
-      font-size:13px;
-      font-weight:750;
-      cursor:pointer;
-      user-select:none;
-    }
-    .tab[aria-selected="true"]{
-      color: var(--text);
-      border-color: rgba(139,92,246,.40);
-      background: rgba(139,92,246,.12);
-    }
-
-    .section{margin-top:12px; min-width:0}
-    .field{display:flex; flex-direction:column; gap:6px; margin-top:10px; min-width:0}
-    label{font-size:12px; color:var(--muted); font-weight:700}
-    input[type="text"], textarea, select{
-      height:42px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.03);
-      color: var(--text);
-      padding:0 12px;
-      outline:none;
-      min-width:0;
-    }
-    textarea{
-      height:auto;
-      min-height: 220px;
-      padding:12px;
-      resize: vertical;
-      line-height:1.5;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      font-size:12px;
-    }
-    input[type="text"]:focus, textarea:focus, select:focus{
-      outline:2px solid rgba(139,92,246,.55);
-      outline-offset:2px;
-    }
-    input[type="color"]{
-      width:46px; height:42px;
-      border-radius:14px;
-      border:1px solid rgba(255,255,255,.12);
-      background: rgba(255,255,255,.03);
-      padding:0;
-      cursor:pointer;
-    }
-
-    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; min-width:0}
-    /* FIX: não forçar 'flex:0 0 auto' em todos os filhos.
-       Isso impedia o texto de encolher e quebrar linha em algumas larguras. */
-    .row > *{min-width:0;}
-    .row .grow{flex:1 1 auto}
-    .row .stack{display:flex; gap:10px; align-items:center; flex-wrap:wrap; min-width:0; width:100%}
-    .row .stack > *{flex:1 1 auto; min-width: 0}
-    .row .stack input[type="text"]{width:100%}
-
-    .note{
-      padding:12px 14px;
-      border-radius: 16px;
-      border:1px dashed rgba(255,255,255,.18);
-      background: rgba(255,255,255,.03);
-      color: var(--muted);
-      font-size:12px;
-      margin-top:10px;
-      overflow-wrap:anywhere;
-    }
-
-    .mods{
-      display:grid;
-      grid-template-columns: 1fr;
-      gap:10px;
-      margin-top:10px;
-    }
-    .mod{
-      display:flex;
-      align-items:flex-start;
-      gap:10px;
-      padding:12px;
-      border-radius: 18px;
-      border:1px solid rgba(255,255,255,.10);
-      background: rgba(0,0,0,.12);
-      min-width:0;
-    }
-    .mod input{margin-top:3px}
-    .mod .ttl{font-weight:850; font-size:13px}
-    .mod .sub{color:var(--muted); font-size:12px; margin-top:4px}
-
-    /* Preview */
-    .preview-wrap{
-      position:sticky;
-      top: 86px;
-      display:flex;
-      flex-direction:column;
-      gap:12px;
-      min-width:0;
-    }
-    .preview-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      flex-wrap:wrap;
-      min-width:0;
-    }
-    .frame{
-      width:100%;
-      height: 640px;
-      border:1px solid rgba(255,255,255,.12);
-      border-radius: 22px;
-      overflow:hidden;
-      background: rgba(0,0,0,.15);
-      min-width:0;
-    }
-    .frame iframe{width:100%; height:100%; border:0; background:#0b0b0b}
-
-    /* Responsive */
-    @media (max-width: 980px){
-      .grid{grid-template-columns: 1fr}
-      .preview-wrap{position:static}
-      .frame{height: 560px}
-      .chooser-grid{grid-template-columns: 1fr}
-    }
-    @media (max-width: 520px){
-      .topbar-inner{height:auto; padding:10px 0}
-      .brand{min-width:auto}
-      .device-note{display:block}
-      .frame{height: 520px}
-    }
-
-    @media (prefers-reduced-motion: reduce){
-      html{scroll-behavior:auto}
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/store.css"/>
 </head>
-
-<body>
+<body class="setup">
   <a class="skip" href="#main">Pular para o conteúdo</a>
-
-  <header class="topbar" role="banner">
+  <header class="topbar">
     <div class="container">
-      <div class="topbar-inner">
-        <a class="brand" href="/" aria-label="Voltar para o site da Custom Mind">
-          <img src="../assets/img/logo.webp" alt="Logo da Custom Mind"/>
-          <div class="t">
-            <strong>Custom Mind</strong>
-            <span>Configuração • Loja Inteligente</span>
-          </div>
-        </a>
-
-        <div class="top-actions">
-          <a class="btn" href="/products/loja-inteligente">Sobre o sistema</a>
-          <a class="cta" id="waTop" href="#" target="_blank" rel="noreferrer">Falar no WhatsApp</a>
-        </div>
-      </div>
+      <a class="brand" href="/" aria-label="Custom Mind, início">
+        <img src="/assets/img/custommind-symbol.png" width="39" height="42" alt="">
+        <span>Custom Mind<small>Software Solutions</small></span>
+      </a>
+      <nav aria-label="Loja Inteligente">
+        <a href="/products/loja-inteligente">Sobre o sistema</a>
+        <a class="btn" id="waTop" href="#" target="_blank" rel="noreferrer">WhatsApp <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+      </nav>
     </div>
   </header>
-
-  <main id="main" class="shell">
-    <div class="container">
-      <!-- ENTRY / DECISION -->
-      <section class="card panel" id="entry">
-        <div class="badge"><b>Comece por aqui</b> • escolha o caminho</div>
-        <h1 class="h1" style="margin-top:10px">
-          Configure sua <span class="grad">Loja Inteligente</span> do jeito certo.
-        </h1>
-        <p class="p">
-          Se você quer rapidez e zero preocupação técnica, a Custom Mind configura tudo por você.
-          Se prefere testar e montar o seu pacote agora, use o configurador abaixo com preview ao vivo.
-        </p>
-
-        <!-- Mobile / device notice -->
-        <div class="device-note" id="deviceNote" role="note" aria-label="Aviso para celular">
-          <b>Dica rápida:</b> no celular funciona, mas <span class="muted">a melhor experiência é no computador</span> (fica mais fácil ajustar cores e tenants).
+  <main class="container" id="main">
+    <section id="entry" aria-labelledby="setup-title">
+      <div class="hero">
+        <div>
+          <div class="badge">Configurador</div>
+          <h1 id="setup-title">Configure sua <em>Loja Inteligente.</em></h1>
+          <p class="lead">Escolha as cores, organize as unidades e ative os módulos que fazem parte da sua rotina.</p>
           <div class="actions">
-            <button class="btn" id="startDIYMobile" type="button">Mesmo assim, abrir configurador</button>
-            <a class="btn ghost" href="/configurator/checkout">Prefiro que configurem</a>
+            <button class="cta" id="openConfig" type="button">Abrir configurador <span aria-hidden="true">↓</span></button>
+            <button class="cta" id="startDIYMobile" type="button">Abrir configurador <span aria-hidden="true">↓</span></button>
+            <a class="watch" href="#tutorial"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 2 14 8 3 14Z" fill="currentColor"/></svg> Ver tutorial</a>
           </div>
         </div>
-
-        <div class="chooser" style="margin-top:14px">
+        <div class="hero-art" aria-hidden="true">
+          <img src="/assets/img/products/loja-inteligente/small.webp" srcset="/assets/img/products/loja-inteligente/small.webp 720w, /assets/img/products/loja-inteligente/cover.webp 1440w" sizes="(max-width: 730px) 320px, (max-width: 1440px) 41vw, 620px" width="720" height="480" alt="">
+        </div>
+      </div>
+      <div class="chooser-grid">
+        <section class="choice">
+          <div class="badge">Com a Custom Mind</div>
+          <h2>Deixe a configuração <em>com a gente.</em></h2>
+          <p>Você conta como sua loja funciona. Nossa equipe define os módulos com você, personaliza o tema e entrega o sistema configurado.</p>
+          <div class="actions">
+            <a class="btn" href="/configurator/checkout">Ir para o checkout <span aria-hidden="true">→</span></a>
+            <a class="text-link" id="waManaged" href="#" target="_blank" rel="noreferrer">Falar com a equipe</a>
+          </div>
+        </section>
+        <section class="choice">
+          <div class="badge">Por conta própria</div>
+          <h2>Monte seu pacote <em>e experimente.</em></h2>
+          <p>Acompanhe as mudanças na prévia e exporte a configuração em JSON. As escolhas ficam salvas neste navegador.</p>
+          <div class="actions">
+            <button class="btn" id="startDIY" type="button">Configurar agora <span aria-hidden="true">↓</span></button>
+            <a class="text-link" href="#previewArea">Ver prévia ↓</a>
+          </div>
+        </section>
+      </div>
+    </section>
+    <!-- CONFIGURATOR -->
+    <section class="grid" id="configArea" style="display:none" aria-label="Configuração">
+      <!-- LEFT: CONTROLS -->
+      <div>
+        <div class="card panel">
           <div class="row" style="justify-content:space-between; align-items:flex-start">
             <div style="min-width:0">
-              <div class="pill">Tutorial rápido (passo a passo)</div>
-              <p class="p" style="margin-top:8px">
-                Assista o vídeo e entenda como escolher tema, tenants e módulos. Depois, você decide se faz sozinho ou se a gente faz por você.
+              <div class="badge">Configuração</div>
+              <h2 class="h2" style="margin-top:10px">Monte o seu pacote</h2>
+              <p class="p" style="margin-top:6px">
+                Sua configuração é salva neste navegador.
               </p>
             </div>
-            <button class="btn ghost" id="openConfig" type="button">Pular tutorial e configurar agora</button>
-          </div>
-
-          <div style="margin-top:14px">
-            <h2 class="h2">Tutorial em vídeo: como configurar a Loja Inteligente</h2>
-            <p class="p">
-              Assista ao passo a passo para escolher tema, tenants e módulos. Depois, você pode seguir sozinho no configurador ou pedir para a Custom Mind fazer toda a configuração.
-            </p>
-          
-            <div class="video" style="margin-top:12px" aria-label="Vídeo tutorial">
-              <iframe
-                src="https://www.youtube.com/embed/bwELzY4TyH4?rel=0&modestbranding=1"
-                title="Tutorial — Como configurar a Loja Inteligente"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen>
-              </iframe>
+            <div class="row">
+              <span class="small" id="saved">Salvamento automático</span>
+              <a class="text-link preview-jump" href="#previewArea">Ver prévia ↓</a>
             </div>
           </div>
 
-          <div class="chooser-grid">
-            <div class="choice">
-              <div class="pill" style="background: rgba(34,211,238,.10)">Recomendado</div>
-              <div class="title">Quero que a Custom Mind configure pra mim</div>
-              <div class="desc">
-                A gente coleta seu briefing, define módulos, tema e deixa pronto do jeito que sua operação funciona.
-              </div>
-              <div class="actions">
-                <a class="cta" href="/configurator/checkout">Ir para o checkout</a>
-                <a class="btn" id="waManaged" href="#" target="_blank" rel="noreferrer">Quero que vocês configurem</a>
-              </div>
-              <div class="small">Você não mexe em nada técnico. Nós montamos e entregamos.</div>
-            </div>
+          <div class="hr"></div>
 
-            <div class="choice">
-              <div class="pill">DIY</div>
-              <div class="title">Quero configurar agora (faça você mesmo)</div>
-              <div class="desc">
-                Monte tema, módulos e tenants e exporte o JSON. Preview ao vivo para validar antes.
-              </div>
-              <div class="actions">
-                <button class="btn" id="startDIY" type="button">Abrir configurador</button>
-                <a class="btn ghost" href="#previewArea">Ver preview</a>
-              </div>
-              <div class="small">Ideal para testar e entender o pacote antes de fechar.</div>
-            </div>
+          <div class="tabs" role="tablist" aria-label="Seções do configurador">
+            <button class="tab" role="tab" aria-selected="true" aria-controls="tabApp" id="tApp" type="button">Empresa</button>
+            <button class="tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="tabTheme" id="tTheme" type="button">Tema</button>
+            <button class="tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="tabTenants" id="tTenants" type="button">Unidades</button>
+            <button class="tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="tabModules" id="tModules" type="button">Módulos</button>
+            <button class="tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="tabExport" id="tExport" type="button">Exportar</button>
           </div>
-        </div>
 
-        <div class="note">
-          <b>Importante:</b> esta página salva tudo no cache do navegador (localStorage). Em produção, o JSON gerado configura o sistema real.
-        </div>
-      </section>
-
-      <!-- CONFIGURATOR -->
-      <section class="grid" id="configArea" style="margin-top:14px; display:none;">
-        <!-- LEFT: CONTROLS -->
-        <div>
-          <div class="card panel">
-            <div class="row" style="justify-content:space-between; align-items:flex-start">
-              <div style="min-width:0">
-                <div class="badge"><b>Configuração</b> • com preview</div>
-                <h2 class="h2" style="margin-top:10px">Monte o seu pacote</h2>
-                <p class="p" style="margin-top:6px">
-                  Ajuste empresa, tema, tenants e módulos. Tudo atualiza automaticamente.
-                </p>
-              </div>
-              <div class="row">
-                <div class="small" id="saved">Salvando em cache automaticamente…</div>
-              </div>
+          <!-- TAB: APP -->
+          <div class="section" id="tabApp" role="tabpanel" aria-labelledby="tApp">
+            <div class="field">
+              <label for="company">Nome do negócio</label>
+              <input id="company" type="text" placeholder="Ex.: Loja do Bairro, Auto Peças, Café..." />
             </div>
 
-            <div class="hr"></div>
-
-            <div class="tabs" role="tablist" aria-label="Seções do configurador">
-              <button class="tab" role="tab" aria-selected="true" aria-controls="tabApp" id="tApp" type="button">Empresa</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tabTheme" id="tTheme" type="button">Tema</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tabTenants" id="tTenants" type="button">Tenants</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tabModules" id="tModules" type="button">Módulos</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tabExport" id="tExport" type="button">Exportar</button>
-            </div>
-
-            <!-- TAB: APP -->
-            <div class="section" id="tabApp" role="tabpanel" aria-labelledby="tApp">
-              <div class="field">
-                <label for="company">Nome do negócio</label>
-                <input id="company" type="text" placeholder="Ex.: Loja do Bairro, Auto Peças, Café..." />
-              </div>
-
-              <div class="field">
-                <label for="domain">Domínio (opcional)</label>
-                <input id="domain" type="text" placeholder="Ex.: minhloja.com.br" />
-              </div>
-
-              <div class="note">
-                Dica: se você quer que a Custom Mind configure por você, a gente só precisa do seu segmento e fluxo atual.
-              </div>
-
-              <div class="row" style="margin-top:12px">
-                <a class="btn" href="/configurator/checkout">Quero que vocês configurem</a>
-                <a class="cta" id="waHelp" href="#" target="_blank" rel="noreferrer">Tirar dúvida no WhatsApp</a>
-              </div>
-            </div>
-
-            <!-- TAB: THEME -->
-            <div class="section" id="tabTheme" role="tabpanel" aria-labelledby="tTheme" style="display:none">
-              <div class="badge">Tema global (fallback)</div>
-              <p class="p">
-                Esse tema vale como padrão. Você pode personalizar por tenant também.
-              </p>
-
-              <div class="row" style="margin-top:10px">
-                <div class="field" style="flex:1">
-                  <label>Accent</label>
-                  <div class="row stack">
-                    <input type="color" id="g_acc"/>
-                    <input type="text" id="g_acc_txt" placeholder="#8b5cf6"/>
-                  </div>
-                </div>
-                <div class="field" style="flex:1">
-                  <label>Accent 2</label>
-                  <div class="row stack">
-                    <input type="color" id="g_acc2"/>
-                    <input type="text" id="g_acc2_txt" placeholder="#22d3ee"/>
-                  </div>
-                </div>
-              </div>
-
-              <div class="row">
-                <div class="field" style="flex:1">
-                  <label>Background</label>
-                  <div class="row stack">
-                    <input type="color" id="g_bg"/>
-                    <input type="text" id="g_bg_txt" placeholder="#07060b"/>
-                  </div>
-                </div>
-                <div class="field" style="flex:1">
-                  <label>Text</label>
-                  <div class="row stack">
-                    <input type="color" id="g_text"/>
-                    <input type="text" id="g_text_txt" placeholder="#e9e7ff"/>
-                  </div>
-                </div>
-              </div>
-
-              <div class="note">
-                Em produção, o tema pode gerar variações light/dark e tokens adicionais (bordas, superfície, botões).
-              </div>
-            </div>
-
-            <!-- TAB: TENANTS -->
-            <div class="section" id="tabTenants" role="tabpanel" aria-labelledby="tTenants" style="display:none">
-              <div class="row" style="justify-content:space-between">
-                <div style="min-width:0">
-                  <div class="badge">Tenants</div>
-                  <p class="p" style="margin-top:6px">
-                    Use tenants para múltiplas unidades/lojas. Cada tenant pode ter tema e logo próprios.
-                  </p>
-                </div>
-                <button class="btn" id="addTenant" type="button">Adicionar tenant</button>
-              </div>
-
-              <div class="field" style="margin-top:12px">
-                <label for="tenantSelect">Preview do tenant</label>
-                <select id="tenantSelect"></select>
-              </div>
-
-              <div id="tenants" class="section"></div>
-
-              <div class="note">
-                Logo é opcional e fica salvo no cache do navegador. Em produção, a logo vai para o storage do sistema.
-              </div>
-            </div>
-
-            <!-- TAB: MODULES -->
-            <div class="section" id="tabModules" role="tabpanel" aria-labelledby="tModules" style="display:none">
-              <div class="badge">Módulos</div>
-              <p class="p">Marque o que você quer ativar. Dá para começar só com o essencial e evoluir depois.</p>
-              <div id="modules" class="mods"></div>
-            </div>
-
-            <!-- TAB: EXPORT -->
-            <div class="section" id="tabExport" role="tabpanel" aria-labelledby="tExport" style="display:none">
-              <div class="badge">Exportar</div>
-              <p class="p">
-                Você pode copiar ou baixar o JSON para enviar no WhatsApp / e-mail ou usar no sistema.
-              </p>
-
-              <div class="row" style="margin-top:12px">
-                <button class="btn" id="copy" type="button">Copiar JSON</button>
-                <button class="btn" id="download" type="button">Baixar JSON</button>
-                <button class="btn danger" id="reset" type="button">Resetar</button>
-                <span class="small" id="copyStatus"></span>
-              </div>
-
-              <div class="field" style="margin-top:12px">
-                <label for="json">app_config.json (gerado)</label>
-                <textarea id="json" spellcheck="false"></textarea>
-              </div>
-
-              <div class="note">
-                Se quiser, você pode só <b>copiar o JSON</b> e mandar para a Custom Mind que a gente configura por você.
-              </div>
-
-              <div class="row" style="margin-top:12px">
-                <a class="cta" id="waSendJson" href="#" target="_blank" rel="noreferrer">Enviar para a Custom Mind</a>
-                <a class="btn" href="/configurator/checkout">Quero que vocês configurem</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- RIGHT: PREVIEW -->
-        <div class="preview-wrap" id="previewArea">
-          <div class="card panel">
-            <div class="preview-head">
-              <div style="min-width:0">
-                <div class="badge"><b>Preview</b> • sem backend</div>
-                <div class="small" style="margin-top:6px">Valide tema, logo e módulos antes de fechar.</div>
-              </div>
-              <div class="row">
-                <a class="btn ghost" href="#entry">Voltar ao início</a>
-                <a class="btn" href="/products/loja-inteligente">Ver produto</a>
-              </div>
-            </div>
-
-            <div class="frame" style="margin-top:12px">
-              <iframe id="preview" title="Preview da Loja Inteligente"></iframe>
+            <div class="field">
+              <label for="domain">Domínio (opcional)</label>
+              <input id="domain" type="text" placeholder="Ex.: minhaloja.com.br" />
             </div>
 
             <div class="note">
-              O preview é demonstrativo. Em produção, o JSON define as mesmas escolhas no sistema real.
+              Para pedir ajuda com a configuração, conte o que sua loja vende e como você atende os clientes.
+            </div>
+
+            <div class="row" style="margin-top:12px">
+              <a class="btn" href="/configurator/checkout">Contratar configuração</a>
+              <a class="cta" id="waHelp" href="#" target="_blank" rel="noreferrer">Tirar dúvida no WhatsApp</a>
+            </div>
+          </div>
+
+          <!-- TAB: THEME -->
+          <div class="section" id="tabTheme" role="tabpanel" aria-labelledby="tTheme" style="display:none">
+            <div class="badge">Tema padrão</div>
+            <p class="p">
+              Cada unidade pode ter uma paleta própria. As cores da unidade têm prioridade na prévia.
+            </p>
+
+            <div class="row" style="margin-top:10px">
+              <div class="field" style="flex:1">
+                <label for="g_acc">Cor principal</label>
+                <div class="row stack">
+                  <input type="color" id="g_acc"/>
+                  <input type="text" id="g_acc_txt" aria-label="Código da cor principal" placeholder="#8b5cf6"/>
+                </div>
+              </div>
+              <div class="field" style="flex:1">
+                <label for="g_acc2">Cor de apoio</label>
+                <div class="row stack">
+                  <input type="color" id="g_acc2"/>
+                  <input type="text" id="g_acc2_txt" aria-label="Código da cor de apoio" placeholder="#22d3ee"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field" style="flex:1">
+                <label for="g_bg">Fundo</label>
+                <div class="row stack">
+                  <input type="color" id="g_bg"/>
+                  <input type="text" id="g_bg_txt" aria-label="Código da cor de fundo" placeholder="#07060b"/>
+                </div>
+              </div>
+              <div class="field" style="flex:1">
+                <label for="g_text">Texto</label>
+                <div class="row stack">
+                  <input type="color" id="g_text"/>
+                  <input type="text" id="g_text_txt" aria-label="Código da cor do texto" placeholder="#e9e7ff"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              Para mudar as cores da prévia, edite a paleta em Unidades.
+            </div>
+          </div>
+
+          <!-- TAB: TENANTS -->
+          <div class="section" id="tabTenants" role="tabpanel" aria-labelledby="tTenants" style="display:none">
+            <div class="row" style="justify-content:space-between">
+              <div style="min-width:0">
+                <div class="badge">Unidades</div>
+                <p class="p" style="margin-top:6px">
+                  Personalize o nome, a marca e as cores de cada unidade da loja.
+                </p>
+              </div>
+              <button class="btn" id="addTenant" type="button">Adicionar unidade</button>
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label for="tenantSelect">Unidade na prévia</label>
+              <select id="tenantSelect"></select>
+            </div>
+
+            <div id="tenants" class="section"></div>
+
+            <div class="note">
+              O logotipo é opcional e fica salvo neste navegador.
+            </div>
+          </div>
+
+          <!-- TAB: MODULES -->
+          <div class="section" id="tabModules" role="tabpanel" aria-labelledby="tModules" style="display:none">
+            <div class="badge">Módulos</div>
+            <p class="p">Marque os recursos que você quer incluir no pacote.</p>
+            <div id="modules" class="mods"></div>
+          </div>
+
+          <!-- TAB: EXPORT -->
+          <div class="section" id="tabExport" role="tabpanel" aria-labelledby="tExport" style="display:none">
+            <div class="badge">Exportar</div>
+            <p class="p">
+              Copie ou baixe a configuração para usar no sistema ou compartilhar com a equipe.
+            </p>
+
+            <div class="row" style="margin-top:12px">
+              <button class="btn" id="copy" type="button">Copiar JSON</button>
+              <button class="btn" id="download" type="button">Baixar JSON</button>
+              <button class="btn danger" id="reset" type="button">Restaurar padrão</button>
+              <span class="small" id="copyStatus" role="status"></span>
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label for="json">app_config.json (gerado)</label>
+              <textarea id="json" spellcheck="false"></textarea>
+            </div>
+
+            <div class="note">
+              Se enviar pelo WhatsApp, cole a configuração copiada ou anexe o arquivo baixado.
+            </div>
+
+            <div class="row" style="margin-top:12px">
+              <a class="cta" id="waSendJson" href="#" target="_blank" rel="noreferrer">Enviar para a Custom Mind</a>
+              <a class="btn" href="/configurator/checkout">Contratar configuração</a>
             </div>
           </div>
         </div>
-      </section>
-    </div>
-  </main>
+      </div>
 
+      <!-- RIGHT: PREVIEW -->
+      <div class="preview-wrap" id="previewArea">
+        <div class="card panel">
+          <div class="preview-head">
+            <div style="min-width:0">
+              <div class="badge">Prévia da loja</div>
+              <div class="small" style="margin-top:6px">Confira as cores, a marca e os módulos.</div>
+            </div>
+            <div class="row">
+              <a class="btn ghost" href="#configArea">Editar</a>
+              <a class="cta" href="/demo/" id="testShop">Testar loja →</a>
+            </div>
+          </div>
+
+          <div class="frame" style="margin-top:12px">
+            <iframe id="preview" title="Prévia da Loja Inteligente"></iframe>
+          </div>
+
+          <div class="note">
+            Na área de teste, simule vendas com dados de exemplo. As alterações ficam neste navegador.
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="tutorial" aria-labelledby="tutorial-title">
+      <div>
+        <div class="badge">Tutorial em vídeo</div>
+        <h2 id="tutorial-title">Veja como <em>configurar sua loja.</em></h2>
+        <p class="p">Acompanhe o passo a passo para escolher o tema, cadastrar unidades e selecionar os módulos.</p>
+        <div class="actions">
+          <a class="text-link" href="https://www.youtube.com/watch?v=bwELzY4TyH4" rel="noopener" target="_blank">Abrir no YouTube →</a>
+          <a class="text-link" href="#entry">Voltar ao início ↑</a>
+        </div>
+      </div>
+      <div class="video">
+        <a class="play-tutorial" href="https://www.youtube.com/watch?v=bwELzY4TyH4">
+          <img src="/assets/img/products/loja-inteligente/small.webp" width="720" height="480" alt="" loading="lazy">
+          <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2 14 8 3 14Z" fill="currentColor"/></svg> Assistir ao tutorial</span>
+        </a>
+      </div>
+    </section>
+  </main>
   <script>
+    document.querySelector(".play-tutorial").addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const player = document.createElement("iframe");
+      player.title = "Tutorial de configuração da Loja Inteligente";
+      player.allow = "autoplay; encrypted-media; picture-in-picture";
+      player.allowFullscreen = true;
+      player.src = "https://www.youtube.com/embed/bwELzY4TyH4?rel=0&autoplay=1";
+      event.currentTarget.replaceWith(player);
+      player.focus();
+    });
+
     // ===== Smooth scroll (in-page) =====
     document.addEventListener("click", (e) => {
       const a = e.target.closest("a[href^='#']");
       if (!a) return;
       const id = a.getAttribute("href");
+      if (id === "#") return;
+      if (id === "#previewArea") document.getElementById("configArea").style.display = "";
       const el = document.querySelector(id);
       if (!el) return;
       e.preventDefault();
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.scrollIntoView({ behavior: "auto", block: "start" });
     });
 
     // ===== Entry actions =====
@@ -723,9 +335,10 @@
 
       function showConfigurator(){
         cfg.style.display = "";
-        setTimeout(()=> cfg.scrollIntoView({behavior:"smooth", block:"start"}), 10);
+        setTimeout(()=> cfg.scrollIntoView({behavior:"auto", block:"start"}), 10);
       }
 
+      if (location.hash === "#configArea") showConfigurator();
       openConfig?.addEventListener("click", showConfigurator);
       startDIY?.addEventListener("click", showConfigurator);
       startDIYMobile?.addEventListener("click", showConfigurator);
@@ -795,7 +408,7 @@
       const s = document.getElementById("saved");
       if(s){
         s.textContent = "Salvo ✓";
-        setTimeout(()=> s.textContent = "Salvando em cache automaticamente…", 1200);
+        setTimeout(()=> s.textContent = "Salvamento automático", 1200);
       }
     }
 
@@ -806,46 +419,20 @@
 
     function setVar(doc, name, val){ doc.documentElement.style.setProperty(name, val); }
 
-    async function fetchTemplate(){
-      const tryPaths = ["templates/index.html","templates/preview.html","templates/base.html","templates/home.html"];
-      for(const p of tryPaths){
-        try{
-          const r = await fetch(p, { cache:"no-store" });
-          if(r.ok){
-            const t = await r.text();
-            if(t && t.trim().length > 50) return t;
-          }
-        }catch(e){}
-      }
-
-      // fallback seguro (IMPORTANTE: usar <\/script> para não quebrar o script principal)
+    // A versão estática usa a demonstração local, sem depender de templates de servidor.
+    function previewDocument(){
       return `
 <!doctype html><html lang="pt-BR"><head>
 <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-<style>
-:root{--accent:#8b5cf6;--accent-2:#22d3ee;--bg:#07060b;--text:#e9e7ff}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui;background:radial-gradient(800px 400px at 15% 10%, rgba(139,92,246,.22), transparent 60%), linear-gradient(180deg, var(--bg), #0c0a14); color:var(--text)}
-header{padding:18px; border-bottom:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.25); backdrop-filter: blur(10px)}
-.wrap{padding:16px}
-.hero{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap}
-.brand{display:flex; align-items:center; gap:12px}
-.brand img{width:46px;height:46px;border-radius:14px;object-fit:cover;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14)}
-.brand b{font-size:16px}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-size:12px;opacity:.95}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
-.card{border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:12px;background:rgba(255,255,255,.06)}
-.card b{display:block}
-.sub{opacity:.78;font-size:12px;margin-top:6px;line-height:1.45}
-@media (max-width:900px){.grid{grid-template-columns:1fr}}
-</style></head><body>
+<link rel="stylesheet" href="/configurator/assets/css/preview.css">
+</head><body>
 <header>
   <div class="hero">
     <div class="brand">
-      <img id="logo" src="" alt="Logo"/>
+      <img id="logo" alt=""/>
       <div>
         <b id="company">Loja</b>
-        <div class="sub">Preview — Loja Inteligente (sem backend)</div>
+        <div class="sub">Loja Inteligente</div>
       </div>
     </div>
     <div class="badge" id="modsCount">Módulos: —</div>
@@ -854,15 +441,17 @@ header{padding:18px; border-bottom:1px solid rgba(255,255,255,.12); background:r
 
 <div class="wrap">
   <div class="grid" id="mods"></div>
-  <div class="sub" style="margin-top:12px">* Preview demonstrativo (sem backend). Valida tema e módulos.</div>
+  <div class="sub" style="margin-top:12px">Simulação local de módulos e identidade visual.</div>
 </div>
 
 <script>
 window.addEventListener("message",(e)=>{
-  if(!e.data||e.data.type!=="APPLY") return;
+  if(e.source!==parent || !e.data || e.data.type!=="APPLY") return;
   const st=e.data.state; const labels=e.data.labels||{};
   document.getElementById("company").textContent = st.app.company_name || "Loja";
-  document.getElementById("logo").src = (st.tenants&&st.tenants[0]&&st.tenants[0].logo)||"";
+  const logo = document.getElementById("logo");
+  if (e.data.logo) logo.src = e.data.logo;
+  else logo.removeAttribute("src");
   const mods=(st.modules&&st.modules.default)||{};
   const el=document.getElementById("mods"); el.innerHTML="";
   let c=0;
@@ -870,7 +459,8 @@ window.addEventListener("message",(e)=>{
     if(!mods[k]) return;
     c++;
     const d=document.createElement("div"); d.className="card";
-    d.innerHTML="<b>"+(labels[k]||k)+"</b><div class='sub'>Módulo habilitado no pacote</div>";
+    d.innerHTML="<b></b><div class='sub'>Módulo ativo</div>";
+    d.querySelector("b").textContent = labels[k] || k;
     el.appendChild(d);
   });
   document.getElementById("modsCount").textContent = "Módulos: " + (c||"—");
@@ -878,7 +468,7 @@ window.addEventListener("message",(e)=>{
 <\/script></body></html>`;
     }
 
-    function escapeHtml(s){ return (s||"").replace(/[&<>"']/g,(c)=>({ "&":"&amp;","<":"&lt;"," >":"&gt;",'"':"&quot;","'":"&#39;" }[c] || c)); }
+    function escapeHtml(s){ return (s||"").replace(/[&<>"']/g,(c)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c] || c)); }
 
     function setPath(obj, path, value){
       const parts = path.split(".");
@@ -928,7 +518,7 @@ window.addEventListener("message",(e)=>{
         box.innerHTML=`
           <div class="row" style="justify-content:space-between; align-items:flex-start">
             <div style="min-width:0">
-              <b>${escapeHtml(t.name||("Tenant "+(idx+1)))}</b>
+              <b>${escapeHtml(t.name||("Unidade "+(idx+1)))}</b>
               <div class="small">${escapeHtml(t.id||"")}</div>
             </div>
             <button class="btn danger" data-act="remove" data-i="${idx}" type="button">Remover</button>
@@ -946,17 +536,17 @@ window.addEventListener("message",(e)=>{
 
           <div class="row" style="margin-top:10px">
             <div class="field" style="flex:1">
-              <label>Accent</label>
+              <label>Cor principal</label>
               <div class="row stack">
-                <input type="color" value="${t.theme?.accent||"#8b5cf6"}" data-k="theme.accent" data-i="${idx}"/>
+                <input type="color" value="${escapeHtml(t.theme?.accent||"#8b5cf6")}" data-k="theme.accent" data-i="${idx}"/>
                 <input type="text" value="${escapeHtml(t.theme?.accent||"#8b5cf6")}" data-k="theme.accent" data-i="${idx}"/>
               </div>
             </div>
 
             <div class="field" style="flex:1">
-              <label>Accent 2</label>
+              <label>Cor de apoio</label>
               <div class="row stack">
-                <input type="color" value="${t.theme?.accent2||"#22d3ee"}" data-k="theme.accent2" data-i="${idx}"/>
+                <input type="color" value="${escapeHtml(t.theme?.accent2||"#22d3ee")}" data-k="theme.accent2" data-i="${idx}"/>
                 <input type="text" value="${escapeHtml(t.theme?.accent2||"#22d3ee")}" data-k="theme.accent2" data-i="${idx}"/>
               </div>
             </div>
@@ -964,28 +554,35 @@ window.addEventListener("message",(e)=>{
 
           <div class="row">
             <div class="field" style="flex:1">
-              <label>Background</label>
+              <label>Fundo</label>
               <div class="row stack">
-                <input type="color" value="${t.theme?.bg||"#07060b"}" data-k="theme.bg" data-i="${idx}"/>
+                <input type="color" value="${escapeHtml(t.theme?.bg||"#07060b")}" data-k="theme.bg" data-i="${idx}"/>
                 <input type="text" value="${escapeHtml(t.theme?.bg||"#07060b")}" data-k="theme.bg" data-i="${idx}"/>
               </div>
             </div>
 
             <div class="field" style="flex:1">
-              <label>Text</label>
+              <label>Texto</label>
               <div class="row stack">
-                <input type="color" value="${t.theme?.text||"#e9e7ff"}" data-k="theme.text" data-i="${idx}"/>
+                <input type="color" value="${escapeHtml(t.theme?.text||"#e9e7ff")}" data-k="theme.text" data-i="${idx}"/>
                 <input type="text" value="${escapeHtml(t.theme?.text||"#e9e7ff")}" data-k="theme.text" data-i="${idx}"/>
               </div>
             </div>
           </div>
 
           <div class="field">
-            <label>Logo (upload opcional — salvo no cache do navegador)</label>
+            <label>Logotipo da unidade (opcional)</label>
             <input type="file" accept="image/*" data-k="logoUpload" data-i="${idx}"/>
-            <div class="small">O preview aplica na hora.</div>
+            <div class="small">O logotipo aparece na prévia.</div>
           </div>
         `;
+        box.querySelectorAll(".field").forEach(field => {
+          const title = field.querySelector("label").textContent;
+          field.querySelectorAll("input").forEach(input => {
+            const hex = input.type === "text" && input.dataset.k.startsWith("theme.");
+            input.setAttribute("aria-label", (hex ? "Código hexadecimal · " : "") + title);
+          });
+        });
         wrap.appendChild(box);
       });
 
@@ -1057,14 +654,22 @@ window.addEventListener("message",(e)=>{
             return;
           }
 
-          // name/id = structural -> full render ok
+          // O cartão contém o campo em edição. Atualize a lista sem recriá-lo.
           setPath(state.tenants[i], key, val);
 
           if(key==="name" && (!state.tenants[i].id || state.tenants[i].id.trim()==="")){
             state.tenants[i].id = toSlug(state.tenants[i].name);
           }
 
-          render(state, true);
+          const box = e.target.closest(".card");
+          box.querySelector("b").textContent = state.tenants[i].name || "Unidade " + (i + 1);
+          box.querySelector(".small").textContent = state.tenants[i].id || "";
+          box.querySelector('[data-k="id"]').value = state.tenants[i].id || "";
+          const sel = document.getElementById("tenantSelect");
+          const selected = sel.selectedIndex;
+          fillTenantSelect(state);
+          sel.selectedIndex = selected;
+          lightUpdate(state);
         });
       });
     }
@@ -1075,20 +680,17 @@ window.addEventListener("message",(e)=>{
       wrap.innerHTML="";
       Object.keys(MODULE_LABELS).forEach(k=>{
         const checked=!!state.modules?.default?.[k];
-        const div=document.createElement("div");
+        const div=document.createElement("label");
         div.className="mod";
         div.innerHTML=`
           <input type="checkbox" data-k="${k}" ${checked?"checked":""}/>
-          <div>
-            <div class="ttl">${MODULE_LABELS[k]}</div>
-            <div class="sub">Ativa/desativa este módulo no pacote.</div>
-          </div>`;
+          <span>${MODULE_LABELS[k]}</span>`;
         wrap.appendChild(div);
       });
       wrap.querySelectorAll("input[type='checkbox']").forEach(ch=>{
         ch.addEventListener("change",(e)=>{
           state.modules.default[e.target.dataset.k]=!!e.target.checked;
-          render(state);
+          lightUpdate(state);
         });
       });
     }
@@ -1104,7 +706,7 @@ window.addEventListener("message",(e)=>{
       setVar(doc,"--bg", theme.bg);
       setVar(doc,"--text", theme.text);
 
-      frame.contentWindow.postMessage({ type:"APPLY", state, labels: MODULE_LABELS }, "*");
+      frame.contentWindow.postMessage({ type:"APPLY", state, logo: tenant?.logo, labels: MODULE_LABELS }, location.origin);
     }
 
     function downloadJson(state){
@@ -1146,7 +748,7 @@ window.addEventListener("message",(e)=>{
       saveState(state);
     }
 
-    async function init(){
+    function init(){
       const state=loadState();
 
       // fill app
@@ -1161,13 +763,19 @@ window.addEventListener("message",(e)=>{
       syncThemeTextInputs();
 
       // load template inside iframe
-      const tpl=await fetchTemplate();
+      const tpl=previewDocument();
       const frame=document.getElementById("preview");
-      frame.contentDocument.open(); frame.contentDocument.write(tpl); frame.contentDocument.close();
+      frame.addEventListener("load", () => applyPreview(state), { once: true });
+      frame.srcdoc = tpl;
 
       fillTenantSelect(state);
-      buildTenantsUI(state);
-      buildModulesUI(state);
+      const selected = sessionStorage.getItem("cm_loja_unidade");
+      if (selected && state.tenants.some(t => t.id === selected)) {
+        document.getElementById("tenantSelect").value = selected;
+      }
+      document.getElementById("testShop").addEventListener("click", ()=>{
+        sessionStorage.setItem("cm_loja_unidade", pickTenant(state)?.id || "");
+      });
 
       // events
       document.getElementById("tenantSelect").addEventListener("change", ()=>render(state,true));
@@ -1206,7 +814,7 @@ window.addEventListener("message",(e)=>{
           id:"loja-"+n,
           name:"Loja "+n,
           logo:"",
-          theme:{ accent: state.theme.acent, accent2: state.theme.accent2, bg: state.theme.bg, text: state.theme.text }
+          theme:{ accent: state.theme.accent, accent2: state.theme.accent2, bg: state.theme.bg, text: state.theme.text }
         });
         render(state);
       });
@@ -1222,7 +830,7 @@ window.addEventListener("message",(e)=>{
           const btn = document.getElementById("t"+t);
           const pane = document.getElementById("tab"+t);
           const on = (t===id);
-          if(btn) btn.setAttribute("aria-selected", on ? "true" : "false");
+          if(btn) { btn.setAttribute("aria-selected", on ? "true" : "false"); btn.tabIndex = on ? 0 : -1; }
           if(pane) pane.style.display = on ? "" : "none";
         });
       }
@@ -1232,6 +840,18 @@ window.addEventListener("message",(e)=>{
       document.getElementById("tModules").addEventListener("click", ()=>selectTab("Modules"));
       document.getElementById("tExport").addEventListener("click", ()=>selectTab("Export"));
 
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      tabs.forEach((button, i) => {
+        button.addEventListener("keydown", event => {
+          const moves = {ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1};
+          if (!(event.key in moves)) return;
+          event.preventDefault();
+          const target = tabs[(moves[event.key] + tabs.length) % tabs.length];
+          target.click();
+          target.focus();
+        });
+      });
+      selectTab("App");
       render(state,true);
     }
 

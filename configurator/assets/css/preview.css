@@ -1,0 +1,46 @@
+@font-face {
+  font-family: Manrope;
+  src: url('/assets/fonts/livia/manrope.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 500 14px/1.55 Manrope, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.hero, .brand { display: flex; gap: 12px; align-items: center; }
+.hero {
+  padding: 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-top: 4px solid var(--accent);
+}
+.brand img { width: 42px; height: 42px; object-fit: contain; border-radius: 8px; }
+.brand img:not([src]) { display: none; }
+.brand b { font-size: 18px; }
+.sub,.badge { font-size: 12px; opacity: .8; }
+.wrap { padding: 0 20px 20px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(134px,100%),1fr));
+  gap: 10px;
+}
+.card {
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--bg));
+}
+.card b::before {
+  content: '';
+  display: block;
+  height: 5px;
+  width: 21px;
+  background: var(--accent-2);
+  border-radius: 5px;
+  margin-bottom: 8px;
+}

@@ -16,7 +16,9 @@ As páginas em `clientes/` continuam centradas nas empresas e iniciativas aprese
 ## Arquitetura
 A abertura e as seções da home usam os módulos `assets/css/home*.css` e `assets/js/home*.js`. O perfil de partículas usa WebGL e uma versão estática em `assets/scene/`, que também contém os créditos da malha. Sirva a raiz por HTTP para testar. O som é opcional. Os exemplos de Jade, Loja Inteligente e Zuri são simulações locais com dados fictícios e podem ser abertos por `/#jade`, `/#loja-inteligente` e `/#zuri`.
 
-As páginas internas mantêm a camada visual v3 modular. `assets/css/custommind-site-v3.css` carrega os módulos em `assets/css/v3/`. O comportamento principal fica em `assets/js/custommind-site-v3.js`.
+As páginas da Custom Mind compartilham `assets/css/studio.css` e `assets/js/studio.js`. Cada área tem estilos e comportamentos próprios em `servicos`, `institucional`, `products` e `portfolio` (estilos em `portfolio-v1.css`). As páginas individuais dos clientes mantêm seus temas, a camada v3 e os canais oficiais de cada marca.
+
+As ilustrações originais em `assets/img/products/<produto>/` têm versões de 720 e 1440 px. Em cada página de produto, `#produto` abre uma simulação local com exemplos fictícios. Ao testar, revise e assuma uma conversa na Jade, venda e desfaça um pedido na Loja Inteligente e combine filtros na Zuri. A Loja também permite abrir o configurador e testar a configuração em `/demo/`.
 
 As páginas de pilares são:
 - `/presenca-digital`

@@ -9,6 +9,11 @@
     "clientes locais em Passos-MG e projetos remotos no Brasil"
   ],
   "visualThesis": "A marca ganha movimento com um perfil de partículas em fundo escuro. Manrope orienta a leitura, Cormorant itálica destaca frases e o lilás acompanha as interações. Os projetos mantêm suas próprias imagens e cores.",
+  "internalPages": {
+    "layout": "Abertura escura, tipografia da home e área clara para explorar cada serviço ou produto. As páginas individuais de clientes mantêm seus temas e dependências originais.",
+    "productArt": "Ilustrações em vidro e partículas representam o trabalho de cada produto. Jade usa conversa e aprovação em verde, Loja Inteligente usa compras e estoque em azul e Zuri usa descoberta de público em violeta.",
+    "productDemo": "Simulações locais identificadas como exemplos usam dados fictícios. Nenhuma consulta a contas ou envio de mensagem ocorre durante o teste."
+  },
   "signature": {
     "patternId": "CM-HOME-01",
     "name": "Perfil de partículas",
@@ -53,9 +58,9 @@
   "assetPreservation": {
     "policy": "Assets reais existentes são fonte de verdade visual. Mockups genéricos só podem complementar, nunca substituir produto/case real sem justificativa.",
     "requiredReferences": [
-      "assets/img/jade-inicio.webp",
-      "assets/img/zuri-inicio.webp",
-      "assets/img/loja.webp",
+      "assets/img/products/jade/cover.webp",
+      "assets/img/products/zuri/cover.webp",
+      "assets/img/products/loja-inteligente/cover.webp",
       "assets/img/clients/avelar-fachada.webp",
       "assets/img/clients/lbfit-banner.webp",
       "assets/img/clients/patricia-hero.webp",

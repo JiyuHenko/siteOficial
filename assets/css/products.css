@@ -1,0 +1,140 @@
+/* The artwork, editorial accent and interactive controls share the product palette. */
+.jade-theme { --light:#70ecc0; --deep:#11624c; --wash:#def6ec }
+.store-theme { --light:#8acbff; --deep:#195789; --wash:#e0f1ff }
+.zuri-theme { --light:#e4a8ff; --deep:#773992; --wash:#f3e5ff }
+.product-page { --space:clamp(76px,8.5vw,154px); --body:clamp(16px,1.23vw,22px) }
+.product-page main { overflow:clip }
+.product-page .eyebrow { color:var(--light); margin-bottom:26px }
+.product-page h1,.product-page h2 { line-height:1; letter-spacing:-.064em }
+.product-page h2 { font-size:clamp(44px,4.75vw,90px) }
+.product-page main em { font-size:1.1em; letter-spacing:-.054em; color:var(--light) }
+.product-page main p { color:var(--muted); font-size:var(--body); line-height:1.62; letter-spacing:-.015em }
+.product-intro { position:relative; display:flex; align-items:center; min-height:clamp(550px,max(78svh,44vw),920px); padding-block:64px 100px }
+.product-lead { position:relative; z-index:1; width:47% }
+.product-intro h1 { margin-left:-.044em; font-size:clamp(108px,11.75vw,224px); letter-spacing:-.078em }
+.store-theme .product-intro h1 { font-size:clamp(84px,8vw,148px); line-height:.88 }
+.product-intro h1 em { display:block }
+.product-page .product-lead p { max-width:39ch; margin:32px 0; font-size:clamp(18px,1.45vw,25px) }
+.product-actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px clamp(20px,2vw,36px) }
+.product-page .studio-btn { background:var(--light) }
+.product-page .studio-btn:hover { background:white }
+.product-actions .studio-btn span { font-size:1.3em; line-height:1 }
+.product-page .studio-link { border-color:var(--light) }
+.product-page main a svg { flex-shrink:0 }
+.product-page .studio-link:hover { color:var(--light) }
+.product-art { position:absolute; right:-7%; width:65%; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent) }
+.product-art img { width:100%; mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent) }
+
+.duo { display:grid; grid-template-columns:42% 51%; justify-content:space-between; align-items:center }
+.duo>* { min-width:0 }
+.lab { background:var(--paper); color:#141222; padding-block:var(--space); color-scheme:light; scroll-margin:0 }
+.lab:focus-within { --violet:var(--deep) }
+.product-page .lab :is(.eyebrow,em,.studio-link) { color:var(--deep); border-color:currentColor }
+.lab h2 { max-width:12em }
+.lab p.hint { max-width:38ch; color:#383747; margin:26px 0 18px }
+.lab p.note { color:#625f72; font-size:14px; max-width:45ch }
+.lab .studio-link { margin-top:14px }
+.lab noscript { font-size:22px }
+.lab noscript p { color:#292736 }
+.workbench { background:#fff; border-radius:24px; box-shadow:0 20px 64px #16113210,0 2px 3px #16113208; width:min(100%,660px); justify-self:center; padding:clamp(24px,3.1vw,52px); font-size:16px }
+.lab-top { display:flex; gap:14px; align-items:center; justify-content:space-between; padding-bottom:17px; border-bottom:1px solid #ebe9f1; margin-bottom:22px; font-size:clamp(18px,1.55vw,26px); font-weight:680; letter-spacing:-.045em; line-height:1.22 }
+.lab-top button { font-weight:650; color:var(--deep); font-size:13px; min-height:40px; flex-shrink:0 }
+.field,.draft { display:grid; gap:7px; color:#555161; font-size:13px; font-weight:670 }
+.workbench :is(select,textarea) { border:1px solid #d6d3df; color:#151422; background:white; padding:11px 12px; width:100%; border-radius:10px; font-size:16px; font-weight:540; line-height:1.5 }
+.workbench .bubble { padding:14px 17px; background:#f2f1f6; border-radius:17px 17px 17px 2px; margin-top:20px; font-size:16px; color:#1f1d2a; width:fit-content }
+.workbench .context { color:#585560; font-size:14px; margin:15px 0 }
+.workbench .context b { color:var(--deep); margin-right:5px }
+.workbench .draft { color:var(--deep) }
+.workbench textarea { resize:vertical; background:var(--wash); border-color:transparent; min-height:104px }
+.lab-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px }
+.lab-actions button { min-height:46px; padding:10px 17px; font-size:14px; font-weight:670; border-radius:32px; border:1px solid #d6d3df; transition:background-color .2s }
+.lab-actions .run { background:var(--deep); color:white; border-color:transparent }
+.workbench button:disabled { opacity:.42; cursor:default }
+.workbench button:enabled:hover { background:var(--wash); color:var(--deep) }
+.workbench .run:enabled:hover { background:#191725; color:white }
+.workbench p.feedback { color:#555363; margin-top:15px; font-size:14px; line-height:1.5; min-height:3em }
+
+.item { display:grid; grid-template-columns:56px 1fr auto; align-items:center; gap:16px; font-weight:680; font-size:18px; padding:13px 0 }
+.item svg { width:100%; background:var(--wash); color:var(--deep); stroke:currentColor; stroke-width:1.5; fill:none; border-radius:14px; padding:9px }
+.workbench small { color:#625f72; display:block; font-weight:520; font-size:14px }
+.counter { display:flex; align-items:center; justify-content:space-between; gap:7px; border:1px solid #e0dfe6; border-radius:40px }
+.counter button { width:40px; height:40px; font-weight:540; border-radius:50%; color:var(--deep); font-size:21px }
+.counter output { font-size:16px; text-align:center; width:16px }
+.till { margin-top:24px; padding:22px; background:var(--wash); color:var(--deep); border-radius:14px; display:flex; justify-content:space-between; gap:12px; font-size:14px }
+.till dd { color:#151422; font-size:clamp(22px,2.18vw,34px); font-weight:660; letter-spacing:-.05em; font-variant-numeric:tabular-nums }
+.search-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.search-fields label { min-width:0 }
+.search-result { margin-top:24px }
+.search-result b { font-size:14px; color:var(--deep) }
+#profiles { margin-top:10px; padding:0; max-height:230px; overflow:auto }
+#profiles li { display:grid; grid-template-columns:44px 1fr; align-items:center; padding:10px 0; border-bottom:1px solid #ece9f0; font-weight:650; column-gap:13px }
+#profiles li::before { content:attr(data-initial); display:grid; place-items:center; grid-row:span 2; width:44px; height:44px; border-radius:50%; background:var(--wash); color:var(--deep); font:italic 600 30px/1 Cormorant,serif }
+#profiles li:nth-child(even)::before { color:#3d4782; background:#e5eaff }
+
+.road,.story,.questions { padding-block:var(--space); border-bottom:1px solid var(--line) }
+.road ol { display:grid; grid-template-columns:repeat(3,1fr); list-style:none; counter-reset:steps; gap:5%; margin:clamp(44px,5vw,94px) 0 36px; padding:0 }
+.road li { border-top:1px solid var(--line); padding-top:20px; counter-increment:steps }
+.road li::before { content:counter(steps,decimal-leading-zero); color:var(--light); font-size:14px }
+.road h3 { font-size:clamp(22px,2.1vw,36px); margin:28px 0 16px; line-height:1.15 }
+.story { display:grid; grid-template-columns:1fr 43%; align-items:center; gap:36px }
+.story h2 { font-size:clamp(66px,8.25vw,152px); font-variant-numeric:tabular-nums }
+.story h2 span { font-size:.65em; color:var(--light); vertical-align:14% }
+.story div p { margin-top:12px; font-size:clamp(20px,2.1vw,34px) }
+.questions { align-items:start }
+.questions details { border-bottom:1px solid var(--line) }
+.questions summary { list-style:none; cursor:pointer; padding:22px 0; display:flex; align-items:center; justify-content:space-between; gap:18px; letter-spacing:-.03em; font-size:clamp(18px,1.45vw,26px) }
+.questions summary::-webkit-details-marker { display:none }
+.questions summary::after { content:'+'; font-size:26px; line-height:1; font-weight:400; color:var(--light) }
+.questions [open] summary::after { content:'−' }
+.questions details p { padding:0 32px 26px 0 }
+.product-end { padding-block:var(--space); text-align:center; background:radial-gradient(ellipse 50% 70% at 50% 115%,color-mix(in srgb,var(--light) 13%,transparent),transparent) }
+.product-end h2 { max-width:18em; margin:auto }
+.product-end .product-actions { justify-content:center; margin-top:38px }
+@media(max-width:1020px) {
+ .duo { grid-template-columns:38% 57% }
+ .product-lead { width:49% }
+ .product-art { right:-10%; width:66% }
+ .store-theme .product-intro h1 { font-size:8.3vw }
+ .road ol { gap:3% }
+ .item { grid-template-columns:40px 1fr auto; gap:9px }
+ .item svg { padding:5px }
+ .item small { font-size:13px }
+ .lab-actions button { font-size:13px; padding-inline:13px }
+ .till { padding:16px }
+}
+@media(max-width:760px) {
+ .product-intro { flex-direction:column-reverse; padding:0 0 66px; min-height:auto }
+ .product-art { position:relative; inset:auto; width:min(112%,490px); margin:0 auto 16px; align-self:center }
+ .product-lead { width:100% }
+ .product-intro h1 { font-size:clamp(82px,21vw,114px) }
+ .store-theme .product-intro h1 { font-size:clamp(56px,14.6vw,86px) }
+ .product-page .eyebrow { font-size:10px; margin-bottom:17px }
+ .product-page .product-lead p { margin:24px 0; font-size:17px }
+ .product-actions { gap:12px 18px }
+ .product-page .studio-btn { font-size:14px; padding:11px 16px; min-height:48px; gap:8px }
+ .product-page .studio-link { font-size:14px }
+ .product-page h2 { font-size:clamp(36px,10.8vw,56px) }
+ .duo,.story { grid-template-columns:1fr; gap:32px }
+ .lab p.hint { margin:20px 0 12px }
+ .lab .studio-link { margin-top:8px }
+ .workbench { padding:22px; border-radius:18px }
+ .story h2 { font-size:16vw }
+ .road ol { grid-template-columns:1fr; gap:28px; margin-block:34px 24px }
+ .road h3 { margin:12px 0 }
+ .road li { padding-top:14px }
+ .product-end .product-actions { flex-direction:column }
+}
+@media(max-width:520px) {
+ .workbench { padding:18px; width:calc(100% + 4vw); margin-inline:-2vw }
+ .lab-top { margin-bottom:16px; padding-bottom:10px }
+ .lab-top button { font-size:12px }
+ .lab-actions { gap:8px }
+ .lab-actions button { flex:1 1 auto }
+ .workbench textarea { min-height:142px }
+ .search-fields { grid-template-columns:1fr }
+ .item { padding:8px 0; font-size:16px; grid-template-columns:1fr auto }
+ .item svg { display:none }
+ .counter { gap:1px }
+ .till { padding:12px; font-size:13px }
+ .till dd { font-size:clamp(18px,5.2vw,24px) }
+}

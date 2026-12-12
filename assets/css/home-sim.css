@@ -44,7 +44,7 @@
 #sim .sim-head img {
   width: 34px;
   height: 34px;
-  object-fit: contain;
+  object-fit: cover;
   border-radius: 9px;
 }
 #sim strong {
@@ -138,7 +138,7 @@
     border-color: var(--sim-accent);
   }
   #sim .sim-primary:enabled:hover {
-    background: #cab5ff;
+    background: color-mix(in srgb, var(--sim-accent), white 18%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -326,3 +326,12 @@
     gap: 5px;
   }
 }
+
+#sim[data-product="1"] {--sim-accent:#68e5bb}
+#sim[data-product="2"] {--sim-accent:#8ecbff}
+#sim[data-product="3"] {--sim-accent:#db9aff}
+#sim .sim-panel {
+  background:color-mix(in srgb,var(--sim-accent) 9%,transparent);
+  border-color:color-mix(in srgb,var(--sim-accent) 26%,transparent);
+}
+#sim .sim-panel small, #sim .sim-totals strong, #sim .sim-picker svg {color:var(--sim-accent)}

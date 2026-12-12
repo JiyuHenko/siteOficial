@@ -1,4 +1,11 @@
 @font-face {
+  font-family: Manrope;
+  src: url("/assets/fonts/livia/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Cormorant;
   font-weight: 300 700;
   font-style: italic;
@@ -147,7 +154,7 @@ nav,
   height: auto;
 }
 nav {
-  gap: clamp(32px, 3.7vw, 72px);
+  gap: clamp(22px, 3vw, 60px);
   color: #d3d1db;
   font-size: 14px;
   font-weight: 600;
@@ -1022,4 +1029,14 @@ h1 em,
   html:not(.interactive) .page {
     padding-top: calc(var(--head) + 54px);
   }
+}
+
+@media(min-width:901px) and (max-width:1100px) {
+  header {grid-template-columns:1fr auto auto;gap:32px}
+}
+@media(max-width:900px) {
+  html:not(.interactive) nav a {padding:12px 0}
+}
+@media(max-width:360px) {
+  html:not(.interactive) nav {font-size:12px}
 }
