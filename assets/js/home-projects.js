@@ -86,6 +86,7 @@
   });
 
   // A área central fica estável mesmo enquanto um cartão passa por cima do outro.
+  const wheelThreshold = 28;
   let wheel = 0;
   let lastWheel = -Infinity;
   let lastChange = -Infinity;
@@ -122,7 +123,8 @@
     const gap = now - lastWheel;
     const speed = Math.abs(delta);
     const previousSpeed = Math.abs(lastDelta);
-    if (gap > 300 || direction !== Math.sign(lastDelta) || (gap > 140 && speed >= previousSpeed)) {
+    const newImpulse = gap > 140 && (speed >= wheelThreshold || speed >= previousSpeed);
+    if (gap > 300 || direction !== Math.sign(lastDelta) || newImpulse) {
       resetWheel();
     }
     if (lastChange > -Infinity) {
@@ -140,7 +142,7 @@
     if (!horizontal && !slides[index + direction]) return;
     event.preventDefault();
     wheel += delta;
-    if (Math.abs(wheel) < 28) return;
+    if (Math.abs(wheel) < wheelThreshold) return;
     wheel = 0;
     lastChange = now;
     select(index + direction);
