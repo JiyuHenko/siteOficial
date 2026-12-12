@@ -43,14 +43,19 @@
     observer.observe(gallery);
   }
 
-  function select(target) {
+  function offsetFrom(i, center) {
+    let offset = i - center;
+    if (offset > slides.length / 2) offset -= slides.length;
+    if (offset < -slides.length / 2) offset += slides.length;
+    return offset;
+  }
+
+  function select(target, fromScroll = false) {
     const onSlide = stage.contains(document.activeElement);
     const onStrip = strip.contains(document.activeElement);
     index = (target + slides.length) % slides.length;
     slides.forEach((slide, i) => {
-      let offset = i - index;
-      if (offset > slides.length / 2) offset -= slides.length;
-      if (offset < -slides.length / 2) offset += slides.length;
+      const offset = offsetFrom(i, index);
       const active = offset === 0;
       // Só os dois vizinhos de cada lado participam da pilha em perspectiva.
       const level = Math.abs(offset);
@@ -68,6 +73,7 @@
     status.textContent = `Projeto ${index + 1} de ${slides.length}. ${titles[index]}`;
     if (onSlide) slides[index].focus({ preventScroll: true });
     if (onStrip) thumbnails[index].focus({ preventScroll: true });
+    if (!desktop.matches && !fromScroll) scrollToProject(!reduced.matches);
   }
 
   slides.forEach((slide, i) => {
@@ -79,27 +85,58 @@
     });
   });
 
-  // A roda só navega após o foco explícito. Nas pontas, a página volta a rolar.
+  // A área central fica estável mesmo enquanto um cartão passa por cima do outro.
   let wheel = 0;
-  let lastWheel = 0;
+  let lastWheel = -Infinity;
   let lastChange = -Infinity;
+  let lastDelta = 0;
+  function resetWheel() {
+    wheel = 0;
+    lastWheel = lastChange = -Infinity;
+    lastDelta = 0;
+  }
+  stage.addEventListener('pointerleave', resetWheel);
   stage.addEventListener('wheel', event => {
-    if (!desktop.matches || reduced.matches || !gallery.contains(document.activeElement)) return;
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.cancelable) return;
-    if (!event.target.closest('.cm-work') || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-    const direction = Math.sign(event.deltaY);
-    if (!direction || !slides[index + direction]) return;
-    event.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 160 || Math.sign(wheel) !== direction) wheel = 0;
-    lastWheel = now;
-    if (now - lastChange < 320) return;
-    wheel += event.deltaY * (event.deltaMode ? 32 : 1);
-    if (Math.abs(wheel) >= 28) {
-      wheel = 0;
-      lastChange = now;
-      select(index + direction);
+    if (!desktop.matches || reduced.matches || !event.cancelable) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+    const rect = stage.getBoundingClientRect();
+    const height = slides[index].offsetHeight;
+    const top = rect.top + (rect.height - height) / 2;
+    const bottom = top + height;
+    const visible = Math.min(innerHeight, bottom) - Math.max(0, top);
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < top || event.clientY > bottom || visible < Math.min(height, innerHeight) * .8) {
+      resetWheel();
+      return;
     }
+
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+    const delta = (horizontal ? event.deltaX : event.deltaY) * (event.deltaMode ? 32 : 1);
+    if (!delta) return;
+    const direction = Math.sign(delta);
+    const now = performance.now();
+    const fresh = now - lastWheel > 140 || Math.sign(lastDelta) !== direction;
+    const slowing = !fresh && Math.abs(delta) < Math.abs(lastDelta);
+    lastWheel = now;
+    lastDelta = delta;
+    if (fresh) {
+      wheel = 0;
+      lastChange = -Infinity;
+    }
+    // A inércia de um gesto não deve pular projetos nem empurrar a página no último.
+    if (now - lastChange < 220 || (slowing && lastChange > -Infinity)) {
+      event.preventDefault();
+      return;
+    }
+    // Nas pontas, a roda segue pela página. O gesto horizontal dá a volta.
+    if (!horizontal && !slides[index + direction]) return;
+    event.preventDefault();
+    wheel += delta;
+    if (Math.abs(wheel) < 28) return;
+    wheel = 0;
+    lastChange = now;
+    select(index + direction);
   }, { passive: false });
 
   previous.addEventListener('click', () => select(index - 1));
@@ -112,14 +149,14 @@
     select(index + (event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : -1));
   });
 
-  // O navegador continua responsável pela rolagem vertical e pelo zoom.
+  // Telas de toque largas usam a pilha vertical, sem uma faixa horizontal nativa.
   let start;
   stage.addEventListener('touchstart', event => {
-    start = event.touches.length === 1 ? event.touches[0] : null;
+    start = desktop.matches && event.touches.length === 1 ? event.touches[0] : null;
   }, { passive: true });
   stage.addEventListener('touchcancel', () => { start = null; });
   stage.addEventListener('touchend', event => {
-    if (!start) return;
+    if (!start || !desktop.matches) return;
     const dx = event.changedTouches[0].clientX - start.clientX;
     const dy = event.changedTouches[0].clientY - start.clientY;
     start = null;
@@ -128,11 +165,48 @@
     select(index + (dx < 0 ? 1 : -1));
   }, { passive: false });
 
+  // No celular, o navegador acompanha o dedo e encaixa o projeto ao soltar.
+  // A ordem circular só muda em repouso. Cada projeto mantém um único link.
+  function scrollToProject(animate) {
+    const current = slides[index];
+    const left = current.offsetLeft - (stage.clientWidth - current.offsetWidth) / 2;
+    stage.scrollTo({ left, behavior: animate ? 'smooth' : 'instant' });
+  }
+  function centerProjects() {
+    if (desktop.matches) return;
+    slides.forEach((slide, i) => { slide.style.order = offsetFrom(i, index); });
+    scrollToProject(false);
+  }
+  function settle() {
+    // Na rotação da tela, o navegador pode emitir scrollend antes de atualizar a ordem.
+    if (desktop.matches || !slides[index].style.order) return;
+    const center = stage.scrollLeft + stage.clientWidth / 2;
+    const target = slides.findIndex(slide =>
+      Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - center) < 2);
+    if (target < 0) return;
+    if (index !== target) select(target, true);
+    if (slides[index].style.order !== '0') centerProjects();
+  }
+  if ('onscrollend' in stage) stage.addEventListener('scrollend', settle);
+  else {
+    let timer;
+    stage.addEventListener('scroll', () => {
+      clearTimeout(timer);
+      timer = setTimeout(settle, 140);
+    }, { passive: true });
+  }
+  desktop.addEventListener('change', () => {
+    resetWheel();
+    slides.forEach(slide => slide.style.removeProperty('order'));
+    centerProjects();
+  });
+
   count.querySelector('span').textContent = number(slides.length);
   stage.setAttribute('role', 'group');
   stage.setAttribute('aria-label', 'Use as setas para escolher um projeto e Enter para abrir.');
-  select(0);
   gallery.setAttribute('aria-roledescription', 'carrossel');
   gallery.classList.add('cm-works-ready');
+  select(0, true);
+  centerProjects();
   controls.hidden = false;
 })();

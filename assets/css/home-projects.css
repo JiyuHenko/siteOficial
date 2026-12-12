@@ -331,18 +331,26 @@
   .cm-works-top > a span span { display: none; }
   .cm-works-top svg { width: 14px; }
   .cm-works-ready .cm-works-stage {
+    position: relative;
+    display: flex;
+    gap: 10px;
     margin-inline: calc(-1 * var(--pad));
     padding-inline: var(--pad);
-    overflow-x: clip;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    touch-action: auto;
   }
+  .cm-works-ready .cm-works-stage::-webkit-scrollbar { display: none; }
   .cm-works-ready .cm-work {
-    transform: translateX(calc(var(--step) * (100% + 10px)));
-  }
-  .cm-works-ready .cm-work:is([data-offset="-1"], [data-offset="1"]) {
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
     visibility: visible;
-    opacity: .55;
     pointer-events: auto;
   }
+  .cm-works-ready .cm-work:not(.cm-work-current) { opacity: .55; }
   .cm-works-ready .cm-work:not(.cm-work-current) .cm-work-copy {
     opacity: 0;
   }
