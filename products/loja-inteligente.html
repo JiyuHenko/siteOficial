@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Loja Inteligente | Sistema de gestão modular"><meta property="og:description" content="Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido."><meta property="og:url" content="https://www.custommind.com.br/products/loja-inteligente"><meta property="og:image" content="https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Loja Inteligente | Sistema de gestão modular"><meta name="twitter:description" content="Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp">
 <link rel="icon" href="../assets/img/favicon-32.png" type="image/png"><link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/products.css">
+<link rel="stylesheet" href="/assets/css/products.css?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.custommind.com.br/"},{"@type":"ListItem","position":2,"name":"Soluções","item":"https://www.custommind.com.br/solucoes"},{"@type":"ListItem","position":3,"name":"Loja Inteligente","item":"https://www.custommind.com.br/products/loja-inteligente"}]},{"@type":"SoftwareApplication","name":"Loja Inteligente","url":"https://www.custommind.com.br/products/loja-inteligente","description":"Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido.","applicationCategory":"BusinessApplication","operatingSystem":"Web","image":"https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp","featureList":["Vendas e pedidos","Controle de estoque","Visão financeira","Cadastro e histórico de clientes","Módulos e regras sob medida"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Preciso começar com todos os módulos?","acceptedAnswer":{"@type":"Answer","text":"Não. Podemos começar pela rotina mais urgente da loja, como pedidos e estoque, e incluir os outros módulos por etapas."}},{"@type":"Question","name":"Dá para incluir regras específicas da loja?","acceptedAnswer":{"@type":"Answer","text":"Sim. Na definição do projeto, mapeamos etapas do pedido, permissões e formas de conferência com a equipe que opera a loja."}},{"@type":"Question","name":"Consigo conectar meu sistema atual?","acceptedAnswer":{"@type":"Answer","text":"A integração depende dos dados disponíveis e dos recursos da outra plataforma. Avaliamos a documentação e o acesso antes de definir o escopo."}},{"@type":"Question","name":"O que dá para acompanhar além do caixa?","acceptedAnswer":{"@type":"Answer","text":"Conforme os módulos escolhidos, a equipe pode acompanhar clientes, pedidos, movimentações de estoque e indicadores financeiros."}}]}]}</script>
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head><body class="product-page product-detail store-theme"><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -55,9 +55,15 @@
      <div class="counter"><button aria-label="Tirar um boné">−</button><output aria-label="Bonés">0</output><button aria-label="Incluir um boné">+</button></div>
     </div>
    </div>
-   <dl class="till"><div><dt>Saldo em caixa</dt><dd id="balance">R$ 240,00</dd></div><div><dt>Total da venda</dt><dd id="total">R$ 80,00</dd></div></dl>
+   <dl class="till"><div><dt>Saldo em caixa</dt><dd id="balance">R$ 240,00</dd></div><div><dt id="total-title">Total da venda</dt><dd id="total">R$ 80,00</dd></div></dl>
    <div class="lab-actions"><button class="run" id="sell">Registrar venda</button><button id="undo" disabled>Desfazer venda</button></div>
-    <p class="feedback" role="status"></p>
+   <div class="receipt" hidden>
+    <div><strong id="receipt-order"></strong><span>Comprovante simulado</span></div>
+    <dl id="receipt-items"></dl>
+    <div><span>Saldo em caixa</span><strong id="receipt-balance"></strong></div>
+   </div>
+   <p class="feedback" role="status"></p>
+   <a class="lab-contact" hidden href="/contato#loja-inteligente">Conversar sobre minha loja<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
    </div>
    <noscript><p>De oito camisetas, uma foi vendida por R$ 80. Restam sete em estoque e o saldo do caixa passa de R$ 240 para R$ 320.</p></noscript>
   </div>
@@ -101,4 +107,4 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/products.js" defer></script></body></html>
+<script src="/assets/js/products.js?v=2" defer></script></body></html>

@@ -52,7 +52,19 @@
 .workbench button:disabled { opacity:.42; cursor:default }
 .workbench button:enabled:hover { background:var(--wash); color:var(--deep) }
 .workbench .run:enabled:hover { background:#191725; color:white }
-.workbench p.feedback { color:#555363; margin-top:15px; font-size:14px; line-height:1.5; min-height:3em }
+.workbench p.feedback { color:#555363; margin-top:15px; font-size:14px; line-height:1.5; min-height:1.5em }
+.workbench .lab-contact { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin:5px 0 -9px; color:var(--deep); font-size:14px; font-weight:720; letter-spacing:-.02em }
+.lab-contact:hover { text-decoration:underline; text-underline-offset:4px }
+.lab-contact:focus-visible { outline-offset:1px }
+.lab-actions:not(:has(button:not([hidden]))) { margin-top:0 }
+.receipt { margin-top:20px; border-block:1px dashed #c7d0db; padding-block:13px; font-size:14px; font-variant-numeric:tabular-nums }
+.receipt div,.receipt dl { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px }
+.receipt div:first-child { color:var(--deep); font-size:13px }
+.receipt dl { padding-block:12px; margin-bottom:10px; border-bottom:1px solid #ebe9f1 }
+.receipt dd { color:#555363; text-align:right }
+.receipt dt { font-weight:680 }
+.receipt dt small { font-size:12px }
+.receipt div:last-child strong { font-weight:700 }
 
 .item { display:grid; grid-template-columns:56px 1fr auto; align-items:center; gap:16px; font-weight:680; font-size:18px; padding:13px 0 }
 .item svg { width:100%; background:var(--wash); color:var(--deep); stroke:currentColor; stroke-width:1.5; fill:none; border-radius:14px; padding:9px }
@@ -66,10 +78,28 @@
 .search-fields label { min-width:0 }
 .search-result { margin-top:24px }
 .search-result b { font-size:14px; color:var(--deep) }
-#profiles { margin-top:10px; padding:0; max-height:230px; overflow:auto }
-#profiles li { display:grid; grid-template-columns:44px 1fr; align-items:center; padding:10px 0; border-bottom:1px solid #ece9f0; font-weight:650; column-gap:13px }
-#profiles li::before { content:attr(data-initial); display:grid; place-items:center; grid-row:span 2; width:44px; height:44px; border-radius:50%; background:var(--wash); color:var(--deep); font:italic 600 30px/1 Cormorant,serif }
-#profiles li:nth-child(even)::before { color:#3d4782; background:#e5eaff }
+#profiles { margin-top:10px; padding:0; max-height:234px; overflow:auto; scrollbar-width:thin; scrollbar-color:#bebabf transparent; list-style:none }
+#profiles label { display:grid; grid-template-columns:44px minmax(0,1fr) 25px; padding:11px 4px 11px 0; align-items:center; border-bottom:1px solid #ece9f0; font-weight:650; column-gap:13px; cursor:pointer }
+#profiles label::before { content:attr(data-initial); display:grid; place-items:center; grid-row:1/3; width:44px; height:44px; border-radius:50%; background:var(--wash); color:var(--deep); font:italic 600 30px/1 Cormorant,serif }
+#profiles li:nth-child(even) label::before { color:#3d4782; background:#e5eaff }
+#profiles input { grid-column:3; grid-row:1/3; justify-self:center; accent-color:var(--deep); margin:0; width:19px; height:19px; cursor:inherit }
+#profiles label:has(input:not(:checked)) { color:#676278 }
+#profiles label:has(input:not(:checked))::before { color:#6e697b; background:#f3f2f6 }
+#profiles label:has(input:disabled) { cursor:default }
+#profiles input:disabled { appearance:none; border:0; width:14px; height:8px; border-bottom:2px solid var(--deep); border-left:2px solid var(--deep); transform:rotate(-45deg); opacity:1 }
+#profiles:has(input:disabled) { max-height:none }
+#profiles label:hover:has(input:enabled) { background:#faf8fc }
+#profiles label:focus-within { box-shadow:inset 0 0 0 2px var(--deep); border-radius:8px }
+#profiles input:focus-visible { outline-offset:0 }
+@media(max-width:520px) {
+ #profiles { max-height:222px }
+ #profiles label { column-gap:10px; grid-template-columns:38px minmax(0,1fr) 25px; font-size:15px }
+ #profiles label::before { width:38px; height:38px; font-size:25px }
+ #profiles small { font-size:13px }
+ .receipt { font-size:13px }
+ .receipt div:first-child { font-size:12px }
+ .receipt div:last-child { grid-template-columns:auto; gap:3px }
+}
 
 .road,.story,.questions { padding-block:var(--space); border-bottom:1px solid var(--line) }
 .road ol { display:grid; grid-template-columns:repeat(3,1fr); list-style:none; counter-reset:steps; gap:5%; margin:clamp(44px,5vw,94px) 0 36px; padding:0 }

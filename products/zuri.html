@@ -6,7 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Zuri | Assistente operacional para Instagram"><meta property="og:description" content="Diga à Zuri qual público você quer encontrar. Combine região e nicho, revise os perfis e acompanhe a rotina de cada conta."><meta property="og:url" content="https://www.custommind.com.br/products/zuri"><meta property="og:image" content="https://www.custommind.com.br/assets/img/products/zuri/cover.webp">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Zuri | Assistente operacional para Instagram"><meta name="twitter:description" content="Diga à Zuri qual público você quer encontrar. Combine região e nicho, revise os perfis e acompanhe a rotina de cada conta."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/products/zuri/cover.webp">
 <link rel="icon" href="../assets/img/favicon-32.png" type="image/png"><link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/products.css">
+<link rel="stylesheet" href="/assets/css/products.css?v=2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.custommind.com.br/"},{"@type":"ListItem","position":2,"name":"Soluções","item":"https://www.custommind.com.br/solucoes"},{"@type":"ListItem","position":3,"name":"Zuri","item":"https://www.custommind.com.br/products/zuri"}]},{"@type":"SoftwareApplication","name":"Zuri","url":"https://www.custommind.com.br/products/zuri","description":"Diga à Zuri qual público você quer encontrar. Combine região e nicho, revise os perfis e acompanhe a rotina de cada conta.","applicationCategory":"BusinessApplication","operatingSystem":"Web","image":"https://www.custommind.com.br/assets/img/products/zuri/cover.webp","featureList":["Critérios e filtros de público","Execução de listas e rotinas","Cadência configurável","Acompanhamento de contas e status","Assistente conversacional para operação"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que posso pedir à assistente?","acceptedAnswer":{"@type":"Answer","text":"Você pode orientar uma busca, trabalhar com listas de perfis e definir os próximos passos da rotina de descoberta."}},{"@type":"Question","name":"Posso acompanhar mais de uma conta?","acceptedAnswer":{"@type":"Answer","text":"Sim. O painel reúne as contas e permite consultar o estado e os indicadores de cada uma separadamente."}},{"@type":"Question","name":"A Zuri garante seguidores ou vendas?","acceptedAnswer":{"@type":"Answer","text":"Não. O resultado depende do público, da oferta, do conteúdo, da execução e de mudanças na plataforma."}},{"@type":"Question","name":"Ainda preciso criar conteúdo?","acceptedAnswer":{"@type":"Answer","text":"Sim. A Zuri ajuda a organizar a descoberta de público. Sua equipe continua responsável pelo conteúdo, pelo posicionamento e pelo relacionamento com os clientes."}}]}]}</script>
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head><body class="product-page product-detail zuri-theme"><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -38,7 +38,7 @@
  <section class="lab" id="produto" data-product="zuri" aria-labelledby="lab-title">
   <div class="wrap duo">
    <div><span class="eyebrow">Simulação · Zuri</span><h2 id="lab-title">Quem faz sentido <em>para a sua marca?</em></h2>
-    <p class="hint">Combine uma cidade com um nicho. Veja quais perfis da amostra atendem aos dois critérios e revise a seleção antes de confirmar.</p><p class="note">A simulação usa perfis fictícios, sem acessar o Instagram.</p>
+    <p class="hint">Combine uma cidade com um nicho. Desmarque os perfis que não combinam com sua marca e confira a seleção antes de confirmar.</p><p class="note">A simulação usa perfis fictícios, sem acessar o Instagram.</p>
    </div>
    <div class="workbench" hidden>
     <div class="lab-top"><span>Descoberta de perfis</span><button data-reset>Recomeçar ↺</button></div>
@@ -46,9 +46,10 @@
     <label class="field">Cidade<select id="city"><option value="">Todas</option><option>Passos</option><option>Franca</option><option>Ribeirão Preto</option></select></label>
     <label class="field">Nicho<select id="niche"><option value="">Todos</option><option>Moda</option><option>Gastronomia</option><option>Bem-estar</option></select></label>
    </div>
-   <div class="search-result"><b id="matches"></b><ul id="profiles"></ul></div>
-   <div class="lab-actions"><button class="run" id="preview">Revisar critérios</button><button id="adjust" hidden>Ajustar busca</button></div>
-    <p class="feedback" role="status"></p>
+   <div class="search-result"><b id="matches" aria-live="polite"></b><ul id="profiles" aria-labelledby="matches"></ul></div>
+   <div class="lab-actions"><button class="run" id="preview">Revisar perfis</button><button id="adjust" hidden>Ajustar busca</button></div>
+   <p class="feedback" role="status"></p>
+   <a class="lab-contact" hidden href="/contato#zuri">Conversar sobre meu público<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
    </div>
    <noscript><p>Uma loja de Passos pode selecionar perfis de moda da cidade e revisar a lista antes de definir a rotina de descoberta.</p></noscript>
   </div>
@@ -96,4 +97,4 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/products.js" defer></script></body></html>
+<script src="/assets/js/products.js?v=2" defer></script></body></html>

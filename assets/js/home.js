@@ -2,11 +2,6 @@
   'use strict';
   // Os exemplos são locais e não enviam dados nem consultam contas reais.
 
-  const products = {
-    1: ['Jade', '/assets/img/products/jade/small.webp', jade],
-    2: ['Loja Inteligente', '/assets/img/products/loja-inteligente/small.webp', loja],
-    3: ['Zuri', '/assets/img/products/zuri/small.webp', zuri],
-  };
   const paths = {
     check: 'm5 12 4 4L19 6',
     reset: 'M4 11a8 8 0 1 1 1.5 6M4 4v7h7',
@@ -25,15 +20,21 @@
   const restart = action('reset', icon('reset') + 'Reiniciar');
   const success = (title) => `<strong class="sim-done">${icon('check')}${title}</strong>`;
 
-  function showDemo(id) {
-    const card = document.getElementById('sim');
-    if (!card || !Object.hasOwn(products, id)) return;
-    const [name, src, render] = products[id];
+  // Uma única instância por produto. O rascunho fica apenas na página aberta.
+  const demos = new Map();
+  function showDemo(id, host) {
+    if (!demos.has(id)) demos.set(id, createDemo(id));
+    host.replaceChildren(demos.get(id));
+  }
+  function createDemo(id) {
+    const { name, slug, render } = items[id];
+    const card = document.createElement('section');
+    card.className = 'sim-card';
     card.dataset.product = id;
     card.setAttribute('aria-label', 'Simulação de ' + name);
     card.innerHTML = `
       <div class="sim-head">
-        <img src="${src}" width="34" height="34" alt="">
+        <img src="/assets/img/products/${slug}/small.webp" width="50" height="34" alt="">
         <strong>${name}</strong><span>Simulação</span>
       </div>
       <div class="sim-body"></div>`;
@@ -50,6 +51,7 @@
       if (moveFocus) body.querySelector('.sim-content').focus({ preventScroll: true });
     }
     render(screen, find);
+    return card;
   }
 
   function jade(screen, find) {
@@ -57,8 +59,10 @@
       <div class="sim-incoming">
         <small>Cliente</small>Posso retirar meu pedido no sábado?
       </div>`;
+    let answer = '';
     const draft = 'Sim! Aos sábados, a retirada é das 9h às 12h.';
     function start() {
+      answer = '';
       screen(
         question +
           `
@@ -81,8 +85,10 @@
         { answer: () => finish(field.value.trim(), 'Resposta manual'), cancel: start },
       );
       const field = find('text');
+      field.value = answer;
       const sync = () => {
-        find('answer').disabled = !field.value.trim();
+        answer = field.value;
+        find('answer').disabled = !answer.trim();
       };
       field.addEventListener('input', sync);
       sync();
@@ -95,9 +101,10 @@
         <div class="sim-panel">
           ${success(title)}<div class="sim-message" data-sim="reply"></div>
         </div>`,
-        restart,
-        { reset: start },
+        action('edit', 'Editar resposta', true) + restart,
+        { edit, reset: start },
       );
+      answer = reply;
       find('reply').textContent = reply;
     }
     start();
@@ -126,8 +133,8 @@
       find('stock').textContent = stock - quantity + ' un.';
       find('cash').textContent = money.format(cash + quantity * price);
     }
-    function start() {
-      quantity = 1;
+    function start(count = 1) {
+      quantity = count;
       screen(
         `
         <div class="sim-item">
@@ -149,8 +156,8 @@
         `
         <div>${success('Venda registrada')}${quantity} × Camiseta básica · ${money.format(quantity * price)}</div>
         <div><small>Saldos atualizados</small>${totals}</div>`,
-        restart,
-        { reset: start },
+        action('undo', 'Desfazer venda', true) + restart,
+        { undo: () => start(quantity), reset: () => start(1) },
       );
       updateTotals();
     }
@@ -200,8 +207,8 @@
           <span data-sim="criteria"></span>
         </div>
         <span>${approved ? 'Simulação concluída. Nenhuma busca foi executada.' : 'Os perfis encontrados ficariam disponíveis para revisão manual.'}</span>`,
-        approved ? restart : action('approve', icon('check') + 'Aprovar', true) + action('edit', 'Ajustar'),
-        approved ? { reset: start } : { approve: () => review(true), edit },
+        approved ? action('edit', 'Ajustar busca', true) + restart : action('approve', icon('check') + 'Aprovar', true) + action('edit', 'Ajustar'),
+        approved ? { edit, reset: start } : { approve: () => review(true), edit },
       );
       find('criteria').textContent = 'Buscar perfis de ' + niche.toLowerCase() + ' em ' + city + '.';
     }
@@ -230,25 +237,31 @@
     {
       name: 'Jade',
       slug: 'jade',
+      render: jade,
+      hint: 'Aprove a sugestão da Jade ou assuma a conversa e escreva sua resposta.',
       tag: 'Atendimento com IA',
       headline: 'A IA sugere.<br><em>Você decide.</em>',
-      text: 'A Jade usa as regras da sua empresa para sugerir respostas no WhatsApp. Aprove o rascunho ou assuma a conversa.',
+      text: 'No WhatsApp, a Jade sugere uma resposta com as regras da sua empresa. Você pode aprovar ou assumir.',
       prompt: 'agilizar o atendimento pelo WhatsApp com a Jade',
     },
     {
       name: 'Loja Inteligente',
       slug: 'loja-inteligente',
+      render: loja,
+      hint: 'Escolha a quantidade e veja como uma venda muda o estoque e o caixa.',
       tag: 'Gestão comercial',
       headline: 'Uma venda.<br><em>Tudo em dia.</em>',
-      text: 'Na Loja Inteligente, a venda atualiza o estoque e o caixa juntos. Mude a quantidade e veja o que acontece com os dois saldos.',
+      text: 'Escolha quantas peças vender e veja a Loja Inteligente atualizar o estoque e o caixa juntos.',
       prompt: 'integrar vendas, estoque e caixa com a Loja Inteligente',
     },
     {
       name: 'Zuri',
       slug: 'zuri',
+      render: zuri,
+      hint: 'Combine cidade e nicho para definir quem procurar no Instagram.',
       tag: 'Automação para Instagram',
       headline: 'Seu público,<br><em>seus critérios.</em>',
-      text: 'Com a Zuri, você define onde buscar e que perfis quer encontrar no Instagram. Escolha uma cidade e um nicho para montar uma rotina.',
+      text: 'Combine cidade e nicho para orientar a busca da Zuri por perfis no Instagram. Revise antes de aprovar.',
       prompt: 'encontrar meu público no Instagram com a Zuri',
     },
   ];
@@ -271,7 +284,6 @@
     intro.hidden = !!id;
     for (const btn of all) btn.setAttribute('aria-pressed', Number(btn.dataset.id) === id);
     if (id) {
-      $('.back').lastChild.textContent = origin?.hasAttribute('data-demo') ? ' Voltar aos produtos' : ' Voltar ao início';
       const d = items[id];
       $('.description .kicker span').textContent = d.tag;
       $('.description h2').innerHTML = d.headline;
@@ -280,16 +292,16 @@
       contact('Olá, Custom Mind! Vi a demonstração no site e quero conversar sobre como ' + d.prompt + '.');
       $('#caseLink').href = '/products/' + d.slug;
 
-      showDemo(id);
+      showDemo(id, heroSim);
       $('.description h2').focus({ preventScroll: true });
     } else {
       contact(defaultMessage);
-      $('#sim').replaceChildren();
+      heroSim.replaceChildren();
       origin?.focus({ preventScroll: true });
     }
     window.dispatchEvent(new CustomEvent('scene', { detail: id }));
     if (location.hash === '#produtos') $('#produtos').scrollIntoView();
-    else if (id || !origin?.hasAttribute('data-demo')) window.scrollTo({ top: 0, behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
     chime(id);
   }
   function jump(id, trigger) {
@@ -309,8 +321,80 @@
       choose(0);
     }
   }
+  // Ao testar na vitrine, a abertura permanece no mesmo estado e a página não salta.
+  const tester = $('#try-products');
+  const tryButtons = [...tester.querySelectorAll('[data-try]')];
+  const heroSim = $('#sim');
+  let trigger, triggerY;
+  function present(id) {
+    const item = items[id];
+    tester.dataset.product = id;
+    for (const button of tryButtons) button.setAttribute('aria-pressed', +button.dataset.try === id);
+    $('#try-name').textContent = item.name;
+    $('#try-hint').textContent = item.hint;
+    $('.try-art img').src = '/assets/img/products/' + item.slug + '/small.webp';
+    $('.try-more').href = '/products/' + item.slug;
+    $('.try-contact').href = '/contato#' + item.slug;
+    if (!tester.open) {
+      triggerY = trigger.getBoundingClientRect().top;
+      if (selected) heroSim.style.height = heroSim.offsetHeight + 'px';
+      tester.showModal();
+      document.documentElement.classList.add('testing');
+    }
+    showDemo(id, $('#quick-sim'));
+    tester.scrollTop = 0;
+  }
+  function openTester(id, button) {
+    trigger = button;
+    // O endereço de origem também vale para Voltar/Avançar no navegador.
+    history.pushState({ test: id }, '');
+    present(id);
+  }
+  function dismiss() {
+    if (!tester.open) return;
+    tester.close();
+    $('#quick-sim').replaceChildren();
+    if (selected) showDemo(selected, heroSim);
+    heroSim.style.height = '';
+    document.documentElement.classList.remove('testing');
+    // A posição do botão pode mudar ao girar o celular ou ao editar o exemplo da abertura.
+    requestAnimationFrame(() => {
+      if (tester.open) return;
+      trigger.focus({ preventScroll: true });
+      const box = trigger.getBoundingClientRect();
+      const top = Math.min(Math.max(0, triggerY), innerHeight - box.height);
+      if (Math.abs(box.top - top) > 1) window.scrollBy(0, box.top - top);
+    });
+  }
+  function closeTester() {
+    if (history.state?.test) history.back();
+    else dismiss();
+  }
+  for (const switcher of tryButtons) {
+    switcher.addEventListener('click', () => {
+      const id = +switcher.dataset.try;
+      if (+tester.dataset.product === id) return;
+      history.replaceState({ test: id }, '');
+      present(id);
+    });
+  }
+  $('.try-close').addEventListener('click', closeTester);
+  tester.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeTester();
+  });
+  tester.addEventListener('click', event => {
+    if (event.target === tester) closeTester();
+  });
   function sync() {
-    choose(items.findIndex((d) => d?.slug === location.hash.slice(1)));
+    const id = items.findIndex(item => item?.slug === location.hash.slice(1));
+    const test = history.state?.test;
+    if (items[test] && trigger) {
+      if (!tester.open) present(test);
+      return;
+    }
+    dismiss();
+    choose(id);
   }
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
@@ -319,7 +403,7 @@
   $('.back').addEventListener('click', home);
   menu.addEventListener('click', () => navigation(!header.classList.contains('open')));
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
+    if (e.key !== 'Escape' || tester.open) return;
     if (header.classList.contains('open')) {
       navigation(false);
       menu.focus();
@@ -445,7 +529,11 @@
     const id = items.findIndex((item) => item?.slug === btn.dataset.demo);
     if (id < 1) continue;
     btn.hidden = false;
-    btn.addEventListener('click', () => jump(id, btn));
+    if (typeof tester.showModal === 'function') {
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-controls', tester.id);
+      btn.addEventListener('click', () => openTester(id, btn));
+    } else btn.addEventListener('click', () => jump(id, btn));
   }
   sync();
 })();

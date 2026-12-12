@@ -10,9 +10,9 @@
 <link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/home.css?v=6">
-<link rel="stylesheet" href="/assets/css/home-sim.css?v=6">
+<link rel="stylesheet" href="/assets/css/home-sim.css?v=7">
 <link rel="stylesheet" href="/assets/css/home-projects.css?v=5">
-<link rel="stylesheet" href="/assets/css/home-sections.css?v=6">
+<link rel="stylesheet" href="/assets/css/home-sections.css?v=7">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://www.custommind.com.br/#organization", "name": "Custom Mind", "alternateName": "Custom Mind Software Solutions", "url": "https://www.custommind.com.br/", "logo": {"@type": "ImageObject", "url": "https://www.custommind.com.br/assets/img/favicon-512.png"}, "email": "custommind.softwaresolutions@gmail.com", "telephone": "+5511923734039", "sameAs": ["https://www.instagram.com/custommind.solutions/"], "address": {"@type": "PostalAddress", "addressLocality": "Passos", "addressRegion": "MG", "addressCountry": "BR"}, "areaServed": {"@type": "Country", "name": "Brasil"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"O que a Custom Mind faz hoje?","acceptedAnswer":{"@type":"Answer","text":"A Custom Mind atua em quatro pilares: presença digital, software sob medida, automação e inteligência artificial. Jade, Zuri e Loja Inteligente são produtos desenvolvidos pela Custom Mind dentro desse ecossistema."}},{"@type":"Question","name":"O que vocês chamam de presença digital?","acceptedAnswer":{"@type":"Answer","text":"É a estrutura que faz uma empresa ser encontrada, compreendida e contatada: site, Google, SEO, busca, dados estruturados, mensuração e integrações de entrada."}},{"@type":"Question","name":"A Custom Mind trabalha apenas com projetos grandes e complexos?","acceptedAnswer":{"@type":"Answer","text":"Não. Também desenvolvemos projetos menores quando existe uma necessidade clara a resolver, como sites, landing pages, automações pontuais, integrações, MVPs e ferramentas internas."}},{"@type":"Question","name":"Tenho apenas uma ideia ou uma necessidade pequena. Posso falar com a Custom Mind?","acceptedAnswer":{"@type":"Answer","text":"Sim. Nem todo projeto precisa começar como um sistema completo. Podemos avaliar a necessidade, definir um primeiro escopo e evoluir a solução conforme fizer sentido."}},{"@type":"Question","name":"Vocês criam sites preparados para o Google?","acceptedAnswer":{"@type":"Answer","text":"Sim. Estruturamos conteúdo, metadados, links internos, dados estruturados, sitemap e os fundamentos técnicos necessários para mecanismos de busca."}},{"@type":"Question","name":"É possível integrar WhatsApp, Instagram e sistemas existentes?","acceptedAnswer":{"@type":"Answer","text":"Sim, quando as plataformas oferecem uma forma segura de integração. O fluxo é analisado antes de definir o escopo."}},{"@type":"Question","name":"Como funciona um projeto sob medida?","acceptedAnswer":{"@type":"Answer","text":"Começamos pelo gargalo mais importante, desenhamos uma primeira entrega e evoluímos a solução em etapas validadas."}},{"@type":"Question","name":"Vocês atendem empresas fora de Passos?","acceptedAnswer":{"@type":"Answer","text":"Sim. A Custom Mind está em Passos, Minas Gerais, e atende projetos remotamente em todo o Brasil."}}]}</script>
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head>
@@ -263,7 +263,7 @@
         <span class="product-type">Atendimento no WhatsApp</span>
         <h3>Jade <svg aria-hidden="true"><use href="#out"/></svg></h3>
       </a>
-      <p>A Jade prepara uma resposta com as regras da empresa. Você pode aprovar o texto ou assumir a conversa.</p>
+      <p>Uma cliente quer retirar o pedido no sábado. Confira o que a Jade sugere e decida quem responde.</p>
       <button class="path" data-demo="jade" hidden><svg aria-hidden="true"><use href="#play"/></svg>Testar uma resposta</button>
     </article>
     <article class="show-loja-inteligente">
@@ -272,7 +272,7 @@
         <span class="product-type">Vendas e estoque</span>
         <h3>Loja Inteligente <svg aria-hidden="true"><use href="#out"/></svg></h3>
       </a>
-      <p>Quantas peças sobram depois de uma venda? Registre um pedido e veja o estoque e o caixa mudarem juntos.</p>
+      <p>Venda algumas camisetas e confira, na hora, quantas peças sobraram e quanto entrou no caixa.</p>
       <button class="path" data-demo="loja-inteligente" hidden><svg aria-hidden="true"><use href="#play"/></svg>Simular uma venda</button>
     </article>
     <article class="show-zuri">
@@ -281,10 +281,37 @@
         <span class="product-type">Público no Instagram</span>
         <h3>Zuri <svg aria-hidden="true"><use href="#out"/></svg></h3>
       </a>
-      <p>Combine cidade e nicho para definir quais perfis procurar. Revise os critérios antes de iniciar a busca.</p>
+      <p>Quer encontrar lojas de joias em São Paulo ou nutricionistas em Curitiba? Defina o público com a Zuri.</p>
       <button class="path" data-demo="zuri" hidden><svg aria-hidden="true"><use href="#play"/></svg>Montar uma busca</button>
     </article>
   </div>
+  <dialog id="try-products" aria-labelledby="try-name" aria-describedby="try-hint">
+    <div class="try-shell">
+      <div class="try-top">
+        <div class="try-switch" role="group" aria-label="Escolher produto">
+          <button data-try="1">Jade</button>
+          <button data-try="2">Loja Inteligente</button>
+          <button data-try="3">Zuri</button>
+        </div>
+        <button class="try-close circle" aria-label="Voltar aos produtos" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <div class="try-stage">
+        <div class="try-art">
+          <img src="/assets/img/products/jade/small.webp" loading="lazy" width="720" height="480" alt="">
+          <span class="try-label">Simulação</span>
+          <h2 id="try-name"></h2>
+          <p id="try-hint"></p>
+        </div>
+        <div class="try-work">
+          <div id="quick-sim"></div>
+          <div class="try-links">
+            <a class="try-more" href="/#produtos">Ver produto <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a class="try-contact" href="/contato">Falar com a equipe <svg aria-hidden="true"><use href="#out"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </section>
 
 <section class="process" id="processo" aria-labelledby="process-title">
@@ -377,7 +404,7 @@
 <!-- CM:SHARED-FOOTER END -->
 
 <script src="/assets/js/home-scene.js?v=2" defer></script>
-<script src="/assets/js/home.js?v=6" defer></script>
+<script src="/assets/js/home.js?v=7" defer></script>
 <script src="/assets/js/home-projects.js?v=5" defer></script>
 </body>
 </html>

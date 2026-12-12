@@ -12,7 +12,7 @@
   "internalPages": {
     "layout": "Abertura escura, tipografia da home e área clara para explorar cada serviço ou produto. As páginas individuais de clientes mantêm seus temas e dependências originais.",
     "productArt": "Ilustrações em vidro e partículas representam o trabalho de cada produto. Jade usa conversa e aprovação em verde, Loja Inteligente usa compras e estoque em azul e Zuri usa descoberta de público em violeta.",
-    "productDemo": "Simulações locais identificadas como exemplos usam dados fictícios. Nenhuma consulta a contas ou envio de mensagem ocorre durante o teste."
+    "productDemo": "Simulações locais identificadas como exemplos usam dados fictícios. Nenhuma consulta a contas ou envio de mensagem ocorre durante o teste. Na home, o visitante alterna exemplos no mesmo diálogo e volta à posição de leitura. O rascunho fica na página. O contato recebe apenas a identificação do produto pelo link."
   },
   "signature": {
     "patternId": "CM-HOME-01",
