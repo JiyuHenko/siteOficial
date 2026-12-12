@@ -21,7 +21,7 @@
     {
       "patternId": "CM-HOME-02",
       "name": "Galeria de projetos",
-      "reason": "O carrossel mostra os projetos vizinhos em camadas. No computador, há miniaturas, setas, teclado e navegação pela roda do mouse com a galeria em foco. No celular, é possível deslizar na horizontal. Sem JavaScript, os projetos ficam em uma grade de links."
+      "reason": "O carrossel mostra os projetos vizinhos em camadas. No computador, a roda do mouse e o trackpad mudam os projetos sobre o cartão central, sem exigir clique. Nas extremidades, a rolagem vertical segue pela página. No celular, a faixa acompanha o dedo e encaixa o cartão mais próximo. Sem JavaScript, os projetos ficam em uma grade de links."
     },
     {
       "patternId": "CM-HOME-03",
