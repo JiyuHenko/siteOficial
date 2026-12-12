@@ -90,10 +90,12 @@
   let lastWheel = -Infinity;
   let lastChange = -Infinity;
   let lastDelta = 0;
+  let decelerating = false;
   function resetWheel() {
     wheel = 0;
     lastWheel = lastChange = -Infinity;
     lastDelta = 0;
+    decelerating = false;
   }
   stage.addEventListener('pointerleave', resetWheel);
   stage.addEventListener('wheel', event => {
@@ -115,17 +117,22 @@
     const delta = (horizontal ? event.deltaX : event.deltaY) * (event.deltaMode ? 32 : 1);
     if (!delta) return;
     const direction = Math.sign(delta);
-    const now = performance.now();
-    const fresh = now - lastWheel > 140 || Math.sign(lastDelta) !== direction;
-    const slowing = !fresh && Math.abs(delta) < Math.abs(lastDelta);
+    // Use o instante do gesto, mesmo se a renderização atrasar a entrega do evento.
+    const now = event.timeStamp;
+    const gap = now - lastWheel;
+    const speed = Math.abs(delta);
+    const previousSpeed = Math.abs(lastDelta);
+    if (gap > 300 || direction !== Math.sign(lastDelta) || (gap > 140 && speed >= previousSpeed)) {
+      resetWheel();
+    }
+    if (lastChange > -Infinity) {
+      // A inércia pode repetir valores arredondados até o fim do gesto.
+      if (speed < previousSpeed) decelerating = true;
+      else if (speed > previousSpeed) decelerating = false;
+    }
     lastWheel = now;
     lastDelta = delta;
-    if (fresh) {
-      wheel = 0;
-      lastChange = -Infinity;
-    }
-    // A inércia de um gesto não deve pular projetos nem empurrar a página no último.
-    if (now - lastChange < 220 || (slowing && lastChange > -Infinity)) {
+    if (now - lastChange < 220 || decelerating) {
       event.preventDefault();
       return;
     }
