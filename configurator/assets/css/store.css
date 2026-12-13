@@ -150,6 +150,7 @@ p,.small,.note { color: var(--quiet); text-wrap: pretty; }
 .choice { display: flex; flex-direction: column; align-items: flex-start; }
 .choice + .choice { border-left: 1px solid var(--line); padding-left: clamp(32px,5vw,82px); }
 .choice p { max-width: 48ch; flex: 1; }
+.choice .price { font: 540 .82em/1 Manrope, Arial, sans-serif; letter-spacing: -.05em; white-space: nowrap; }
 .choice .actions { margin-top: 28px; gap: 12px 24px; }
 #tutorial,.faq { grid-template-columns: 2fr 3fr; }
 #tutorial .p { max-width: 36ch; margin-bottom: 14px; }
@@ -249,9 +250,34 @@ textarea {
 .frame { height: clamp(350px,52svh,640px); border-radius: 15px; overflow: hidden; background: var(--ink); }
 
 /* Checkout */
-.payment-title { padding-block: clamp(42px,5vw,78px); }
-.payment-title h1 { font-size: clamp(54px,6vw,92px); }
-.payment-title .lead { max-width: 65ch; }
+.payment-title {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px 20px;
+  align-items: center;
+  padding-block: clamp(36px,4vw,64px);
+}
+.payment-title h1 { font-size: clamp(54px,5.8vw,90px); margin-block: 18px; }
+.payment-title .lead { max-width: 54ch; }
+.payment-title .actions { gap: 0 28px; }
+.payment-total {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-items: center;
+  justify-content: center;
+  color: var(--quiet);
+  font-size: clamp(14px,1.2vw,18px);
+}
+.payment-total .hero-art { width: 45%; min-width: 0; }
+.payment-total strong {
+  display: block;
+  color: var(--paper);
+  white-space: nowrap;
+  font-size: clamp(34px,3.7vw,56px);
+  letter-spacing: -.06em;
+  line-height: 1.35;
+}
 .payment .grid { grid-template-columns: 1.6fr 1fr; }
 .payment .panel h2 { margin-top: 16px; }
 .pix-wrap { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(150px,1fr); gap: 24px; align-items: center; }
@@ -276,7 +302,6 @@ textarea {
 .confirm p { color: #e0e8fd; }
 .confirm .cta { margin-block: 24px; }
 .confirm .text-link { margin-top: 12px; }
-.payment .card > .row { justify-content: space-between; }
 .faq .btn { margin-top: 10px; }
 details { border-bottom: 1px solid var(--line); }
 summary {
@@ -354,12 +379,15 @@ footer > div { display: grid; gap: 10px; align-content: start; font-size: 14px; 
   .frame { height: min(58svh,456px); }
   .tabs { gap: 2px 7px; }
   .tab { flex-grow: 1; font-size: clamp(12px,3.3vw,14px); }
+  .payment-title { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .payment-total { grid-column: auto; grid-row: auto; justify-content: start; gap: 10px; }
+  .payment-total .hero-art { width: min(40%,150px); margin: 0; }
+  .payment-title .actions { gap: 0 18px; }
   .payment-title h1 { font-size: clamp(43px,9.9vw,64px); }
   .payment-title .lead { font-size: 15px; }
   .pix-wrap { grid-template-columns: minmax(0,1fr); gap: 0; }
   .qr { margin-bottom: 18px; }
   .qr img { width: min(210px,100%); }
-  .payment .card > .row { gap: 0; }
   summary { padding-block: 19px; }
   .footer-links { gap: 0 18px; }
   .footer-links a { padding-block: 12px; }

@@ -22,6 +22,9 @@
     {"path": "/products/jade", "lastmod": "2026-12-12", "priority": "0.8"},
     {"path": "/products/zuri", "lastmod": "2026-12-12", "priority": "0.8"},
     {"path": "/products/loja-inteligente", "lastmod": "2026-12-12", "priority": "0.8"},
+    {"path": "/diagnostico", "lastmod": "2026-12-12", "priority": "0.8"},
+    {"path": "/tecnologia-para-comercio", "lastmod": "2026-12-12", "priority": "0.8"},
+    {"path": "/sites-para-profissionais-de-saude", "lastmod": "2026-12-12", "priority": "0.8"},
     {"path": "/clientes/", "lastmod": "2026-12-12", "priority": "0.9"},
     {"path": "/clientes/auto-eletrica-avelar", "lastmod": "2026-09-30", "priority": "0.8"},
     {"path": "/clientes/lb-fit", "lastmod": "2026-09-30", "priority": "0.8"},
@@ -75,6 +78,11 @@
     {"name": "Software sob medida", "url": "/software-sob-medida", "description": "sistemas internos, portais, dashboards, integrações, MVPs e aplicações desenhadas para a operação real do negócio."},
     {"name": "Automação", "url": "/automacao", "description": "automação de processos, integrações, tarefas, atendimento, notificações, relatórios e rotinas operacionais."},
     {"name": "Inteligência Artificial", "url": "/inteligencia-artificial", "description": "IA aplicada a atendimento, classificação, busca, análise e execução assistida com contexto e integração à operação."}
+  ],
+  "guides": [
+    {"name": "Diagnóstico de tecnologia", "url": "/diagnostico", "description": "Responda a cinco perguntas sobre sua empresa e receba uma sugestão de projeto com um exemplo do portfólio e um resumo editável para WhatsApp."},
+    {"name": "Tecnologia para comércio e varejo", "url": "/tecnologia-para-comercio", "description": "Compare reserva, venda e cancelamento no estoque e no caixa. Conheça projetos da Custom Mind para lojas, do comércio eletrônico à gestão financeira."},
+    {"name": "Sites para profissionais de saúde", "url": "/sites-para-profissionais-de-saude", "description": "Veja como apresentar seu atendimento, explicar as modalidades de consulta e encaminhar pedidos de horário. Conheça o site da nutricionista Fernanda Lemos."}
   ],
   "products": [
     {"name": "Jade", "url": "/products/jade", "description": "central de atendimento para WhatsApp com IA, contexto, rascunhos, controles operacionais e passagem organizada para a equipe humana."},

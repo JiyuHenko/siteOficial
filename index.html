@@ -9,6 +9,7 @@
 <link rel="icon" href="assets/img/favicon-32.png" type="image/png">
 <link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="/assets/scene/fallback.webp?v=2">
 <link rel="stylesheet" href="/assets/css/home.css?v=6">
 <link rel="stylesheet" href="/assets/css/home-sim.css?v=7">
 <link rel="stylesheet" href="/assets/css/home-projects.css?v=5">
@@ -59,7 +60,7 @@
    <h1>Tecnologia <br><em>com a sua cara.</em></h1>
    <p>Criamos sites, sistemas e automações com IA para o dia a dia da sua empresa.</p>
    <div class="actions">
-    <a class="pill" data-wa="Olá! Quero contar um problema da minha empresa e entender como a Custom Mind pode ajudar." href="https://wa.me/5511923734039?text=Ol%C3%A1!%20Quero%20contar%20um%20problema%20da%20minha%20empresa%20e%20entender%20como%20a%20Custom%20Mind%20pode%20ajudar." target="_blank" rel="noopener">Falar sobre meu projeto <svg aria-hidden="true"><use href="#out"/></svg></a>
+    <a class="pill" href="/diagnostico">Fazer diagnóstico <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     <noscript><a class="plain" href="#solucoes">Ver soluções</a></noscript>
     <button class="plain" id="playDemo" hidden><svg aria-hidden="true"><use href="#play"/></svg>Ver na prática</button>
    </div>
@@ -320,6 +321,7 @@
       <span class="kicker"><i></i>Como trabalhamos</span>
       <h2 id="process-title">Da conversa<br> <em>à primeira entrega.</em></h2>
       <p>Você acompanha o projeto em etapas curtas e testa as decisões com quem vai usar a solução.</p>
+      <a class="path" href="/diagnostico">Descobrir por onde começar <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     </div>
     <ol class="process-steps">
       <li><span aria-hidden="true">01</span><div><h3>Diagnóstico</h3><p>Você mostra como a equipe trabalha e onde ela perde tempo ou informação.</p></div></li>
@@ -390,10 +392,11 @@
 </main>
 <!-- CM:SHARED-FOOTER START -->
 <footer class="site-footer">
+ <script src="/assets/js/insights.js" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
-   <div class="footer-col"><h4>Soluções</h4><a href="/presenca-digital">Presença digital</a><a href="/software-sob-medida">Software sob medida</a><a href="/automacao">Automação</a><a href="/inteligencia-artificial">Inteligência artificial</a></div>
+   <div class="footer-col"><h4>Soluções</h4><a href="/diagnostico">Fazer diagnóstico</a><a href="/presenca-digital">Presença digital</a><a href="/software-sob-medida">Software sob medida</a><a href="/automacao">Automação</a><a href="/inteligencia-artificial">Inteligência artificial</a></div>
    <div class="footer-col"><h4>Produtos</h4><a href="/products/jade">Jade</a><a href="/products/loja-inteligente">Loja Inteligente</a><a href="/products/zuri">Zuri</a><a href="/portfolio/produtos">Outros projetos</a></div>
    <div class="footer-col"><h4>Empresa</h4><a href="/sobre">Sobre</a><a href="/portfolio/">Portfólio</a><a href="/portfolio/clientes">Projetos de clientes</a><a href="/clientes/">Clientes e negócios</a><a href="/politica-de-privacidade">Privacidade</a></div>
    <div class="footer-col"><h4>Contato</h4><a data-wa="Olá! Vim pelo site da Custom Mind." href="https://wa.me/5511923734039?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Custom%20Mind." target="_blank" rel="noopener">WhatsApp <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="mailto:custommind.softwaresolutions@gmail.com">E-mail <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://www.instagram.com/custommind.solutions/" target="_blank" rel="noopener">Instagram <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="/contato">Fale com a gente</a></div>
@@ -403,7 +406,7 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 
-<script src="/assets/js/home-scene.js?v=2" defer></script>
+<script src="/assets/js/home-scene.js?v=3" defer></script>
 <script src="/assets/js/home.js?v=7" defer></script>
 <script src="/assets/js/home-projects.js?v=5" defer></script>
 </body>

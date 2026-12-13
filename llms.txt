@@ -11,6 +11,11 @@
 - Automação: https://www.custommind.com.br/automacao — automação de processos, integrações, tarefas, atendimento, notificações, relatórios e rotinas operacionais.
 - Inteligência Artificial: https://www.custommind.com.br/inteligencia-artificial — IA aplicada a atendimento, classificação, busca, análise e execução assistida com contexto e integração à operação.
 
+## Diagnóstico e guias por setor
+- Diagnóstico de tecnologia: https://www.custommind.com.br/diagnostico — Responda a cinco perguntas sobre sua empresa e receba uma sugestão de projeto com um exemplo do portfólio e um resumo editável para WhatsApp.
+- Tecnologia para comércio e varejo: https://www.custommind.com.br/tecnologia-para-comercio — Compare reserva, venda e cancelamento no estoque e no caixa. Conheça projetos da Custom Mind para lojas, do comércio eletrônico à gestão financeira.
+- Sites para profissionais de saúde: https://www.custommind.com.br/sites-para-profissionais-de-saude — Veja como apresentar seu atendimento, explicar as modalidades de consulta e encaminhar pedidos de horário. Conheça o site da nutricionista Fernanda Lemos.
+
 ## Produtos Custom Mind
 - Jade: https://www.custommind.com.br/products/jade — central de atendimento para WhatsApp com IA, contexto, rascunhos, controles operacionais e passagem organizada para a equipe humana.
 - Zuri: https://www.custommind.com.br/products/zuri — assistente operacional para Instagram que combina critérios de público, comandos, execução de rotinas de descoberta e acompanhamento. Resultados de cases publicados são específicos e não constituem garantia de desempenho futuro.

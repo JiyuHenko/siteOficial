@@ -117,7 +117,7 @@ async function syncPortfolio() {
 <meta name="twitter:image" content="${base}${ogImage}">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=2">
+<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=3">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@graph':schema})}</script>
 ${analytics}
 </head>
@@ -127,11 +127,11 @@ ${header}
 <main id="conteudo">${body}</main>
 <section class="fp-cta wrap">
   <h2>O que você quer <em>construir?</em></h2>
-  ${link(talk(project), 'Conversar sobre meu projeto', 'studio-btn', true)}
+  <div class="fp-actions">${link(talk(project), 'Conversar sobre meu projeto', 'studio-btn', true)}${link('/diagnostico','Fazer diagnóstico')}</div>
 </section>
 ${footer}
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/portfolio.js" defer></script>
+<script src="/assets/js/portfolio.js?v=2" defer></script>
 </body>
 </html>
 `;
@@ -163,16 +163,83 @@ ${footer}
       <nav class="fp-collage" aria-label="Seleção de projetos">${tiles.join('\n')}</nav>
     </section>`;
   }
+  // Aberturas com fotografias do próprio projeto ou uma demonstração identificada.
+  const tours = {
+    'livia-lopes': p=>[
+      [p.image, 'Noivas', 'O retrato em destaque permite ver o acabamento da maquiagem de noiva, dos olhos aos lábios.'],
+      [{src:'/assets/img/clients/livia/momento.webp',alt:'Noiva fotografada em preto e branco durante a cerimônia',width:1200,height:800}, 'Cada ocasião', 'O site separa os serviços por ocasião. Ao abrir o WhatsApp, a mensagem já indica o interesse da cliente.'],
+      [p.secondaryImage, 'Quem assina', 'O retrato da Lívia apresenta a profissional por trás dos trabalhos da galeria.']
+    ],
+    'joias-leopoldina': p=>[
+      [{...p.image,position:'92% 50%'}, 'A marca', 'A fotografia editorial apresenta as peças em uso e dá o tom da loja.'],
+      [{src:'/assets/img/clients/leopoldina/anel-ametista.webp',alt:'Anel de coração com pedra fusion ametista e zircônias brancas',width:680,height:593}, 'A coleção', 'Na loja, a peça ganha o primeiro plano. A luz revela as pedras e o acabamento do anel.'],
+      [p.secondaryImage, 'A descoberta', 'Além da loja, trabalhamos a presença das peças no Google Shopping.']
+    ],
+    'auto-eletrica-avelar': p=>[
+      [{...p.image,position:'50% 25%'}, 'Na rua', 'O amarelo da fachada é o ponto de partida para reconhecer a oficina no site.'],
+      [{src:'/assets/img/clients/avelar/diagnostico.webp',alt:'Equipamento de diagnóstico eletrônico conectado ao veículo',width:720,height:960}, 'No veículo', 'O equipamento conectado ao carro ajuda a explicar o diagnóstico eletrônico.'],
+      [{src:'/assets/img/clients/avelar/modulos.webp',alt:'Módulo eletrônico em análise na bancada da Avelar',width:720,height:960}, 'Na bancada', 'Uma foto da bancada mostra o trabalho com módulos eletrônicos que o motorista raramente vê.']
+    ],
+    'games-retro': p=>[
+      [{...p.image,position:'97% 50%'}, 'Faísca Arcade', 'Além de organizar o catálogo, a Custom Mind criou Faísca Arcade, um jogo original para navegador.'],
+      [{...p.secondaryImage,position:'3% 50%'}, 'A paisagem', 'As montanhas e as cores do cenário enquadram os dois robôs na arte original do jogo.']
+    ],
+    'jp-mix-crm': ()=>[
+      [null, 'Cadastros', 'O aplicativo reúne clientes e fornecedores. Avance para acompanhar os dois lados da operação.'],
+      [null, 'Contas a receber', 'Aqui entram os valores que os clientes devem à empresa.'],
+      [null, 'Contas a pagar', 'Do outro lado ficam os compromissos da empresa com os fornecedores.']
+    ]
+  };
+  const tourImage = (img, first)=>{
+    if (!img.src.startsWith('/assets/') || !fs.existsSync(path.join(root,img.src.slice(1)))) throw new Error('Missing tour image: '+img.src);
+    return photo(img,first);
+  };
+  function ledger(index, title) {
+    // Valores apenas para ilustrar as duas rotinas, sem vínculo com dados do cliente.
+    const groups = [
+      ['Cliente', 840, 340],
+      ['Fornecedor', 420, 200]
+    ];
+    const cash = amount=>amount.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    const [kind, a, b] = groups[index-1] || [];
+    const rows = index
+      ? [[kind+' 01',cash(a)], [kind+' 02',cash(b)]]
+      : [['Clientes','2 cadastros'],['Fornecedores','2 cadastros']];
+    return `<div class="fp-ledger">
+      <p>${esc(title)}</p><strong>${index ? cash(a+b) : '4 registros'}</strong>
+      <dl>${rows.map(([name,value])=>`<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
+    </div>`;
+  }
+  function tour(p) {
+    const frames = tours[p.slug](p);
+    const isCrm = p.slug==='jp-mix-crm';
+    const prevNext = (dir,label)=>`<button type="button" data-percurso="${dir}" aria-label="${label}" aria-controls="cenas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>`;
+    return `<section id="percurso" class="fp-tour${isCrm?' fp-crm':''}" aria-label="${esc(p.name)} em ${frames.length} etapas" aria-roledescription="carrossel">${isCrm ? `
+        <div class="fp-ledger-bar"><span>Simulação · Dados fictícios</span><button type="button" hidden aria-pressed="false">Tema claro</button></div>` : ''}
+        <div class="fp-scenes" id="cenas" aria-live="polite" aria-atomic="true">
+          ${frames.map(([img,title,caption],i)=>`<figure${i?' aria-hidden="true"':''}>
+            ${isCrm ? ledger(i,title) : `<div class="fp-shot">${tourImage(img,!i)}</div>`}
+            <figcaption><b>${number(i+1)} / ${number(frames.length)}</b><strong>${esc(title)}</strong><span>${esc(caption)}</span></figcaption>
+          </figure>`).join('\n')}
+        </div>
+        <div class="fp-controls" hidden>
+          ${prevNext('anterior','Etapa anterior')}${prevNext('proximo','Próxima etapa')}
+        </div>
+      </section>`;
+  }
   function projectIndex(key, projects) {
     const services = site.solutions.filter(s=>projects.some(p=>p.services.some(item=>item.url===s.url)));
     const filters = services.map(s=>`<option value="${esc(s.url)}">${esc(s.name)}</option>`).join('');
     const entries = projects.map((p,i)=>{
       const asset = visual(p);
+      const badge = tours[p.slug]
+        ? `<span class="fp-tag">${p.slug==='jp-mix-crm'?'Simulação interativa':'Galeria comentada'}</span>`
+        : tag(p);
       return `<li data-services="${esc(p.services.map(s=>s.url).join(' '))}" data-kind="${esc(p.kind)}">
         <a class="fp-item" href="${caseUrl(p)}">
           <span class="fp-number">${number(i+1)}</span>
           <span class="fp-thumb">${asset ? photo(asset,false,true) : engraving(p)}</span>
-          <span class="fp-name"><strong>${esc(p.name)}</strong>${tag(p)}</span>
+          <span class="fp-name"><strong>${esc(p.name)}</strong>${badge}</span>
           <span class="fp-detail">${esc(p.summary)}</span>${arrow}
         </a>
       </li>`;
@@ -233,7 +300,7 @@ ${footer}
     const notes = p.metrics?.length ? `<p class="fp-notes">${p.metrics.map(m=>`${esc(m.value)} ${esc(m.label)} — ${esc(m.source)}. Conferência em ${date(m.asOf)}.`).join('<br>')}</p>` : '';
     const evidence = (p.evidence||[]).map(e=>`<div>${link(e.url,e.label,'fp-link',true)}<p>${esc(e.text)}</p></div>`).join('');
     const profile = p.profileUrl ? `<div>${link(p.profileUrl,p.profileLabel)}<p>Perfil e canais oficiais na nossa área de clientes e projetos.</p></div>` : '';
-    const extra = p.secondaryImage ? `<figure class="fp-extra">${photo(p.secondaryImage)}<figcaption>${esc(p.secondaryImage.caption||'')}</figcaption></figure>` : '';
+    const extra = p.secondaryImage && !tours[p.slug] ? `<figure class="fp-extra">${photo(p.secondaryImage)}<figcaption>${esc(p.secondaryImage.caption||'')}</figcaption></figure>` : '';
     const sections = [
       ['contexto','O contexto',`<p>${esc(p.context)}</p>`],
       ['participacao','Nossa participação',`<p>${esc(p.approach)}</p>`],
@@ -252,14 +319,16 @@ ${footer}
     const primary = p.officialUrl ? link(p.officialUrl,p.officialLabel||'Conhecer o projeto','studio-btn',true) : link(talk(p),'Conversar sobre esta solução','studio-btn',true);
     const secondary = hasDemo(p) ? link(p.officialUrl+'#produto','Ver demonstração') : link('#participacao','Nossa participação');
     const aspect = !p.image ? 'art' : p.image.width < p.image.height ? 'portrait' : 'photo';
-    const media = p.image ? photo(p.image,true)+(p.image.caption?`<figcaption>${esc(p.image.caption)}</figcaption>`:'') : engraving(p,true);
+    const media = tours[p.slug] ? tour(p) : `<figure>${p.image
+      ? photo(p.image,true)+(p.image.caption?`<figcaption>${esc(p.image.caption)}</figcaption>`:'')
+      : engraving(p,true)}</figure>`;
     return `<div class="wrap">
       <nav class="fp-path" aria-label="Indicadores de localização"><a href="/">Início</a><a href="/portfolio/">Portfólio</a><a href="/portfolio/${p.category}">${categories[p.category].name}</a><span aria-current="page">${esc(p.name)}</span></nav>
       <section class="fp-case fp-case--${aspect}">
         <div>${stageInfo(p)}<h1${p.name.length>18?' class="fp-long"':''}><em>${esc(p.name)}</em></h1><p class="fp-intro">${esc(p.summary)}</p>
           <div class="fp-actions">${primary}${secondary}</div>
         </div>
-        <figure>${media}</figure>
+        ${media}
       </section>
     </div>`;
   }

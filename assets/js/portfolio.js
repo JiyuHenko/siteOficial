@@ -33,3 +33,47 @@
   filters.hidden = false;
   filter();
 })();
+
+(() => {
+  const tour = document.querySelector('.fp-tour');
+  if (!tour) return;
+  const scene = tour.querySelector('.fp-scenes');
+  const frames = [...scene.querySelectorAll('figure')];
+  const previous = tour.querySelector('[data-percurso="anterior"]');
+  const next = tour.querySelector('[data-percurso="proximo"]');
+  const theme = tour.querySelector('.fp-ledger-bar button');
+  let index = 0;
+  function change(delta) {
+    frames[index].setAttribute('aria-hidden','true');
+    index = (index + delta + frames.length) % frames.length;
+    frames[index].removeAttribute('aria-hidden');
+  }
+  previous.addEventListener('click', () => change(-1));
+  next.addEventListener('click', () => change(1));
+  tour.querySelector('.fp-controls').hidden = false;
+  tour.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    (event.key === 'ArrowRight' ? next : previous).click();
+  });
+  if (theme) {
+    theme.hidden = false;
+    theme.addEventListener('click', () => {
+      theme.setAttribute('aria-pressed', String(tour.classList.toggle('fp-light')));
+    });
+  }
+  let start;
+  scene.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('figcaption')) return;
+    scene.setPointerCapture(event.pointerId);
+    start = event;
+  });
+  scene.addEventListener('pointerup', event => {
+    if (start?.pointerId !== event.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(42, Math.abs(dy)*1.5)) (dx < 0 ? next : previous).click();
+  });
+  scene.addEventListener('lostpointercapture', () => { start = null; });
+})();

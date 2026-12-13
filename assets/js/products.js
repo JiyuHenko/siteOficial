@@ -2,6 +2,13 @@
   const lab = document.querySelector('.lab[data-product]');
   if (!lab) return;
   const get = selector => lab.querySelector(selector);
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  function animate(element, frames, duration, direction = 'normal') {
+    if (!motion.matches || !element.animate || get('.workbench').hidden) return;
+    element.getAnimations().forEach(animation => animation.cancel());
+    element.animate(frames, { duration, direction, easing: 'ease-out' });
+  }
+
   function status(message, complete = false) {
     get('.feedback').textContent = message;
     get('.lab-contact').hidden = !complete;
@@ -21,10 +28,21 @@
     const titles = [...inbox.options].map(option => option.text);
     let chats;
     const current = () => chats[inbox.selectedIndex];
-    function load() {
+    function load(changed = false) {
       const { question, rule, draft, human, manual, done } = current();
       get('#incoming').textContent = question;
       get('#policy').textContent = rule;
+      get('.draft').classList.toggle('manual', manual);
+      get('.seal').hidden = !done;
+      if (changed) {
+        if (motion.matches && !done && !manual && get('.typing').getAnimations) {
+          get('.typing').getAnimations({ subtree: true }).forEach(animation => { animation.currentTime = 0; });
+        }
+        animate(get('#incoming'), [
+          { transform: 'translate(-8px, 6px)', opacity: 0.4 },
+          { transform: 'translate(0, 0)', opacity: 1 }
+        ], 280);
+      }
       get('#author').textContent = done
         ? (manual ? 'Resposta da equipe' : 'Resposta aprovada')
         : (manual ? 'Sua resposta' : 'Rascunho da Jade');
@@ -41,7 +59,7 @@
         status(manual ? 'Jade pausada. Escreva como você responderia.' : 'Aguardando sua revisão.');
       }
     }
-    inbox.onchange = load;
+    inbox.onchange = () => load(true);
     answer.oninput = () => {
       const chat = current();
       if (chat.manual) chat.human = answer.value;
@@ -64,7 +82,7 @@
       do {
         inbox.selectedIndex = (inbox.selectedIndex + 1) % chats.length;
       } while (current().done);
-      load();
+      load(true);
       inbox.focus();
     };
     return () => {
@@ -83,6 +101,16 @@
     const sell = get('#sell');
     const undo = get('#undo');
     const receipt = get('.receipt');
+    const bag = get('.bag-scene');
+    const pieces = [...bag.querySelectorAll('.piece')];
+    function pack(i, adding) {
+      const side = i ? -1 : 1;
+      animate(pieces[i], [
+        { transform: 'translate(0, 0)', opacity: 1 },
+        { transform: `translate(${side * 50}px, -35px) rotate(${side * 16}deg) scale(.88)`, opacity: 1 },
+        { transform: `translate(${side * 110}px, 6px) scale(.58)`, opacity: .8 }
+      ], 470, adding ? 'normal' : 'reverse');
+    }
     const labels = ['Camiseta', 'Boné'];
     const prices = [80, 50];
     const sales = [];
@@ -117,6 +145,9 @@
       const showLast = !total() && !!lastSale;
       get('#total-title').textContent = showLast ? 'Última venda' : 'Total da venda';
       get('#total').textContent = currency.format(showLast ? lastSale.amount : total());
+      bag.classList.toggle('sold', showLast);
+      get('#bag-count').textContent = quantity[0] + quantity[1];
+      pieces.forEach((piece, i) => piece.classList.toggle('picked', quantity[i] > 0));
       receipt.hidden = !showLast;
       if (showLast) showReceipt(lastSale);
       sell.disabled = !total();
@@ -127,6 +158,7 @@
         button.onclick = () => {
           quantity[i] += index ? 1 : -1;
           draw();
+          pack(i, index);
           if (!receipt.hidden) status('Última venda registrada. Selecione peças para uma nova venda.', true);
           else status(total() ? 'Venda em aberto. O caixa ainda não mudou.' : 'Escolha uma peça para começar.');
         };
@@ -169,10 +201,50 @@
     const preview = get('#preview');
     const adjust = get('#adjust');
     const list = get('#profiles');
+    const network = get('.network');
+    const positions = [[28, 21], [72, 79], [72, 21], [28, 79], [12, 50], [88, 50]];
+    const paths = positions.map(([x, y]) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M50 50 Q${x < 50 ? 46 : 54} ${y} ${x} ${y}`);
+      network.querySelector('svg').append(path);
+      return path;
+    });
     const excluded = new Set();
+    // Evita que dois nomes da amostra tenham o mesmo marcador no mapa.
+    const initial = name => name.startsWith('C') ? name.slice(0, 3) : name[0];
+    // O mapa e a lista compartilham os mesmos controles e critérios de seleção.
+    const nodes = positions.map(([x, y], i) => {
+      const node = document.createElement('button');
+      node.type = 'button';
+      node.style.left = x + '%';
+      node.style.top = y + '%';
+      node.onclick = () => list.querySelectorAll('input')[i].click();
+      network.append(node);
+      return node;
+    });
+    function updateNetwork(count) {
+      const boxes = list.querySelectorAll('input');
+      nodes.forEach((node, i) => {
+        const box = boxes[i];
+        node.hidden = !box;
+        paths[i].classList.toggle('connected', !!box?.checked);
+        if (!box) return;
+        const [name, place, field] = matches.find(([key]) => key === box.value);
+        node.textContent = initial(name);
+        node.classList.toggle('abbreviated', node.textContent.length > 1);
+        node.title = `${name} · ${place} · ${field}`;
+        node.setAttribute('aria-label', node.title);
+        node.disabled = preview.hidden;
+        node.setAttribute('aria-pressed', String(box.checked));
+      });
+      const hub = get('#network-count');
+      hub.textContent = count;
+      animate(hub, [{ scale: '.86' }, { scale: '1.06' }, { scale: '1' }], 320);
+    }
     let matches;
     function updateCount() {
       const count = matches.filter(([name]) => !excluded.has(name)).length;
+      updateNetwork(count);
       get('#matches').textContent = count === 1 ? '1 perfil selecionado' : `${count} perfis selecionados`;
       preview.disabled = !count;
       if (!matches.length) status('Nenhum perfil na amostra. Altere a cidade ou o nicho.');
@@ -188,6 +260,7 @@
         const detail = document.createElement('small');
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
+        checkbox.value = name;
         checkbox.checked = !excluded.has(name);
         checkbox.onchange = () => {
           if (checkbox.checked) excluded.delete(name);
@@ -195,7 +268,8 @@
           updateCount();
         };
         detail.textContent = `${place} · ${field}`;
-        label.dataset.initial = name[0];
+        label.dataset.initial = initial(name);
+        label.classList.toggle('abbreviated', label.dataset.initial.length > 1);
         label.append(name, detail, checkbox);
         row.append(label);
         list.append(row);
@@ -217,6 +291,7 @@
       if (!adjust.hidden) {
         preview.hidden = preview.disabled = true;
         for (const box of list.querySelectorAll('input')) box.disabled = true;
+        updateNetwork(list.children.length);
         status('Seleção confirmada na simulação. Nenhuma conta foi acessada.', true);
         adjust.focus({ preventScroll: true });
         return;
