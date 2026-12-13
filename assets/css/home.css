@@ -1040,3 +1040,10 @@ h1 em,
 @media(max-width:360px) {
   html:not(.interactive) nav {font-size:12px}
 }
+
+/* Reservar a altura das escolhas antes de ativar os controles da abertura. */
+.interactive .picker[hidden],
+.interactive #playDemo[hidden] { display:flex!important; visibility:hidden }
+@media(max-width:900px) {
+  .interactive .picker[hidden] { display:block!important }
+}

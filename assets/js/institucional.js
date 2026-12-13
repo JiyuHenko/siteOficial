@@ -18,6 +18,7 @@
     zuri: 'Que público você quer encontrar no Instagram? Conte em que região atua e quem costuma comprar de você.',
   };
   let suggestion = message.defaultValue;
+  let manualTopic = false;
 
   function changeTopic(option) {
     const slug = option.dataset.product || '';
@@ -32,9 +33,16 @@
     form.closest('.reach').dataset.topic = slug;
     // Troca só a parte sugerida. Um texto reescrito livremente continua como o visitante deixou.
     const text = message.value;
-    const intro = 'Olá, Custom Mind! ' + option.value;
+    const generic = 'Olá, Custom Mind! ' + option.value;
+    const profile = window.CMJornada?.perfil();
+    let intro = generic;
+    if (profile) {
+      const area = profile.setor === 'outro' ? '' : ' Trabalho com ' + profile.area.toLowerCase() + '.';
+      intro += area + ' Atendemos principalmente ' + window.CMJornada.sources[profile.canal] +
+        ' e nossa prioridade é ' + profile.foco.toLowerCase() + '.';
+    }
     const contact = new URL(defaultContact);
-    contact.searchParams.set('text', intro);
+    contact.searchParams.set('text', generic);
     headerContact.href = contact.href;
     if (!text.trim() || text.startsWith(suggestion)) {
       const extra = text.slice(suggestion.length);
@@ -53,17 +61,28 @@
   }
   function fromLink() {
     const topic = location.hash.slice(1);
-    const option = Object.hasOwn(questions, topic)
-      ? topics.querySelector(`[data-product="${topic}"]`)
-      : topics.querySelector('input:checked');
+    const profile = window.CMJornada?.perfil();
+    const recommendation = profile?.demo?.[1].split('/').pop().split('#')[0];
+    const slug = Object.hasOwn(questions, topic) ? topic : recommendation;
+    const priority = { atrair:0, vendas:1, integrar:2, agenda:2, atender:3 };
+    const option = slug ? topics.querySelector(`[data-product="${slug}"]`) :
+      profile ? topics.querySelectorAll('input')[priority[profile.prioridade]] : topics.querySelector('input:default');
     option.checked = true;
     changeTopic(option);
   }
 
   topics.disabled = topics.hidden = false;
   fromLink();
-  window.addEventListener('hashchange', fromLink);
+  window.addEventListener('hashchange', () => {
+    manualTopic = false;
+    fromLink();
+  });
+  window.addEventListener('cm:perfil', () => {
+    if (manualTopic) changeTopic(topics.querySelector('input:checked'));
+    else fromLink();
+  });
   topics.addEventListener('change', event => {
+    manualTopic = true;
     changeTopic(event.target);
     history.replaceState(history.state, '', location.pathname + location.search +
       (event.target.dataset.product ? '#' + event.target.dataset.product : ''));

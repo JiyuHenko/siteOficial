@@ -6,15 +6,21 @@
   const hero = document.querySelector('#sim');
   const plan = document.querySelector('#plano-contato');
 
-  function record(event, origin, product, step = 0, direction = 'nenhuma') {
+  const origin = plan ? 'diagnostico' : reach ? 'contato' : lab ? 'produto' : hero ? 'inicio'
+    : document.body.classList.contains('portfolio-page') ? 'portfolio'
+    : document.querySelector('main.sv') ? 'servicos' : 'institucional';
+  const destinations = ['servico', 'produto', 'projeto', 'contato', 'resultado'];
+
+  function record(event, source, product, step = 0, direction = 'nenhuma', details = {}) {
     try {
       window.dataLayer ??= [];
       window.dataLayer.push({
         event,
-        cm_origem: origin,
+        cm_origem: source,
         cm_produto: products.includes(product) ? product : 'geral',
         cm_etapa: step,
         cm_direcao: direction,
+        ...details,
       });
     } catch {
       // A indisponibilidade da medição não deve interromper a página.
@@ -79,13 +85,8 @@
   }
 
   function whatsapp() {
-    if (plan) record('cm_whatsapp_intencao', 'diagnostico');
-    else if (reach) record('cm_whatsapp_intencao', 'contato', reach.dataset.topic);
-    else if (lab) record('cm_whatsapp_intencao', 'produto', lab.dataset.product);
-    else if (hero) record('cm_whatsapp_intencao', 'inicio', homeProduct(hero));
-    else if (document.body.classList.contains('portfolio-page')) record('cm_whatsapp_intencao', 'portfolio');
-    else if (document.querySelector('main.sv')) record('cm_whatsapp_intencao', 'servicos');
-    else record('cm_whatsapp_intencao', 'institucional');
+    const product = reach?.dataset.topic || lab?.dataset.product || homeProduct(hero);
+    record('cm_whatsapp_intencao', origin, product);
   }
   document.addEventListener('submit', event => {
     if (event.defaultPrevented) return;
@@ -94,10 +95,75 @@
     else if (event.target.matches('form.reach-compose')) whatsapp();
   });
   document.addEventListener('click', event => {
+    if (!(event.target instanceof Element)) return;
+    const destination = event.target.closest('a[data-jornada-link]')?.dataset.jornadaLink;
+    if (destinations.includes(destination)) {
+      record('cm_jornada_clique', origin, null, 0, 'nenhuma', { cm_destino: destination });
+    }
     if (event.target.closest('a[href^="https://wa.me/"]')) whatsapp();
+    const screen = event.target.closest('button[data-tela]')?.dataset.tela;
+    if (['1','2','3'].includes(screen)) record('cm_portfolio_tela', 'portfolio', null, Number(screen));
     const direction = event.target.closest('[data-percurso]')?.dataset.percurso;
     if (direction === 'anterior' || direction === 'proximo') {
       record('cm_portfolio_percurso', 'portfolio', null, 0, direction);
     }
   });
+
+  // Uma amostra por carregamento, limitada ao primeiro período visível.
+  // Não guardamos entradas, elementos, URLs ou textos da página.
+  const supported = window.PerformanceObserver?.supportedEntryTypes;
+  if (!supported || document.visibilityState !== 'visible' || document.prerendering) return;
+  const observers = [];
+  function observe(type, consume) {
+    if (!supported.includes(type)) return false;
+    try {
+      const observer = new PerformanceObserver(list => consume(list.getEntries()));
+      observer.observe({ type, buffered: true });
+      observers.push({ observer, consume });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  let lcp = null;
+  observe('largest-contentful-paint', entries => {
+    for (const entry of entries) lcp = Math.round(entry.startTime);
+  });
+
+  let first = 0, last = 0, sum = 0, max = 0;
+  const trackShifts = observe('layout-shift', entries => {
+    for (const { hadRecentInput, startTime, value } of entries) {
+      if (hadRecentInput) continue;
+      // CLS usa o maior grupo de deslocamentos em até 5 s, com pausas menores que 1 s.
+      if (!sum || startTime - last >= 1000 || startTime - first >= 5000) {
+        first = startTime;
+        sum = 0;
+      }
+      last = startTime;
+      sum += value;
+      max = Math.max(max, sum);
+    }
+  });
+
+  if (!observers.length) return;
+  function finish() {
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', finish);
+    for (const { observer, consume } of observers) {
+      consume(observer.takeRecords());
+      observer.disconnect();
+    }
+    // Sem pintura confirmada, sair cedo não significa estabilidade perfeita.
+    const painted = lcp !== null || performance.getEntriesByName('first-contentful-paint', 'paint').length;
+    if (!painted || (!trackShifts && lcp === null)) return;
+    record('cm_desempenho', origin, null, 0, 'nenhuma', {
+      cm_lcp_ms: lcp,
+      cm_cls: trackShifts ? Math.round(max * 10000) / 10000 : null,
+    });
+  }
+  function onVisibility() {
+    if (document.visibilityState === 'hidden') finish();
+  }
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', finish);
 })();

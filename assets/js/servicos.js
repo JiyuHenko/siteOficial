@@ -38,8 +38,8 @@
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
-  function dot(x, y, z, opacity, hue = 0, size = 1.3) {
-    points.push({ x, y, z, opacity, hue, size });
+  function dot(x, y, z, opacity, hue = 0, size = 1.3, level = -1, bridge = 0) {
+    points.push({ x, y, z, opacity, hue, size, level, bridge });
   }
   // Traça a seção tubular de uma curva 3D no plano perpendicular à tangente.
   function tube(curve, radius, rows, sides) {
@@ -101,29 +101,29 @@
           const a = i / 47, b = j / 47;
           const x = (a - b) * 116;
           const z = (a + b) * 116;
-          const y = (a + b) * 52 + k * 102;
+          const y = (a + b) * 52;
           const edge = Math.max(abs(a), abs(b));
           if (edge < .98 && i % 2 && j % 2) continue;
           const trace = ((i % 8 === 0 && j < 0) || (j % 12 === 0 && i >= 0));
           const wave = .5 + .5 * cos((i + j) / 12 + k * 4);
           const light = edge === 1 ? 1.5 : (trace ? .63 : .11 + .36 * wave);
-          dot(x, y, z, light * (.72 + .46 * random()), .5 + .5 * k, edge === 1 ? 2.5 : 1.55);
+          dot(x, y, z, light * (.72 + .46 * random()), .5 + .5 * k, edge === 1 ? 2.5 : 1.55, k+1);
         }
       }
       for (const sign of [-1, 1]) {
         for (let i = 0; i < 630; i++) {
           const t = i / 630;
-          dot(sign * t * 232, (1 - t) * 104 + 7 + k * 102, 232 * (1 - t),
-            .4 + random() * .25, .5 + k / 2, 1.3);
+          dot(sign * t * 232, (1 - t) * 104 + 7, 232 * (1 - t),
+            .4 + random() * .25, .5 + k / 2, 1.3, k+1);
         }
       }
     }
     for (let j = 0; j < 5; j++) {
       const x = (j - 2) * 69, z = 167 - abs(x);
       for (let i = 0; i < 125; i++) {
-        dot(x, z * .45 - 102 + 204 * i / 125, z, .14 + .59 * random(), j / 4);
+        dot(x, z * .45, z, .14 + .59 * random(), j / 4, 1.3, 0, i / 125);
       }
-      for (let k = -1; k <= 1; k++) dot(x, z * .45 + 102 * k, z, 1, j / 4, 5);
+      for (let k = -1; k <= 1; k++) dot(x, z * .45, z, 1, j / 4, 5, k+1);
     }
   }
 
@@ -182,46 +182,255 @@
     const brightness = Math.max(0, Math.min(5, Math.floor(p.opacity * (1 + p.z * .0017) * 5.7)));
     groups[hue * 6 + brightness].push(p);
   }
-  let x = 0, y = 0, targetX = 0, targetY = 0, frame;
+  // A malha só muda ao inclinar o objeto ou encaixar as peças. A camada
+  // transparente fica livre para animar apenas as conexões e os impulsos.
+  const hero = page.querySelector('.sv-hero');
+  const motion = hero.querySelector('.sv-motion');
+  const signal = motion && document.createElement('canvas');
+  const ink = signal?.getContext('2d');
+  const buttons = [...hero.querySelectorAll('.sv-stages button')];
+  const still = () => reduce.matches || Boolean(navigator.connection?.saveData);
   const mapScene = kind === 'passos';
-  const begin = performance.now();
-  function draw(time) {
-    frame = null;
-    const t = reduce.matches ? 1 : Math.min(1, Math.max(0, time - begin) / 1900);
-    const ease = (1 - t) ** 3;
-    x += (targetX - x) * .115;
-    y += (targetY - y) * .115;
-    const a = mapScene ? 0 : .11 * x - .33 * ease;
-    const b = mapScene ? 0 : .1 * y + .18 * ease;
-    const ca = cos(a), sa = sin(a), cb = cos(b), sb = sin(b);
+  let paused = still(), visible = true;
+  let x = 0, y = 0, targetX = 0, targetY = 0;
+  let ca = 1, sa = 0, cb = 1, sb = 0;
+  let frame, previous, elapsed = paused ? 2 : 0;
+  let stage = 0, phase = .28, dirty = true;
+  const lift = [0, 0, 0];
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const limit = u => Math.min(1, Math.max(0, u));
+  const hues = ['#84ddff', '#bda0ff', '#efbeff'];
+  const routes = [];
+  function route(index, curve, weight = 1) {
+    // Uma coleção pequena de pontos fixos, projetada com a mesma câmera.
+    const samples = Array.from({length:81}, (_, i) => curve(i / 80));
+    routes.push({ index, samples, weight, screen:new Float32Array(samples.length * 2) });
+  }
+
+  function connections() {
+    if (kind === 'globe') {
+      // Os destinos ficam sobre a esfera. O arco sobe acima da superfície.
+      const sites = [[-146, 46], [3, -127], [132, 67], [-97, -72], [98, -72], [-22, 135]];
+      const anchors = sites.map(([a,b]) => [a, b, Math.sqrt(190 ** 2 - a*a - b*b)]);
+      for (let i = 0; i < 3; i++) {
+        const [a,b,c] = anchors[i];
+        for (const j of [(i+1)%3, i+3, (i+2)%3+3]) {
+          const [d,e,f] = anchors[j];
+          route(i, u => {
+            const px = lerp(a,d,u), py = lerp(b,e,u), pz = lerp(c,f,u);
+            const stretch = (190 + 35 * sin(Math.PI*u)) / Math.hypot(px,py,pz);
+            return [px*stretch,py*stretch,pz*stretch];
+          }, j < 3 ? 1 : .48);
+        }
+      }
+    } else if (kind === 'layers') {
+      for (let i = 0; i < 3; i++) {
+        // Trilhas no plano de cada módulo, com ligação aos outros dois.
+        for (const offset of [-1, 0, 1]) {
+          route(i, u => {
+            const a = limit(u*1.55) * 1.15 - .65 + offset * .17;
+            const b = limit((u-.645)*2.82) * .8 - .45 - offset * .24;
+            return [(a-b)*116,(a+b)*52,(a+b)*116,i];
+          }, offset ? .55 : 1);
+        }
+        if (i < 2) route(i,u => [69,44,98,i,u],.68);
+      }
+    } else if (kind === 'loop') {
+      for (let i = 0; i < 3; i++) {
+        for (const offset of [-1, 0, 1]) {
+          route(i, u => {
+            const t = Math.PI + tau * (i+u) / 3;
+            return [207*cos(t),107*sin(2*t)+offset*19,114*sin(t)+32];
+          }, offset ? .48 : 1);
+        }
+      }
+    } else if (kind === 'mind') {
+      const nodes = [[-175,74,74],[0,-181,34],[175,74,64]];
+      // Ramificações no centro do nó, da pergunta até a revisão.
+      for (let i = 0; i < 3; i++) {
+        const [a,b,c] = nodes[i];
+        const [d,e,f] = nodes[(i+1)%3];
+        for (let j = -2; j <= 2; j++) {
+          const t = j * 1.35 + i;
+          const hub = [61*cos(t), 56*sin(t), 70*sin(2*t)];
+          const start = [a+27*sin(t),b+25*cos(t),c];
+          const end = [d+27*cos(t),e+27*sin(t),f];
+          const connect = (p,q,u) => p.map((v,k) => lerp(v,q[k],u));
+          const weight = j ? .34 : 1;
+          route(i,u => connect(j ? start : nodes[i],hub,u),weight);
+          route(i,u => connect(hub,j ? end : nodes[(i+1)%3],u),weight*.64);
+        }
+      }
+    }
+  }
+
+  function projectRoutes() {
+    for (const {samples,screen} of routes) {
+      for (let j = 0; j < samples.length; j++) {
+        const [px,py,pz,layer,bridge] = samples[j];
+        let height = py;
+        if (layer !== undefined) {
+          height += lift[layer];
+          if (bridge) height += (lift[layer+1]-lift[layer])*bridge;
+        }
+        screen[2*j] = 320 + px * ca - sa * pz;
+        screen[2*j+1] = 250 + (pz * ca + sa * px) * sb + height * cb;
+      }
+    }
+  }
+  function redraw() {
+    const start = (1-limit(elapsed/1.9)) ** 3;
+    const a = mapScene ? 0 : .14*x - .33*start;
+    const b = mapScene ? 0 : .13*y + .18*start;
+    ca = cos(a); sa = sin(a); cb = cos(b); sb = sin(b);
     context.clearRect(0, 0, 640, 500);
     context.globalCompositeOperation = 'lighter';
     groups.forEach((group, i) => {
       context.fillStyle = palette[Math.floor(i / 6)];
-      context.globalAlpha = [.083, .17, .32, .54, .77, 1][i % 6] * (1 - ease * .7);
+      context.globalAlpha = [.083, .17, .32, .54, .77, 1][i % 6] * (1 - start * .7);
       for (const p of group) {
+        let height = p.y;
+        if (p.level >= 0) {
+          height += lift[p.level];
+          if (p.bridge) height += p.bridge * (lift[2]-lift[0]);
+        }
         const px = p.x * ca - sa * p.z;
-        const py = (p.z * ca + sa * p.x) * sb + p.y * cb;
+        const py = (p.z * ca + sa * p.x) * sb + height * cb;
         context.fillRect(320 + px, 250 + py, p.size, p.size);
       }
     });
-    if (t < 1 || abs(x - targetX) > .004 || abs(y - targetY) > .004) schedule();
+    projectRoutes();
+  }
+
+  // Refletor localizado no terminal, sem filtros de tela inteira.
+  const lights = hues.map(color => {
+    if (!ink) return;
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 80;
+    const ctx = sprite.getContext('2d');
+    const radial = ctx.createRadialGradient(40,40,0,40,40,40);
+    radial.addColorStop(0, '#ffffff');
+    radial.addColorStop(.095, '#ffffff');
+    radial.addColorStop(.15, color);
+    radial.addColorStop(.37, color+'60');
+    radial.addColorStop(1, color+'00');
+    ctx.fillStyle = radial;
+    ctx.fillRect(0,0,80,80);
+    return sprite;
+  });
+  function signals() {
+    ink.clearRect(0,0,640,500);
+    ink.globalCompositeOperation = 'lighter';
+    ink.lineCap = 'round';
+    const reveal = .4 + .6*limit(elapsed);
+    for (const {index,screen,weight} of routes) {
+      const active = index === stage;
+      const color = hues[index];
+      const power = (active ? 1 : .46)*weight*reveal;
+      ink.globalAlpha = .67*power;
+      ink.strokeStyle = color;
+      ink.lineWidth = active ? 1.8 : 1.2;
+      ink.beginPath();
+      for (let j = 0; j < screen.length; j += 2) ink.lineTo(screen[j],screen[j+1]);
+      ink.stroke();
+      const radius = active ? 4.3 : 2.7;
+      for (const j of [0, screen.length-2]) {
+        const size = radius * (3+9*weight);
+        ink.globalAlpha = Math.min(1,power+.2);
+        ink.drawImage(lights[index],screen[j]-size,screen[j+1]-size,size*2,size*2);
+      }
+      if (!active) continue;
+      const u = (phase + .22*(1-weight)) % 1;
+      const pos = 2 * Math.floor(u*(screen.length/2-1));
+      const blend = u*(screen.length/2-1) - pos/2;
+      const px = lerp(screen[pos],screen[pos+2],blend);
+      const py = lerp(screen[pos+1],screen[pos+3],blend);
+      ink.fillStyle = '#effaff';
+      for (let j = 0; j < 18 && pos-2*j >= 0; j++) {
+        ink.globalAlpha = power*(1-j/18);
+        ink.fillRect(screen[pos-2*j]-1,screen[pos-2*j+1]-1,2.8,2.8);
+      }
+      ink.globalAlpha = power;
+      const size = 30*weight;
+      ink.drawImage(lights[index],px-size,py-size,2*size,2*size);
+    }
   }
 
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
   }
+  function draw(time) {
+    frame = null;
+    if (!visible || document.hidden) return;
+    if (previous && time-previous < 32 && !dirty) return schedule();
+    const dt = paused || !previous ? 0 : Math.min(.065,(time-previous)/1000);
+    previous = time;
+    elapsed += dt;
+    phase = (phase+dt*.48)%1;
+    if (!paused && (elapsed < 1.96 || abs(x - targetX) > .003 || abs(y - targetY) > .003)) {
+      x += (targetX-x)*.23;
+      y += (targetY-y)*.23;
+      dirty = true;
+    }
+    if (kind === 'layers') {
+      for (let i=0; i<3; i++) {
+        const progress = limit((elapsed - (2-i)*.23)/1.18);
+        const target = (i-1)*(102-68*(1-progress)**3) + (i===stage ? -8 : 0);
+        if (paused || !elapsed || abs(target-lift[i]) < .1) lift[i] = target;
+        else {
+          lift[i] += (target-lift[i])*.28;
+          dirty = true;
+        }
+      }
+    }
+    if (dirty) redraw();
+    dirty = false;
+    if (ink) signals();
+    if (!paused && (ink || elapsed < 1.96 || abs(x-targetX) > .003 || abs(y-targetY) > .003)) schedule();
+  }
+
   function resize() {
     const scale = Math.min(2, (scene.clientWidth || 640) / 640 * devicePixelRatio);
-    scene.width = Math.round(640 * scale);
-    scene.height = Math.round(500 * scale);
-    context.setTransform(scale, 0, 0, scale, 0, 0);
+    for (const target of [context, ink]) {
+      if (!target) continue;
+      target.canvas.width = Math.round(640 * scale);
+      target.canvas.height = Math.round(500 * scale);
+      target.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    dirty = true;
     schedule();
   }
+  function select(i) {
+    stage = i;
+    phase = paused ? .48 : 0;
+    buttons.forEach((button,j) => button.setAttribute('aria-pressed',String(i===j)));
+    hero.querySelector('#sv-caption').textContent = buttons[i].dataset.caption;
+    if (kind === 'layers') dirty = true;
+    schedule();
+  }
+  function play(value) {
+    paused = !value;
+    previous = null;
+    if (motion) {
+      motion.classList.toggle('paused',paused);
+      motion.setAttribute('aria-label', paused ? 'Reproduzir animação' : 'Pausar animação');
+    }
+    if (paused) elapsed = Math.max(2,elapsed);
+    dirty = true;
+    schedule();
+  }
+  if (ink) {
+    connections();
+    signal.setAttribute('aria-hidden','true');
+    scene.after(signal);
+    hero.querySelector('.sv-legend').hidden = motion.hidden = false;
+    buttons.forEach((button,i) => button.addEventListener('click', () => select(i)));
+    motion.addEventListener('click', () => play(paused));
+    play(!paused);
+  }
   if (!mapScene) {
-    const hero = page.querySelector('.sv-hero');
     hero.addEventListener('pointermove', event => {
-      if (reduce.matches || event.pointerType !== 'mouse') return;
+      if (paused || event.pointerType !== 'mouse') return;
       const box = hero.getBoundingClientRect();
       targetX = 2 * (event.clientX - box.left) / box.width - 1;
       targetY = 2 * (event.clientY - box.top) / box.height - 1;
@@ -234,8 +443,20 @@
   }
   reduce.addEventListener('change', () => {
     x = y = targetX = targetY = 0;
+    play(!still());
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      previous = null;
+      if (visible) schedule();
+    }).observe(scene);
+  }
+  document.addEventListener('visibilitychange', () => {
+    previous = null;
     schedule();
   });
   resize();
-  window.addEventListener('resize', resize, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(scene);
+  else window.addEventListener('resize', resize, { passive: true });
 })();

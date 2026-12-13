@@ -54,13 +54,23 @@
     return card;
   }
 
+  // Os controles das duas demonstrações na home usam o mesmo exemplo por setor.
+  const scenarios = {
+    comercio: ['Camiseta', 80, 'Moda', 'Posso retirar meu pedido no sábado?', 'Sim! Aos sábados, a retirada é das 9h às 12h.'],
+    saude: ['Garrafa', 45, 'Bem-estar', 'Tem horário para consulta na sexta?', 'A recepção confirma os horários. Você prefere de manhã ou à tarde?'],
+    servicos: ['Xampu', 40, 'Beleza', 'Vocês têm horário para corte no sábado?', 'Abrimos das 9h às 14h. Que horário a equipe pode conferir para você?'],
+    alimentos: ['Pão de queijo', 6, 'Gastronomia', 'Posso encomendar pão de queijo para amanhã?', 'Pode pedir até as 16h de hoje. Quantos pães de queijo você quer?'],
+    industria: ['Caixa', 12, 'Embalagens', 'Qual o pedido mínimo de caixas?', 'O mínimo é de 20 caixas por tamanho. Quais medidas você procura?'],
+  };
+  const profile = () => window.CMJornada?.perfil();
+  const scenario = () => scenarios[profile()?.setor];
   function jade(screen, find) {
     const question = `
       <div class="sim-incoming">
-        <small>Cliente</small>Posso retirar meu pedido no sábado?
+        <small>Cliente</small>${scenario()?.[3] || 'Posso retirar meu pedido no sábado?'}
       </div>`;
     let answer = '';
-    const draft = 'Sim! Aos sábados, a retirada é das 9h às 12h.';
+    const draft = scenario()?.[4] || 'Sim! Aos sábados, a retirada é das 9h às 12h.';
     function start() {
       answer = '';
       screen(
@@ -112,8 +122,8 @@
 
   function loja(screen, find) {
     const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-    const price = 80,
-      stock = 8,
+    const [product, price] = scenario() || ['Camiseta básica', 80];
+    const stock = 8,
       cash = 240;
     let quantity;
     const totals = `
@@ -138,10 +148,10 @@
       screen(
         `
         <div class="sim-item">
-          <div><strong>Camiseta básica</strong><small>${money.format(price)} por peça</small></div>
+          <div><strong>${product}</strong><small>${money.format(price)} por unidade</small></div>
           <div class="sim-step" role="group" aria-label="Quantidade">
             <button type="button" data-sim="minus" aria-label="Diminuir quantidade">${icon('minus')}</button>
-            <output data-sim="qty" aria-label="Peças"></output>
+            <output data-sim="qty" aria-label="Unidades"></output>
             <button type="button" data-sim="plus" aria-label="Aumentar quantidade">${icon('plus')}</button>
           </div>
         </div>
@@ -154,7 +164,7 @@
     function sell() {
       screen(
         `
-        <div>${success('Venda registrada')}${quantity} × Camiseta básica · ${money.format(quantity * price)}</div>
+        <div>${success('Venda registrada')}${quantity} × ${product} · ${money.format(quantity * price)}</div>
         <div><small>Saldos atualizados</small>${totals}</div>`,
         action('undo', 'Desfazer venda', true) + restart,
         { undo: () => start(quantity), reset: () => start(1) },
@@ -167,6 +177,8 @@
   function zuri(screen, find) {
     const cities = ['Passos, MG', 'São Paulo, SP', 'Curitiba, PR'];
     const niches = ['Moda fitness', 'Nutrição', 'Beleza', 'Joias'];
+    const sample = scenario()?.[2];
+    if (sample && !niches.includes(sample)) niches.push(sample);
     const selector = (key, label, glyph, options) => `
       <label class="sim-picker">
         <small>${label}</small>
@@ -178,7 +190,7 @@
     let city, niche;
     function start() {
       city = cities[0];
-      niche = niches[0];
+      niche = sample || niches[0];
       edit();
     }
     function edit() {
@@ -220,6 +232,17 @@
   const navLink = $('.nav-cta'),
     defaultMessage = navLink.dataset.wa;
   function contact(message) {
+    if (profile()) {
+      const item = items[selected];
+      const link = $('#talkLink');
+      link.href = item ? '/contato#' + item.slug : '/contato';
+      link.target = '_self';
+      link.dataset.jornadaLink = 'contato';
+      return;
+    }
+    $('#talkLink').target = '_blank';
+    delete $('#talkLink').dataset.jornadaLink;
+    if (!$('#talkLink').href.startsWith('https://wa.me/')) $('#talkLink').href = navLink.href;
     for (const link of [navLink, $('#talkLink')]) {
       const url = new URL(link.href);
       url.searchParams.set('text', message);
@@ -287,7 +310,8 @@
       const d = items[id];
       $('.description .kicker span').textContent = d.tag;
       $('.description h2').innerHTML = d.headline;
-      $('.description p').textContent = d.text;
+      $('.description p').textContent = id === 2 && scenario()
+        ? 'Escolha a quantidade e acompanhe a mudança no estoque e no caixa da Loja Inteligente.' : d.text;
       $('#talkLink span').textContent = id === 2 ? 'Falar sobre a loja' : 'Falar sobre a ' + d.name;
       contact('Olá, Custom Mind! Vi a demonstração no site e quero conversar sobre como ' + d.prompt + '.');
       $('#caseLink').href = '/products/' + d.slug;
@@ -399,7 +423,11 @@
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
   all.forEach((btn) => btn.addEventListener('click', () => jump(+btn.dataset.id, btn)));
-  $('#playDemo').addEventListener('click', (e) => jump(1, e.currentTarget));
+  $('#playDemo').addEventListener('click', (e) => {
+    const url = profile()?.demo?.[1];
+    const id = items.findIndex(item => item && url === '/products/' + item.slug + '#produto');
+    jump(id > 0 ? id : 1, e.currentTarget);
+  });
   $('.back').addEventListener('click', home);
   menu.addEventListener('click', () => navigation(!header.classList.contains('open')));
   document.addEventListener('keydown', (e) => {
@@ -535,5 +563,28 @@
       btn.addEventListener('click', () => openTester(id, btn));
     } else btn.addEventListener('click', () => jump(id, btn));
   }
+  const cards = ['jade','loja-inteligente','zuri'].map(slug => $('.show-' + slug + ' p'));
+  const original = cards.map(el => el.textContent);
+  let lastSector;
+  function customize() {
+    const sector = profile()?.setor;
+    if (sector === lastSector) return;
+    lastSector = sector;
+    const sample = scenario();
+    const texts = sample ? [
+      '“' + sample[3] + '” Veja a sugestão da Jade e escolha quem responde.',
+      'Simule a venda de um item do estoque (' + sample[0].toLowerCase() + ') e confira o novo saldo do caixa.',
+      'Monte uma busca por perfis de ' + sample[2].toLowerCase() + ' e revise os critérios antes de aprovar.',
+    ] : original;
+    cards.forEach((card,i) => { card.textContent = texts[i]; });
+    demos.clear();
+    if (selected) {
+      if (tester.open) showDemo(+tester.dataset.product, $('#quick-sim'));
+      else showDemo(selected, heroSim);
+      contact('Olá, Custom Mind! Vi a demonstração no site e quero conversar sobre como ' + items[selected].prompt + '.');
+    }
+  }
+  window.addEventListener('cm:perfil', customize);
+  customize();
   sync();
 })();

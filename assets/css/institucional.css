@@ -134,6 +134,7 @@
   letter-spacing: -.042em;
   line-height: 1.16;
 }
+.has-nav .reach-compose fieldset[hidden] { display:block!important; visibility:hidden; }
 .reach-compose fieldset { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
 .reach-compose legend, .reach-compose > label {
   display: block;
@@ -349,4 +350,54 @@
   .reach-products { margin-top: 6px; }
   .reach-compose textarea { height: 130px; }
   .reach-send { justify-content: center; gap: 6px; }
+}
+
+/* A origem e o símbolo compartilham o mesmo desenho de partículas. */
+.origin-stage { position:relative; }
+.origin-stage canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.origin-view {
+  display:flex;
+  justify-content:center;
+  gap:3px;
+  width:max-content;
+  margin:10px auto 0;
+  border-radius:40px;
+  padding:4px;
+  border:1px solid var(--line);
+  background:#0e0f16;
+}
+.origin-view button {
+  min-height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:8px 18px;
+  color:var(--muted);
+  font-weight:630;
+  font-size:14px;
+  border-radius:32px;
+}
+.origin-view button:hover { color:var(--white); }
+.origin-view button[aria-pressed="true"] { background:#29213c; color:#e3d7ff; }
+.origin-view button[aria-pressed="true"] svg { color:var(--violet); }
+@media(max-width:600px) {
+  .origin-view button { padding-inline:13px; font-size:13px; gap:6px; }
+}
+@media(max-width:350px) {
+  .origin-view button { padding-inline:9px; }
+}
+.reach-flight {
+  display:block;
+  width:100%;
+  height:auto;
+  margin-top:25px;
+  pointer-events:none;
+  background:radial-gradient(ellipse 46% 40% at 70% 53%, #734be123, transparent);
+}
+@media(max-width:960px) {
+  .reach-intro .reach-flight { display:none; }
+  .has-nav .reach-compose > label { min-height:clamp(24px,10vw,44px); }
+  .reach-compose > label { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .reach-flight { height:auto; width:min(49%,190px); margin-block:-5px; }
 }

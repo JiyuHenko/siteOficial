@@ -2,6 +2,17 @@
   const lab = document.querySelector('.lab[data-product]');
   if (!lab) return;
   const get = selector => lab.querySelector(selector);
+  // Cenários fictícios. Só o código do setor influencia a demonstração.
+  function currentSector() {
+    const key = window.CMJornada?.perfil?.()?.setor;
+    return ['comercio', 'saude', 'servicos', 'alimentos', 'industria'].includes(key) ? key : null;
+  }
+  let sector = currentSector();
+  const hint = get('.hint');
+  const defaultHint = hint.textContent;
+  const heading = get('.lab-top span');
+  const defaultHeading = heading.textContent;
+
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   function animate(element, frames, duration, direction = 'normal') {
     if (!motion.matches || !element.animate || get('.workbench').hidden) return;
@@ -15,17 +26,63 @@
   }
 
   function jade() {
-    const examples = [
-      ['Oi! Posso buscar meu pedido no sábado?', 'Retiradas aos sábados, das 9h às 12h.', 'Oi, Luísa! Pode sim. No sábado, as retiradas são das 9h às 12h. Qual horário fica melhor para você?'],
-      ['A camiseta ficou grande. Posso trocar?', 'Para trocar o tamanho na loja, traga a peça com a etiqueta e o comprovante.', 'Oi, Caio! Para trocar o tamanho na loja, traga a camiseta com a etiqueta e o comprovante. Qual tamanho você precisa?'],
-      ['Se eu levar três, dá pra fazer um desconto?', 'Somente a equipe de vendas pode negociar descontos.', 'Oi, Bia! Vou chamar a equipe de vendas para conferir as condições para três peças.']
-    ];
+    const examples = {
+      saude: {
+        desk: 'Recepção da clínica',
+        hint: 'Ajude a recepção a orientar sobre horários e modalidades de consulta. A equipe confere a agenda antes de confirmar.',
+        rule: 'Regra da recepção',
+        messages: [
+          ['Luísa · Horário', 'Tem horário para consulta na sexta?', 'A recepção confirma a disponibilidade da agenda.', 'Oi, Luísa! A recepção confirma os horários. Você prefere de manhã ou à tarde?'],
+          ['Caio · Consulta on-line', 'Como faço para entrar na videochamada?', 'O link é enviado depois da confirmação do horário.', 'Oi, Caio! Depois que o horário estiver confirmado, a recepção envia o link da videochamada.'],
+          ['Bia · Remarcação', 'Posso mudar meu horário para amanhã?', 'A equipe verifica a nova data antes de alterar a reserva.', 'Oi, Bia! Vou pedir à recepção que verifique as opções para amanhã. Seu horário atual continua reservado por enquanto.']
+        ]
+      },
+      servicos: {
+        desk: 'Agenda do salão',
+        hint: 'Confira os horários do salão, ajuste a resposta e assuma a conversa quando o pedido depender da agenda da equipe.',
+        rule: 'Regra do salão',
+        messages: [
+          ['Luísa · Corte', 'Vocês têm horário para corte no sábado?', 'O salão abre aos sábados das 9h às 14h. A equipe confirma as vagas.', 'Oi, Luísa! Aos sábados, atendemos das 9h às 14h. Qual horário você prefere? A equipe vai conferir a agenda.'],
+          ['Caio · Encaixe', 'Dá para me atender hoje sem agendar?', 'Encaixes dependem da disponibilidade do dia.', 'Oi, Caio! Posso pedir à equipe que verifique um encaixe para hoje. Em qual período você consegue vir?'],
+          ['Bia · Evento', 'Vocês fazem penteado no local do evento?', 'A equipe avalia deslocamentos conforme a data e o bairro.', 'Oi, Bia! Qual é a data do evento e em que bairro ele vai acontecer? A equipe vai verificar a possibilidade de ir até lá.']
+        ]
+      },
+      alimentos: {
+        desk: 'Pedidos da cafeteria',
+        hint: 'Confira o prazo para encomendas e explique como retirar o pedido. Se a quantidade for maior, passe a conversa para a cozinha.',
+        rule: 'Regra da cafeteria',
+        messages: [
+          ['Luísa · Encomenda', 'Posso encomendar pão de queijo para amanhã?', 'Encomendas para o dia seguinte até as 16h.', 'Oi, Luísa! Aceitamos encomendas para amanhã até as 16h de hoje. Quantos pães de queijo você quer?'],
+          ['Caio · Retirada', 'Onde pego a minha encomenda?', 'A retirada é no balcão ao lado do caixa, com o número do pedido.', 'Oi, Caio! É só apresentar o número do pedido no balcão ao lado do caixa.'],
+          ['Bia · Evento', 'Conseguem preparar 100 unidades para uma reunião?', 'A cozinha precisa avaliar pedidos acima de 50 unidades.', 'Oi, Bia! Para qual dia e horário você precisa das 100 unidades? Vou consultar a cozinha antes de confirmar.']
+        ]
+      },
+      industria: {
+        desk: 'Vendas da fábrica',
+        hint: 'Oriente o comprador sobre quantidades e prazos. Quando as medidas fugirem do padrão, deixe a negociação com a equipe.',
+        rule: 'Regra da fábrica',
+        messages: [
+          ['Luísa · Lote mínimo', 'Qual o pedido mínimo de caixas?', 'Lotes a partir de 20 caixas do mesmo tamanho.', 'Oi, Luísa! O pedido mínimo é de 20 caixas por tamanho. Quais medidas você procura?'],
+          ['Caio · Prazo', 'Quanto tempo leva para produzir os tubos?', 'O prazo é calculado pela produção após a definição das medidas e do lote.', 'Oi, Caio! Quantos tubos você precisa e de quais medidas? Com isso, a produção consegue calcular o prazo.'],
+          ['Bia · Sob medida', 'Fazem caixas em medidas especiais?', 'Formatos especiais precisam de análise técnica.', 'Oi, Bia! Pode me passar o comprimento, a largura e a altura da caixa? A equipe técnica vai avaliar o formato.']
+        ]
+      },
+      comercio: {
+        desk: 'Loja de roupas',
+        hint: 'Confira a resposta sobre retirada ou troca de tamanho. Se o cliente pedir um desconto, assuma a negociação.',
+        rule: 'Regra da loja',
+        messages: [
+          ['Luísa · Retirada', 'Oi! Posso buscar meu pedido no sábado?', 'Retiradas aos sábados, das 9h às 12h.', 'Oi, Luísa! Pode sim. No sábado, as retiradas são das 9h às 12h. Qual horário fica melhor para você?'],
+          ['Caio · Troca', 'A camiseta ficou grande. Posso trocar?', 'Para trocar o tamanho na loja, traga a peça com a etiqueta e o comprovante.', 'Oi, Caio! Para trocar o tamanho na loja, traga a camiseta com a etiqueta e o comprovante. Qual tamanho você precisa?'],
+          ['Bia · Desconto', 'Se eu levar três, dá pra fazer um desconto?', 'Somente a equipe de vendas pode negociar descontos.', 'Oi, Bia! Vou chamar a equipe de vendas para conferir as condições para três peças.']
+        ]
+      }
+    };
     const inbox = get('#inbox');
     const take = get('#take');
     const approve = get('#approve');
     const answer = get('#answer');
     const next = get('#next-chat');
-    const titles = [...inbox.options].map(option => option.text);
     let chats;
     const current = () => chats[inbox.selectedIndex];
     function load(changed = false) {
@@ -74,7 +131,7 @@
     };
     approve.onclick = () => {
       current().done = true;
-      inbox.selectedOptions[0].text = titles[inbox.selectedIndex] + ' ✓';
+      inbox.selectedOptions[0].text = current().title + ' ✓';
       load();
       (next.hidden ? get('.lab-contact') : next).focus({ preventScroll: true });
     };
@@ -86,10 +143,14 @@
       inbox.focus();
     };
     return () => {
-      chats = examples.map(([question, rule, draft]) => ({
-        question, rule, draft, human: '', manual: false, done: false
+      const example = examples[sector] || examples.comercio;
+      heading.textContent = sector ? example.desk : defaultHeading;
+      hint.textContent = sector ? example.hint : defaultHint;
+      get('.context b').textContent = example.rule;
+      chats = example.messages.map(([title, question, rule, draft]) => ({
+        title, question, rule, draft, human: '', manual: false, done: false
       }));
-      titles.forEach((title, index) => { inbox.options[index].text = title; });
+      chats.forEach(({ title }, i) => { inbox.options[i].text = title; });
       inbox.selectedIndex = 0;
       load();
     };
@@ -111,11 +172,54 @@
         { transform: `translate(${side * 110}px, 6px) scale(.58)`, opacity: .8 }
       ], 470, adding ? 'normal' : 'reverse');
     }
-    const labels = ['Camiseta', 'Boné'];
-    const prices = [80, 50];
+    // O ícone da prateleira também é usado na animação da sacola.
+    const catalogs = {
+      comercio: {
+        desk: 'Loja de roupas',
+        hint: 'Monte uma venda de camisetas e bonés. Confira como cada peça altera o caixa e o estoque, inclusive ao desfazer o pedido.',
+        products: [
+          ['Camiseta', 80, 'uma camiseta', 'Camisetas'],
+          ['Boné', 50, 'um boné', 'Bonés']
+        ]
+      },
+      saude: {
+        desk: 'Estúdio de bem-estar',
+        hint: 'No balcão de um estúdio, uma cliente escolhe acessórios para a aula. Registre a venda e confira o novo saldo e o estoque.',
+        products: [
+          ['Garrafa', 45, 'uma garrafa', 'Garrafas', 'M18 5h12v6H18zM20 11v4l-5 6v17q0 4 4 4h10q4 0 4-4V21l-5-6v-4M15 23h18M15 34h18M19 28h4'],
+          ['Tapete', 90, 'um tapete', 'Tapetes', 'M8 29 26 8a9 9 0 1 1 14 12L22 41M8 29a9 9 0 1 0 14 12A9 9 0 1 0 8 29M12 33a4 4 0 1 0 6 5 4 4 0 1 0-6-5M16 20q9-1 13 8M20 15q9-1 13 8']
+        ]
+      },
+      servicos: {
+        desk: 'Balcão do salão',
+        hint: 'Depois do corte, a cliente leva produtos para casa. Ajuste as quantidades e confira como o pedido muda o estoque e o saldo do salão.',
+        products: [
+          ['Xampu', 40, 'um xampu', 'Xampus', 'M17 6h18v4M23 6v6M19 12h9v5h-9zM13 23q0-6 6-6h9q6 0 6 6v16q0 3-3 3H16q-3 0-3-3zM13 26h21M13 36h21M20 31h7'],
+          ['Máscara', 55, 'uma máscara', 'Máscaras', 'M7 14h34v7H7zM9 21l2 14q0 3 4 3h18q4 0 4-3l2-14M18 28h12M21 32h6M12 14v-3h24v3']
+        ]
+      },
+      alimentos: {
+        desk: 'Cafeteria',
+        hint: 'Um cliente pediu pão de queijo e café. Inclua a bebida, registre a venda e compare o saldo e as quantidades antes e depois.',
+        products: [
+          ['Pão de queijo', 6, 'um pão de queijo', 'Pães de queijo', 'M5 28Q5 12 22 11Q42 10 43 28Q43 39 24 39Q5 39 5 28ZM14 23l3-4 4 1M26 27l4-4 3 1M30 15l3 2M10 31l4 2M23 34h3'],
+          ['Café', 8, 'um café', 'Cafés', 'M8 18h26v8a13 13 0 0 1-26 0ZM34 20h4a5 5 0 0 1 0 10h-4M6 41h33M14 13c-5-5 5-4 0-9M22 13c-5-5 5-4 0-9M30 13c-5-5 5-4 0-9']
+        ]
+      },
+      industria: {
+        desk: 'Fábrica de embalagens',
+        hint: 'Monte um pedido de embalagens para expedição. Registre a venda, confira as unidades disponíveis e simule o cancelamento.',
+        products: [
+          ['Caixa', 12, 'uma caixa', 'Caixas', 'M5 14 24 5l19 9v20l-19 9-19-9zM5 14l19 9 19-9M24 23v20M14 10l19 9v7M10 30l7 3'],
+          ['Tubo', 16, 'um tubo', 'Tubos', 'M12 11a12 6 0 1 0 24 0 12 6 0 1 0-24 0M12 11v26a12 6 0 0 0 24 0V11M12 32a12 6 0 0 0 24 0M12 16a12 6 0 0 0 24 0']
+        ]
+      }
+    };
+    const originalShapes = items.map(item => item.querySelector('svg path').getAttribute('d'));
+    let products;
     const sales = [];
     let stock, quantity, balance;
-    const total = () => quantity.reduce((sum, count, i) => sum + count * prices[i], 0);
+    const total = () => quantity.reduce((sum, count, i) => sum + count * products[i][1], 0);
     function showReceipt(sale) {
       get('#receipt-order').textContent = 'Pedido ' + String(sales.length).padStart(2, '0');
       const lines = get('#receipt-items');
@@ -123,9 +227,9 @@
       sale.quantity.forEach((count, i) => {
         if (!count) return;
         const label = document.createElement('dt');
-        label.textContent = `${count} × ${labels[i]}`;
+        label.textContent = `${count} × ${products[i][0]}`;
         const subtotal = document.createElement('small');
-        subtotal.textContent = currency.format(count * prices[i]);
+        subtotal.textContent = currency.format(count * products[i][1]);
         label.append(subtotal);
         const value = document.createElement('dd');
         value.textContent = `${sale.stock[i]} → ${stock[i]} em estoque`;
@@ -160,7 +264,7 @@
           draw();
           pack(i, index);
           if (!receipt.hidden) status('Última venda registrada. Selecione peças para uma nova venda.', true);
-          else status(total() ? 'Venda em aberto. O caixa ainda não mudou.' : 'Escolha uma peça para começar.');
+          else status(total() ? 'Venda em aberto. O caixa ainda não mudou.' : 'Escolha um item para começar.');
         };
       });
     });
@@ -177,10 +281,25 @@
     undo.onclick = () => {
       ({ stock, quantity, balance } = sales.pop());
       draw();
-      status('Venda desfeita. As peças voltaram ao estoque.');
+      status('Venda desfeita. Os itens voltaram ao estoque.');
       sell.focus({ preventScroll: true });
     };
     return () => {
+      const catalog = catalogs[sector] || catalogs.comercio;
+      heading.textContent = sector ? catalog.desk : defaultHeading;
+      hint.textContent = sector ? catalog.hint : defaultHint;
+      products = catalog.products;
+      items.forEach((item, i) => {
+        const [name, price, unit, plural, shape] = products[i];
+        item.querySelector('svg path').setAttribute('d', shape || originalShapes[i]);
+        item.querySelector('[data-item]').textContent = name;
+        item.querySelector('[data-price]').textContent = currency.format(price);
+        item.querySelector('button:first-child').setAttribute('aria-label', 'Tirar ' + unit);
+        item.querySelector('output').setAttribute('aria-label', plural);
+        item.querySelector('button:last-child').setAttribute('aria-label', 'Incluir ' + unit);
+      });
+      get('#receipt-items').replaceChildren();
+      get('#receipt-balance').textContent = '';
       sales.length = 0;
       stock = [8, 5];
       quantity = [1, 0];
@@ -191,7 +310,20 @@
   }
 
   function zuri() {
-    const profiles = [
+    const fields = { comercio: 'Moda', alimentos: 'Gastronomia', saude: 'Bem-estar', servicos: 'Beleza', industria: 'Embalagens' };
+    const samples = {
+      servicos: [
+        ['Fio de Mel', 'Passos', 'Beleza'], ['Olhar Solar', 'Passos', 'Fotografia'],
+        ['Ateliê Luar', 'Franca', 'Eventos'], ['Salão Jardim', 'Franca', 'Beleza'],
+        ['Lente Livre', 'Ribeirão Preto', 'Fotografia'], ['Pátio Azul', 'Ribeirão Preto', 'Eventos']
+      ],
+      industria: [
+        ['Dobra Azul', 'Passos', 'Embalagens'], ['Grão Puro', 'Passos', 'Alimentos'],
+        ['Lume Verde', 'Franca', 'Cosméticos'], ['Papel Vivo', 'Franca', 'Embalagens'],
+        ['Raiz Solar', 'Ribeirão Preto', 'Alimentos'], ['Essência Sul', 'Ribeirão Preto', 'Cosméticos']
+      ]
+    };
+    const originalProfiles = [
       ['Linha de Sol', 'Passos', 'Moda'], ['Café da Praça', 'Passos', 'Gastronomia'],
       ['Estúdio Brisa', 'Franca', 'Bem-estar'], ['Trama Livre', 'Franca', 'Moda'],
       ['Horta na Mesa', 'Ribeirão Preto', 'Gastronomia'], ['Casa da Pausa', 'Ribeirão Preto', 'Bem-estar']
@@ -241,7 +373,7 @@
       hub.textContent = count;
       animate(hub, [{ scale: '.86' }, { scale: '1.06' }, { scale: '1' }], 320);
     }
-    let matches;
+    let profiles, matches;
     function updateCount() {
       const count = matches.filter(([name]) => !excluded.has(name)).length;
       updateNetwork(count);
@@ -304,8 +436,15 @@
     adjust.onclick = () => { edit(); city.focus(); };
     return () => {
       excluded.clear();
-      city.selectedIndex = 1;
-      niche.selectedIndex = 0;
+      const field = fields[sector];
+      profiles = samples[sector] || originalProfiles;
+      const options = new Set(profiles.map(([, , name]) => name));
+      niche.replaceChildren(new Option('Todos', ''), ...Array.from(options, name => new Option(name, name)));
+      hint.textContent = field
+        ? 'Comece com os perfis de ' + field.toLowerCase() + ' em todas as cidades. Experimente outro filtro ou toque nos pontos do mapa para ajustar a seleção.'
+        : defaultHint;
+      city.selectedIndex = field ? 0 : 1;
+      niche.value = field || '';
       edit();
     };
   }
@@ -313,4 +452,14 @@
   get('[data-reset]').onclick = reset;
   reset();
   get('.workbench').hidden = false;
+
+  // O perfil pode ter sido apagado enquanto esta página estava no histórico.
+  function syncSector() {
+    const next = currentSector();
+    if (sector === next) return;
+    sector = next;
+    reset();
+  }
+  window.addEventListener('cm:perfil', syncSector);
+  window.addEventListener('pageshow', syncSector);
 })();

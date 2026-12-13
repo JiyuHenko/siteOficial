@@ -211,6 +211,16 @@
   stage.setAttribute('aria-label', 'Use as setas para escolher um projeto e Enter para abrir.');
   gallery.setAttribute('aria-roledescription', 'carrossel');
   gallery.classList.add('cm-works-ready');
-  select(0);
+  function startProject() {
+    const project = window.CMJornada?.perfil()?.example[1].replace('/portfolio/', '/clientes/');
+    select(Math.max(0, slides.findIndex(slide => slide.getAttribute('href') === project)));
+  }
+  startProject();
+  let initial = window.CMJornada?.perfil()?.example[1];
+  window.addEventListener('cm:perfil', () => {
+    const next = window.CMJornada?.perfil()?.example[1];
+    if (initial !== next) startProject();
+    initial = next;
+  });
   controls.hidden = false;
 })();
