@@ -6,13 +6,25 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Presença Digital para Empresas | Custom Mind"><meta property="og:description" content="Estrutura digital para sua empresa ser encontrada, compreendida e contatada."><meta property="og:url" content="https://www.custommind.com.br/presenca-digital"><meta property="og:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Presença Digital para Empresas | Custom Mind"><meta name="twitter:description" content="Estrutura digital para sua empresa ser encontrada, compreendida e contatada."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
+<link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/servicos.css">
+<link rel="stylesheet" href="/assets/css/servicos.css?v=2">
 
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"Presença Digital","provider":{"@type":"Organization","name":"Custom Mind","url":"https://www.custommind.com.br/"},"areaServed":{"@type":"Country","name":"Brasil"},"url":"https://www.custommind.com.br/presenca-digital","description":"Estruturação de presença digital para empresas com site, SEO, Google, busca, analytics, dados estruturados e integrações."}</script>
 </head><body class="servicos"><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <!-- CM:SHARED-HEADER START -->
 <header class="site-header">
+ <link rel="stylesheet" href="/assets/css/jornada.css">
+ <script>
+  document.documentElement.classList.add('has-nav');
+  try {
+    if (sessionStorage.getItem('cm:diagnostico:v1')) {
+      document.documentElement.classList.add('cm-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('cm-pending'));
+    }
+  } catch {}
+ </script>
  <div class="wrap studio-bar">
   <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
   <nav id="studio-nav" aria-label="Principal">
@@ -34,8 +46,21 @@
     <p>Criamos sites, organizamos sua presença no Google e conectamos os canais por onde o cliente chega até você.</p>
     <div class="sv-actions"><a class="studio-btn" data-wa="Olá! Quero estruturar a presença digital da minha empresa." href="https://wa.me/5511923734039?text=Ol%C3%A1!%20Quero%20estruturar%20a%20presen%C3%A7a%20digital%20da%20minha%20empresa." target="_blank" rel="noopener">Falar sobre meu site <svg class="sv-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a> <a class="studio-link" href="#exemplo">Ver um exemplo <svg class="sv-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
   </div>
-  <div class="sv-art" aria-hidden="true">
-    <canvas width="640" height="500" data-scene="globe"></canvas>
+  <div class="sv-art sv-flow">
+    <div class="sv-figure">
+      <canvas width="640" height="500" data-scene="globe" aria-hidden="true"></canvas>
+      <button class="sv-motion" type="button" aria-label="Pausar animação" hidden>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/><path d="M7 4l12 8-12 8z"/></svg>
+      </button>
+    </div>
+    <div class="sv-legend" hidden>
+      <div class="sv-stages" role="group" aria-label="Da pesquisa à conversa">
+        <button type="button" aria-pressed="true" aria-controls="sv-caption" data-caption="Uma pessoa procura uma peça de prata no Google.">Busca</button>
+        <button type="button" aria-pressed="false" aria-controls="sv-caption" data-caption="Na página da peça, ela vê o acabamento e as medidas.">Site</button>
+        <button type="button" aria-pressed="false" aria-controls="sv-caption" data-caption="Ela abre o WhatsApp para perguntar pelo tamanho.">Contato</button>
+      </div>
+      <p id="sv-caption" aria-live="polite" aria-atomic="true">Uma pessoa procura uma peça de prata no Google.</p>
+    </div>
   </div>
 </section>
 <section class="sv-section sv-light sv-demo sv-editorial" id="exemplo">
@@ -120,7 +145,8 @@
 </main>
 <!-- CM:SHARED-FOOTER START -->
 <footer class="site-footer">
- <script src="/assets/js/insights.js" defer></script>
+ <script src="/assets/js/insights.js?v=2" defer></script>
+ <script src="/assets/js/jornada.js" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
@@ -134,5 +160,5 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/servicos.js" defer></script>
+<script src="/assets/js/servicos.js?v=2" defer></script>
 </body></html>

@@ -117,7 +117,7 @@ async function syncPortfolio() {
 <meta name="twitter:image" content="${base}${ogImage}">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=3">
+<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=4">
 <script type="application/ld+json">${json({'@context':'https://schema.org','@graph':schema})}</script>
 ${analytics}
 </head>
@@ -131,7 +131,7 @@ ${header}
 </section>
 ${footer}
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/portfolio.js?v=2" defer></script>
+<script src="/assets/js/portfolio.js?v=3" defer></script>
 </body>
 </html>
 `;
@@ -294,6 +294,49 @@ ${footer}
       schema:[collectionSchema('Portfólio '+c.name,'/portfolio/'+key,projects),breadcrumbSchema(key)]
     }));
   }
+  // Recortes dos perfis públicos em /clientes/. Posições verticais em pixels
+  // nas capturas originais de 1280 × 800 e 390 × 844, respectivamente.
+  const screens = {
+    'livia-lopes':          ['#e8cfac', 'A artista', 'Serviços', [80,948,1660], [52,1060,1995]],
+    'joias-leopoldina':     ['#edb583', 'Coleções', 'Detalhes', [10,840,2601], [116,1164,3256]],
+    'auto-eletrica-avelar': ['#ffce38', 'Oficina', 'Serviços', [111,980,1845], [100,1310,2420]],
+    'lb-fit':               ['#ff9fca', 'Coleções', 'A marca', [73,1135,1750], [88,1180,2410]],
+    'patricia-biagioni':    ['#fc8fa4', 'História', 'Treino', [15,743,1250], [114,1085,1760]],
+    'lara-biagioni':        ['#ffa9d0', 'Marcas', 'Canais', [12,865,1630], [90,1070,2455]],
+    'caligulas-poker-live': ['#f7d574', 'História', 'A casa', [0,815,1700], [120,1540,2190]],
+    'fernanda-lemos':       ['#e9a28c', 'Nutrição', 'Consulta', [168,1155,1877], [207,1497,2710]],
+    'games-retro':          ['#57f3fc', 'Catálogo', 'Faísca', [0,605,1190], [0,708,1340]],
+  };
+  function preview(p) {
+    const [accent,second,third,wide,small] = screens[p.slug];
+    const device = (kind, positions, width, height)=>{
+      const src = '/assets/img/portfolio/telas/'+p.slug+'-'+kind+'.webp';
+      if(!fs.existsSync(path.join(root,src.slice(1)))) throw new Error('Missing profile capture '+src);
+      const total = positions[2]+height;
+      const steps = positions.map(pos=>(-100*pos/total).toFixed(3)+'%');
+      return `<div class="fp-${kind}"><div class="fp-glass">
+            <img src="${src}" alt="" width="${width}" height="${total}" loading="lazy" decoding="async" style="--offset:${steps[0]}" data-offsets="${steps.join(' ')}">
+          </div></div>`;
+    };
+    return `<section class="fp-preview" id="telas" style="--tone:${accent}" aria-labelledby="fp-screen-title">
+      <div class="wrap">
+        <div class="fp-present">
+          <p class="eyebrow">Página de ${esc(p.name)}</p>
+          <h2 id="fp-screen-title">Do computador <em>ao celular.</em></h2>
+        </div>
+        <div id="fp-devices" class="fp-devices" role="img" aria-label="Abertura da página de ${esc(p.name)} no computador e no celular">
+          ${device('desktop',wide,1280,800)}
+          ${device('celular',small,390,844)}
+        </div>
+        <div class="fp-selection">
+          <div class="fp-stops" role="group" aria-label="Comparar trechos da página" hidden>
+            ${['Início',second,third].map((name,i)=>`<button type="button" data-tela="${i+1}" aria-controls="fp-devices" aria-pressed="${!i}"><span aria-hidden="true">${number(i+1)}</span>${esc(name)}</button>`).join('\n            ')}
+          </div>
+          ${link(p.profileUrl,'Abrir página completa')}
+        </div>
+      </div>
+    </section>`;
+  }
   function story(p) {
     const details = items=>`<ul class="fp-details">${items.map(x=>`<li><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>`;
     const metrics = p.metrics?.length ? `<dl class="fp-metrics">${p.metrics.map(m=>`<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('')}</dl>` : '';
@@ -317,7 +360,7 @@ ${footer}
   }
   function caseHero(p) {
     const primary = p.officialUrl ? link(p.officialUrl,p.officialLabel||'Conhecer o projeto','studio-btn',true) : link(talk(p),'Conversar sobre esta solução','studio-btn',true);
-    const secondary = hasDemo(p) ? link(p.officialUrl+'#produto','Ver demonstração') : link('#participacao','Nossa participação');
+    const secondary = hasDemo(p) ? link(p.officialUrl+'#produto','Ver demonstração') : screens[p.slug] ? link('#telas','Explorar as telas') : link('#participacao','Nossa participação');
     const aspect = !p.image ? 'art' : p.image.width < p.image.height ? 'portrait' : 'photo';
     const media = tours[p.slug] ? tour(p) : `<figure>${p.image
       ? photo(p.image,true)+(p.image.caption?`<figcaption>${esc(p.image.caption)}</figcaption>`:'')
@@ -337,7 +380,7 @@ ${footer}
     const next=family[(family.indexOf(p)+1)%family.length];
     const asset=visual(next);
     const body = `${caseHero(p)}
-      ${story(p)}
+      ${screens[p.slug] ? preview(p)+'\n      ' : ''}${story(p)}
       <section class="fp-cross wrap"><h2>Soluções relacionadas</h2><div>${links(p.services)}</div></section>
       <section class="fp-next wrap">
         <a href="${caseUrl(next)}">

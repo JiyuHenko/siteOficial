@@ -1,94 +1,9 @@
 (() => {
   'use strict';
-  // Respostas e texto editado existem só na memória desta página.
+  const session = window.CMJornada;
+  if (!session) return;
+  const { questions, sources } = session;
   const $ = (id) => document.getElementById(id);
-  const questions = [
-    {
-      title: ['Qual é a área', 'da sua empresa?'],
-      hint: 'Responda a cinco perguntas e veja por onde começar.',
-      options: {
-        comercio: 'Comércio e varejo', saude: 'Saúde e bem-estar', servicos: 'Serviços',
-        alimentos: 'Alimentação', industria: 'Indústria', outro: 'Outra área',
-      },
-    },
-    {
-      title: ['Onde começa', 'o atendimento?'],
-      hint: 'Escolha o canal por onde chega a maioria dos pedidos.',
-      options: {
-        whats: 'WhatsApp', insta: 'Instagram', site: 'Site ou loja virtual',
-        balcao: 'Presencial', telefone: 'Telefone', outro: 'Outros canais',
-      },
-    },
-    {
-      title: ['O que mais', 'toma tempo?'],
-      hint: 'Pense no que mais se repetiu na última semana.',
-      options: {
-        duvidas: 'Responder dúvidas', atrair: 'Buscar clientes', pedidos: 'Conferir pedidos',
-        dados: 'Copiar dados', agenda: 'Confirmar horários', contas: 'Fechar as contas',
-      },
-    },
-    {
-      title: ['Quais ferramentas', 'vocês já usam?'],
-      hint: 'Marque todas as opções que fazem parte da rotina.',
-      multiple: true,
-      options: {
-        planilha: 'Planilhas', gestao: 'Sistema de gestão', crm: 'CRM',
-        agenda: 'Agenda digital', loja: 'Loja virtual', nenhuma: 'Nenhuma dessas',
-      },
-    },
-    {
-      title: ['O que você quer', 'melhorar primeiro?'],
-      hint: 'Essa prioridade vai orientar a sugestão de projeto.',
-      options: {
-        atrair: 'Atrair clientes', atender: 'Agilizar respostas', vendas: 'Controlar vendas',
-        integrar: 'Integrar sistemas', agenda: 'Organizar a agenda', aberto: 'Quero uma sugestão',
-      },
-    },
-  ];
-
-  const plans = {
-    atrair: {
-      title: ['Um caminho até', 'o primeiro contato.'],
-      step: 'Escolha um serviço ou produto, mostre como funciona e dê ao visitante um caminho direto para pedir mais informações.',
-      solution: ['Presença digital', '/presenca-digital'],
-      demo: ['Zuri', '/products/zuri#produto'],
-    },
-    atender: {
-      title: ['Respostas com', 'a sua voz.'],
-      step: 'Separe as três dúvidas mais comuns. Escreva uma resposta para cada uma e defina quando a equipe precisa assumir a conversa.',
-      solution: ['Inteligência artificial', '/inteligencia-artificial'],
-      demo: ['Jade', '/products/jade#produto'],
-    },
-    vendas: {
-      title: ['Da venda', 'ao caixa.'],
-      step: 'Acompanhe uma venda do pedido ao recebimento. Simule também um cancelamento e confira o que deve mudar no caixa e no estoque.',
-      solution: ['Software sob medida', '/software-sob-medida'],
-      demo: ['Loja Inteligente', '/products/loja-inteligente#produto'],
-    },
-    integrar: {
-      title: ['Um registro,', 'menos retrabalho.'],
-      step: 'Siga um pedido e marque onde a equipe digita o mesmo dado duas vezes. Comece pela transferência que mais se repete.',
-      solution: ['Automação', '/automacao'],
-    },
-    agenda: {
-      title: ['Do pedido', 'à confirmação.'],
-      step: 'Desenhe o percurso de um pedido de horário. Defina quem consulta a disponibilidade, confirma a reserva e cuida de uma remarcação.',
-      solution: ['Automação', '/automacao'],
-    },
-  };
-  const priorities = { duvidas:'atender', atrair:'atrair', pedidos:'vendas', dados:'integrar', agenda:'agenda', contas:'vendas' };
-  const examples = {
-    comercio: ['Joias Leopoldina', '/portfolio/joias-leopoldina'],
-    saude: ['Fernanda Lemos', '/portfolio/fernanda-lemos'],
-    servicos: ['Lívia Lopes', '/portfolio/livia-lopes'],
-    alimentos: ['Restaurant System', '/portfolio/restaurant-system'],
-    industria: ['Auto Elétrica Avelar', '/portfolio/auto-eletrica-avelar'],
-    outro: ['Portal de serviços', '/portfolio/portal-de-servicos'],
-  };
-  const sources = {
-    whats: 'pelo WhatsApp', insta: 'pelo Instagram', site: 'pelo site',
-    balcao: 'presencialmente', telefone: 'por telefone', outro: 'por outros canais',
-  };
   const tools = {
     planilha: 'Use uma cópia da planilha com exemplos fictícios para testar o fluxo.',
     gestao: 'Confira quais dados o sistema de gestão já permite consultar ou exportar.',
@@ -118,42 +33,40 @@
     if (!item) return;
     a.querySelector('strong').textContent = item[0];
     a.href = item[1];
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.setAttribute('aria-label', item[0] + ' (abre em outra aba)');
+    a.dataset.jornadaLink = {service:'servico',demo:'produto',example:'projeto'}[id];
   };
+  function showPreference() {
+    const enabled = !!session.perfil();
+    $('personalize').checked = enabled;
+    $('storage-note').textContent = enabled
+      ? 'Exemplos e projetos adaptados nesta aba. Desmarque para apagar suas escolhas.'
+      : 'Usar as cinco respostas nesta aba para adaptar as demonstrações e o contato. O texto editado fica só nesta página.';
+    for (const a of document.querySelectorAll('.references a')) {
+      // Uma nova aba não herda o perfil. Sem personalização, mantenha o resumo aberto.
+      if (enabled) {
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      } else {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+    }
+  }
+  $('personalize').addEventListener('change', () => {
+    const save = $('personalize').checked;
+    if (save) session.salvar(answers);
+    else session.esquecer();
+    showPreference();
+    if (save && !$('personalize').checked) {
+      $('storage-note').textContent = 'O navegador não permitiu guardar as escolhas. Você ainda pode testar os exemplos e usar seu resumo.';
+    }
+  });
   function recommend() {
-    const [[sector], [channel], [pain], stack, [goal]] = answers;
-    const priority = goal === 'aberto' ? priorities[pain] : goal;
-    const plan = plans[priority];
-    const retail = ['comercio', 'alimentos'].includes(sector);
-    let example = examples[sector];
-    let demo = plan.demo;
-    let solution = plan.solution;
-    let action = plan.step;
-    if (priority === 'vendas' && (!retail || pain === 'contas')) {
-      action = 'Escolha um recebimento e ligue o cadastro do cliente ao valor, ao vencimento e à confirmação de pagamento. Confira como identificar pendências.';
-      example = ['JP Mix CRM', '/portfolio/jp-mix-crm'];
-      if (!retail) demo = null;
-    }
-    if (priority === 'integrar') {
-      if (retail) demo = plans.vendas.demo;
-      if (sector !== 'alimentos') example = ['JP Mix CRM', '/portfolio/jp-mix-crm'];
-    }
-    if (priority === 'agenda' && channel === 'whats') demo = plans.atender.demo;
-    if (priority === 'atender' && sector === 'outro') {
-      example = ['Transcritor WPP', '/portfolio/transcritor-wpp'];
-    }
-    if (priority === 'atrair' && channel === 'insta') {
-      action = 'Escolha um público para alcançar no Instagram. Prepare uma página que responda à dúvida mais comum desse público e facilite o primeiro contato.';
-    }
-    if (sector === 'saude' && ['atrair','agenda'].includes(priority)) {
-      solution = ['Site para saúde', '/sites-para-profissionais-de-saude'];
-      action = 'Mostre as modalidades de consulta e como pedir um horário. Combine com a recepção quem confirma o agendamento, sem solicitar dados clínicos pelo site.';
-      demo = null;
-    } else if (sector === 'comercio' && ['vendas','atrair'].includes(priority)) {
-      solution = ['Comércio e varejo', '/tecnologia-para-comercio'];
-    }
+    const profile = session.sugerir(answers);
+    const { setor: sector, canal: channel, prioridade: priority, plan, example, demo, solution, action } = profile;
+    const stack = answers[3];
+    if (session.perfil()) session.salvar(answers);
+    showPreference();
     const preferred = { agenda:'agenda', atrair:'loja', atender:'crm', vendas:'gestao', integrar:'planilha' }[priority];
     const tool = stack.includes(preferred) ? preferred : stack[0];
     const items = stack.map(key => key === 'crm' ? 'CRM' : label(3, key).toLowerCase());
@@ -212,6 +125,7 @@
         const input = document.createElement('input');
         input.type = q.multiple ? 'checkbox' : 'radio';
         input.name = 'choice';
+        input.autocomplete = 'off';
         input.value = key;
         input.checked = answers[step].includes(key);
         const mark = document.createElement('span');
@@ -241,11 +155,18 @@
     progress();
   });
   $('next').addEventListener('click', () => {
-    if (answers[step]?.length) { step++; display(); }
+    if (!answers[step]?.length) return;
+    // Depois da primeira resposta o atalho não pode sobrescrever o setor ao voltar.
+    if (step === 0 && ['#comercio','#saude'].includes(location.hash) && location.protocol.startsWith('http')) {
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+    step++;
+    display();
   });
   $('back').addEventListener('click', () => { step--; display(); });
   $('review').addEventListener('click', () => { step = 0; display(); });
   $('reset').addEventListener('click', () => {
+    session.esquecer();
     answers.forEach(a => a.length = 0);
     $('draft').value = previousDraft = '';
     if (location.hash && location.protocol.startsWith('http')) history.replaceState(null, '', location.pathname + location.search);
@@ -275,13 +196,28 @@
     }
   });
   window.addEventListener('hashchange', () => {
-    if (step === 0) {
+    if (['#comercio','#saude'].includes(location.hash)) {
+      step = 0;
       selectSector();
       display();
     }
   });
-  selectSector();
-  display(true);
+  function resume() {
+    const saved = session.respostas();
+    if (saved) {
+      saved.forEach((a, i) => answers[i] = [...a]);
+      if (!['#comercio','#saude'].includes(location.hash)) step = questions.length;
+    }
+    selectSector();
+    display(true);
+  }
+  resume();
+  // Ao voltar pelo histórico, respeite uma remoção feita em outra página.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    if (session.perfil()) resume();
+    else if ($('personalize').checked) $('reset').click();
+  });
   $('alternative').hidden = true;
   $('survey').hidden = false;
 })();

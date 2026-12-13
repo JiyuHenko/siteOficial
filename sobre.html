@@ -6,12 +6,24 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Sobre a Custom Mind | Software Solutions"><meta property="og:description" content="Conheça a Custom Mind, empresa de software em Passos–MG que desenvolve sites, sistemas, automações e IA."><meta property="og:url" content="https://www.custommind.com.br/sobre"><meta property="og:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Sobre a Custom Mind | Software Solutions"><meta name="twitter:description" content="Conheça a Custom Mind, empresa de software em Passos–MG que desenvolve sites, sistemas, automações e IA."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
+<link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/institucional.css">
+<link rel="stylesheet" href="/assets/css/institucional.css?v=3">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <!-- CM:SHARED-HEADER START -->
 <header class="site-header">
+ <link rel="stylesheet" href="/assets/css/jornada.css">
+ <script>
+  document.documentElement.classList.add('has-nav');
+  try {
+    if (sessionStorage.getItem('cm:diagnostico:v1')) {
+      document.documentElement.classList.add('cm-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('cm-pending'));
+    }
+  } catch {}
+ </script>
  <div class="wrap studio-bar">
   <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
   <nav id="studio-nav" aria-label="Principal">
@@ -37,37 +49,44 @@
       </div>
     </div>
     <div class="about-location">
-      <!-- Contorno de domínio público, Natural Earth, Admin 0 Countries 1:110m. Projeção equiretangular. -->
-      <svg viewBox="0 0 580 522" role="img" aria-label="Passos, no sul de Minas Gerais, é a base da Custom Mind no Brasil.">
-        <defs>
-          <pattern id="dots" patternUnits="userSpaceOnUse" width="6" height="6">
-            <circle cx="3" cy="3" r="1.75" fill="white"/>
-          </pattern>
-          <mask id="dot-mask"><rect width="580" height="522" fill="url(#dots)"/></mask>
-          <radialGradient id="map-light" cx=".65" cy=".67" r=".69">
-            <stop stop-color="#fff"/>
-            <stop offset=".23" stop-color="#b897ff"/>
-            <stop offset=".6" stop-color="#9071f3"/>
-            <stop offset="1" stop-color="#315381"/>
-          </radialGradient>
-          <radialGradient id="map-halo">
-            <stop stop-color="#cfb5ff" stop-opacity=".82"/>
-            <stop offset="1" stop-color="#8150ff" stop-opacity="0"/>
-          </radialGradient>
-        </defs>
-        <g fill="none" stroke="#bdb1ec" stroke-opacity=".18">
-          <ellipse cx="288" cy="260" rx="272" ry="128" transform="rotate(-27 288 260)"/>
-          <ellipse cx="288" cy="260" rx="274" ry="126" transform="rotate(32 288 260)" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="2"/>
-        </g>
-        <path fill="url(#map-light)" mask="url(#dot-mask)" d="M308,493 304,487 309,481 303,473 293,466 281,458 276,459 264,450 256,451 273,434 286,423 294,418 304,411 304,402 298,395 292,397 295,390 296,383 296,376 292,374 288,376 283,376 282,371 281,360 278,356 270,353 265,356 253,353 254,337 250,330 254,328 253,321 256,316 258,306 255,299 249,295 247,291 249,284 226,283 221,269 225,269 225,264 222,260 222,254 215,250 207,250 202,247 194,244 190,240 176,238 163,227 164,219 163,214 164,205 148,207 142,212 131,217 129,220 123,221 114,220 107,222 101,220 102,202 92,209 82,209 77,202 69,202 72,197 65,189 60,178 63,176 63,171 71,168 69,161 72,157 73,151 87,143 97,141 98,139 109,140 115,107 115,102 113,95 108,90 108,82 115,80 117,81 117,76 110,75 110,68 134,68 138,64 141,68 143,75 145,73 152,80 161,79 164,75 173,72 178,70 179,65 188,62 187,59 177,58 175,51 176,43 170,40 172,38 181,40 191,43 194,40 203,38 216,34 221,29 219,26 225,25 228,28 227,33 231,35 234,41 230,45 228,55 231,61 232,67 240,72 246,73 247,71 251,70 256,68 260,65 267,66 270,65 276,66 277,64 275,62 276,58 281,59 287,58 294,60 299,63 303,60 305,60 307,64 313,63 317,58 321,49 328,38 332,38 335,44 342,65 348,67 349,76 340,86 343,89 365,91 365,103 374,95 389,99 409,107 415,114 413,120 427,117 450,123 468,123 486,133 501,146 511,150 521,150 525,154 529,169 531,176 526,196 520,204 503,221 496,234 487,245 484,245 481,254 481,276 478,295 477,303 473,307 471,323 459,339 457,351 447,357 444,364 431,364 412,368 404,374 390,377 376,387 366,399 364,408 366,414 364,426 361,432 353,439 340,460 329,470 321,475 315,487Z"/>
-        <g transform="translate(389 337)">
-          <circle r="71" fill="url(#map-halo)"/>
-          <circle r="15" fill="#5d279b" fill-opacity=".65" stroke="#f6efff" stroke-width=".9" class="about-pulse"/>
-          <circle r="6.5" fill="white"/>
-          <path d="M6 7l43 44h124" stroke="#c5acff" fill="none" stroke-width="1.3"/>
-          <text x="60" y="40" fill="#f6f1ff" font-family="Manrope, sans-serif" font-size="20" font-weight="650">Passos, MG</text>
-        </g>
-      </svg>
+      <div class="origin-stage">
+        <!-- Contorno de domínio público, Natural Earth, Admin 0 Countries 1:110m. Projeção equiretangular. -->
+        <svg viewBox="0 0 580 522" role="img" aria-label="Passos, no sul de Minas Gerais, é a base da Custom Mind no Brasil.">
+          <defs>
+            <pattern id="dots" patternUnits="userSpaceOnUse" width="6" height="6">
+              <circle cx="3" cy="3" r="1.75" fill="white"/>
+            </pattern>
+            <mask id="dot-mask"><rect width="580" height="522" fill="url(#dots)"/></mask>
+            <radialGradient id="map-light" cx=".65" cy=".67" r=".69">
+              <stop stop-color="#fff"/>
+              <stop offset=".23" stop-color="#b897ff"/>
+              <stop offset=".6" stop-color="#9071f3"/>
+              <stop offset="1" stop-color="#315381"/>
+            </radialGradient>
+            <radialGradient id="map-halo">
+              <stop stop-color="#cfb5ff" stop-opacity=".82"/>
+              <stop offset="1" stop-color="#8150ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <g fill="none" stroke="#bdb1ec" stroke-opacity=".18">
+            <ellipse cx="288" cy="260" rx="272" ry="128" transform="rotate(-27 288 260)"/>
+            <ellipse cx="288" cy="260" rx="274" ry="126" transform="rotate(32 288 260)" stroke-dasharray="1 6" stroke-linecap="round" stroke-width="2"/>
+          </g>
+          <path fill="url(#map-light)" mask="url(#dot-mask)" d="M308,493 304,487 309,481 303,473 293,466 281,458 276,459 264,450 256,451 273,434 286,423 294,418 304,411 304,402 298,395 292,397 295,390 296,383 296,376 292,374 288,376 283,376 282,371 281,360 278,356 270,353 265,356 253,353 254,337 250,330 254,328 253,321 256,316 258,306 255,299 249,295 247,291 249,284 226,283 221,269 225,269 225,264 222,260 222,254 215,250 207,250 202,247 194,244 190,240 176,238 163,227 164,219 163,214 164,205 148,207 142,212 131,217 129,220 123,221 114,220 107,222 101,220 102,202 92,209 82,209 77,202 69,202 72,197 65,189 60,178 63,176 63,171 71,168 69,161 72,157 73,151 87,143 97,141 98,139 109,140 115,107 115,102 113,95 108,90 108,82 115,80 117,81 117,76 110,75 110,68 134,68 138,64 141,68 143,75 145,73 152,80 161,79 164,75 173,72 178,70 179,65 188,62 187,59 177,58 175,51 176,43 170,40 172,38 181,40 191,43 194,40 203,38 216,34 221,29 219,26 225,25 228,28 227,33 231,35 234,41 230,45 228,55 231,61 232,67 240,72 246,73 247,71 251,70 256,68 260,65 267,66 270,65 276,66 277,64 275,62 276,58 281,59 287,58 294,60 299,63 303,60 305,60 307,64 313,63 317,58 321,49 328,38 332,38 335,44 342,65 348,67 349,76 340,86 343,89 365,91 365,103 374,95 389,99 409,107 415,114 413,120 427,117 450,123 468,123 486,133 501,146 511,150 521,150 525,154 529,169 531,176 526,196 520,204 503,221 496,234 487,245 484,245 481,254 481,276 478,295 477,303 473,307 471,323 459,339 457,351 447,357 444,364 431,364 412,368 404,374 390,377 376,387 366,399 364,408 366,414 364,426 361,432 353,439 340,460 329,470 321,475 315,487Z"/>
+          <g transform="translate(389 337)">
+            <circle r="71" fill="url(#map-halo)"/>
+            <circle r="15" fill="#5d279b" fill-opacity=".65" stroke="#f6efff" stroke-width=".9" class="about-pulse"/>
+            <circle r="6.5" fill="white"/>
+            <path d="M6 7l43 44h124" stroke="#c5acff" fill="none" stroke-width="1.3"/>
+            <text x="60" y="40" fill="#f6f1ff" font-family="Manrope, sans-serif" font-size="20" font-weight="650">Passos, MG</text>
+          </g>
+        </svg>
+      <canvas width="580" height="522" aria-hidden="true"></canvas>
+      </div>
+      <div class="origin-view" role="group" aria-label="Ilustração da Custom Mind" hidden>
+        <button type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>Passos, MG</button>
+        <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1C11 9 9 11 1 12c8 1 10 3 11 11 1-8 3-10 11-11C15 11 13 9 12 1Z"/></svg>Nossa marca</button>
+      </div>
     </div>
   </section>
   <section class="about-notes">
@@ -114,7 +133,8 @@
 </main>
 <!-- CM:SHARED-FOOTER START -->
 <footer class="site-footer">
- <script src="/assets/js/insights.js" defer></script>
+ <script src="/assets/js/insights.js?v=2" defer></script>
+ <script src="/assets/js/jornada.js" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
@@ -128,4 +148,5 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
+<script src="/assets/js/assinatura.js" defer></script>
 </body></html>

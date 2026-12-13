@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=3">
+<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=4">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Portfólio Custom Mind","url":"https://www.custommind.com.br/portfolio/","publisher":{"@type":"Organization","name":"Custom Mind","url":"https://www.custommind.com.br/"},"mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":1,"url":"https://www.custommind.com.br/portfolio/livia-lopes","name":"Lívia Lopes"},{"@type":"ListItem","position":2,"url":"https://www.custommind.com.br/portfolio/joias-leopoldina","name":"Joias Leopoldina"},{"@type":"ListItem","position":3,"url":"https://www.custommind.com.br/portfolio/auto-eletrica-avelar","name":"Auto Elétrica Avelar"},{"@type":"ListItem","position":4,"url":"https://www.custommind.com.br/portfolio/lb-fit","name":"LB Fit"},{"@type":"ListItem","position":5,"url":"https://www.custommind.com.br/portfolio/patricia-biagioni","name":"Patrícia Biagioni"},{"@type":"ListItem","position":6,"url":"https://www.custommind.com.br/portfolio/lara-biagioni","name":"Lara Biagioni"},{"@type":"ListItem","position":7,"url":"https://www.custommind.com.br/portfolio/caligulas-poker-live","name":"Caligulas Poker Live"},{"@type":"ListItem","position":8,"url":"https://www.custommind.com.br/portfolio/fernanda-lemos","name":"Fernanda Lemos"},{"@type":"ListItem","position":9,"url":"https://www.custommind.com.br/portfolio/jp-mix-crm","name":"JP Mix CRM"},{"@type":"ListItem","position":10,"url":"https://www.custommind.com.br/portfolio/caligulas-poker-manager","name":"Caligulas Poker Manager"},{"@type":"ListItem","position":11,"url":"https://www.custommind.com.br/portfolio/avaliacao-de-materiais","name":"Avaliação de materiais"},{"@type":"ListItem","position":12,"url":"https://www.custommind.com.br/portfolio/jade","name":"Jade"},{"@type":"ListItem","position":13,"url":"https://www.custommind.com.br/portfolio/zuri","name":"Zuri"},{"@type":"ListItem","position":14,"url":"https://www.custommind.com.br/portfolio/loja-inteligente","name":"Loja Inteligente"},{"@type":"ListItem","position":15,"url":"https://www.custommind.com.br/portfolio/macro-studio","name":"Custom Mind Macro Studio"},{"@type":"ListItem","position":16,"url":"https://www.custommind.com.br/portfolio/transcritor-wpp","name":"Transcritor WPP"},{"@type":"ListItem","position":17,"url":"https://www.custommind.com.br/portfolio/games-retro","name":"Games Retrô"},{"@type":"ListItem","position":18,"url":"https://www.custommind.com.br/portfolio/gerenciamento-de-empresa","name":"Gerenciamento de Empresa"},{"@type":"ListItem","position":19,"url":"https://www.custommind.com.br/portfolio/project-fit","name":"Project Fit"},{"@type":"ListItem","position":20,"url":"https://www.custommind.com.br/portfolio/violet","name":"Violet e API GPT"},{"@type":"ListItem","position":21,"url":"https://www.custommind.com.br/portfolio/dnd-manager","name":"D&D Manager"},{"@type":"ListItem","position":22,"url":"https://www.custommind.com.br/portfolio/editor-violet","name":"Editor Violet"},{"@type":"ListItem","position":23,"url":"https://www.custommind.com.br/portfolio/siga","name":"SIGA · Gestão rural"},{"@type":"ListItem","position":24,"url":"https://www.custommind.com.br/portfolio/restaurant-system","name":"Restaurant System"},{"@type":"ListItem","position":25,"url":"https://www.custommind.com.br/portfolio/bluepen-imoveis","name":"BluePen Imóveis"},{"@type":"ListItem","position":26,"url":"https://www.custommind.com.br/portfolio/followcheck","name":"InstaCheck / FollowCheck"},{"@type":"ListItem","position":27,"url":"https://www.custommind.com.br/portfolio/hytale-automator","name":"Hytale Automator"},{"@type":"ListItem","position":28,"url":"https://www.custommind.com.br/portfolio/agentic-sdlc","name":"Agentic SDLC Reference"},{"@type":"ListItem","position":29,"url":"https://www.custommind.com.br/portfolio/painel-de-ganhos","name":"Painel de ganhos"},{"@type":"ListItem","position":30,"url":"https://www.custommind.com.br/portfolio/bolao-copa-2026","name":"Bolão da Copa"},{"@type":"ListItem","position":31,"url":"https://www.custommind.com.br/portfolio/portal-de-servicos","name":"Portal de serviços"}]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.custommind.com.br/"},{"@type":"ListItem","position":2,"name":"Portfólio","item":"https://www.custommind.com.br/portfolio/"}]}]}</script>
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head>
@@ -29,6 +29,16 @@
 <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <!-- CM:SHARED-HEADER START -->
 <header class="site-header">
+ <link rel="stylesheet" href="/assets/css/jornada.css">
+ <script>
+  document.documentElement.classList.add('has-nav');
+  try {
+    if (sessionStorage.getItem('cm:diagnostico:v1')) {
+      document.documentElement.classList.add('cm-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('cm-pending'));
+    }
+  } catch {}
+ </script>
  <div class="wrap studio-bar">
   <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
   <nav id="studio-nav" aria-label="Principal">
@@ -335,7 +345,8 @@
 </section>
 <!-- CM:SHARED-FOOTER START -->
 <footer class="site-footer">
- <script src="/assets/js/insights.js" defer></script>
+ <script src="/assets/js/insights.js?v=2" defer></script>
+ <script src="/assets/js/jornada.js" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
@@ -349,6 +360,6 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/portfolio.js?v=2" defer></script>
+<script src="/assets/js/portfolio.js?v=3" defer></script>
 </body>
 </html>

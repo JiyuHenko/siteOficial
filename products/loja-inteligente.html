@@ -5,13 +5,25 @@
 <title>Loja Inteligente | Sistema de gestão modular</title><meta name="description" content="Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido."><link rel="canonical" href="https://www.custommind.com.br/products/loja-inteligente">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Loja Inteligente | Sistema de gestão modular"><meta property="og:description" content="Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido."><meta property="og:url" content="https://www.custommind.com.br/products/loja-inteligente"><meta property="og:image" content="https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Loja Inteligente | Sistema de gestão modular"><meta name="twitter:description" content="Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp">
-<link rel="icon" href="../assets/img/favicon-32.png" type="image/png"><link rel="stylesheet" href="/assets/css/studio.css">
+<link rel="icon" href="../assets/img/favicon-32.png" type="image/png"><link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/studio.css">
 <link rel="stylesheet" href="/assets/css/products.css?v=3">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.custommind.com.br/"},{"@type":"ListItem","position":2,"name":"Soluções","item":"https://www.custommind.com.br/solucoes"},{"@type":"ListItem","position":3,"name":"Loja Inteligente","item":"https://www.custommind.com.br/products/loja-inteligente"}]},{"@type":"SoftwareApplication","name":"Loja Inteligente","url":"https://www.custommind.com.br/products/loja-inteligente","description":"Registre a venda uma vez. A Loja Inteligente dá baixa nas peças vendidas e atualiza o caixa no mesmo pedido.","applicationCategory":"BusinessApplication","operatingSystem":"Web","image":"https://www.custommind.com.br/assets/img/products/loja-inteligente/cover.webp","featureList":["Vendas e pedidos","Controle de estoque","Visão financeira","Cadastro e histórico de clientes","Módulos e regras sob medida"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Preciso começar com todos os módulos?","acceptedAnswer":{"@type":"Answer","text":"Não. Podemos começar pela rotina mais urgente da loja, como pedidos e estoque, e incluir os outros módulos por etapas."}},{"@type":"Question","name":"Dá para incluir regras específicas da loja?","acceptedAnswer":{"@type":"Answer","text":"Sim. Na definição do projeto, mapeamos etapas do pedido, permissões e formas de conferência com a equipe que opera a loja."}},{"@type":"Question","name":"Consigo conectar meu sistema atual?","acceptedAnswer":{"@type":"Answer","text":"A integração depende dos dados disponíveis e dos recursos da outra plataforma. Avaliamos a documentação e o acesso antes de definir o escopo."}},{"@type":"Question","name":"O que dá para acompanhar além do caixa?","acceptedAnswer":{"@type":"Answer","text":"Conforme os módulos escolhidos, a equipe pode acompanhar clientes, pedidos, movimentações de estoque e indicadores financeiros."}}]}]}</script>
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head><body class="product-page product-detail store-theme"><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <!-- CM:SHARED-HEADER START -->
 <header class="site-header">
+ <link rel="stylesheet" href="/assets/css/jornada.css">
+ <script>
+  document.documentElement.classList.add('has-nav');
+  try {
+    if (sessionStorage.getItem('cm:diagnostico:v1')) {
+      document.documentElement.classList.add('cm-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('cm-pending'));
+    }
+  } catch {}
+ </script>
  <div class="wrap studio-bar">
   <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
   <nav id="studio-nav" aria-label="Principal">
@@ -51,13 +63,13 @@
     <div class="lab-top"><span>Venda no balcão</span><button data-reset>Recomeçar ↺</button></div>
    <div class="shelf">
     <div class="item">
-     <svg viewBox="0 0 48 48" aria-hidden="true"><g id="shirt"><path d="M17 6c2 7 12 7 14 0l12 7-5 10-5-3v22H15V20l-5 3-5-10Z"/><path d="M17 6c-1 12 15 12 14 0M15 37h18"/></g></svg>
-     <div>Camiseta <small>R$ 80,00 · <span data-stock>8</span> em estoque</small></div>
+     <svg viewBox="0 0 48 48" aria-hidden="true"><path id="piece-a" d="M17 6c2 7 12 7 14 0l12 7-5 10-5-3v22H15V20l-5 3-5-10ZM17 6c-1 12 15 12 14 0M15 37h18"/></svg>
+     <div><span data-item>Camiseta</span> <small><span data-price>R$ 80,00</span> · <span data-stock>8</span> em estoque</small></div>
      <div class="counter"><button aria-label="Tirar uma camiseta">−</button><output aria-label="Camisetas">1</output><button aria-label="Incluir uma camiseta">+</button></div>
     </div>
     <div class="item">
-     <svg viewBox="0 0 48 48" aria-hidden="true"><path id="cap" d="M5 29V24a17 17 0 0 1 34 0v4l5 6c-6 4-12 1-18-1L5 29Zm17-22c-6 6-7 15-6 24m2 0 21-3M21 5h3"/></svg>
-     <div>Boné <small>R$ 50,00 · <span data-stock>5</span> em estoque</small></div>
+     <svg viewBox="0 0 48 48" aria-hidden="true"><path id="piece-b" d="M5 29V24a17 17 0 0 1 34 0v4l5 6c-6 4-12 1-18-1L5 29Zm17-22c-6 6-7 15-6 24m2 0 21-3M21 5h3"/></svg>
+     <div><span data-item>Boné</span> <small><span data-price>R$ 50,00</span> · <span data-stock>5</span> em estoque</small></div>
      <div class="counter"><button aria-label="Tirar um boné">−</button><output aria-label="Bonés">0</output><button aria-label="Incluir um boné">+</button></div>
     </div>
    </div>
@@ -75,8 +87,8 @@
      <path d="M113 37 122 30H178L187 37 150 62Z" fill="#2c66a9" stroke="#3978b9"/>
      <path d="M132 36V29a18 18 0 0 1 36 0v7" stroke="url(#rim)" stroke-width="5"/>
      <g stroke-width="1.8" stroke="currentColor" fill="white">
-      <g transform="translate(14 38)"><use href="#shirt" class="piece"/></g>
-      <g transform="translate(238 38)"><use href="#cap" class="piece"/></g>
+      <g transform="translate(14 38)"><use href="#piece-a" class="piece"/></g>
+      <g transform="translate(238 38)"><use href="#piece-b" class="piece"/></g>
      </g>
      <g class="bag">
       <path d="M113 37H187L194 91Q195 97 189 97H111Q105 97 106 91Z" fill="url(#glass)" stroke="#3068b3"/>
@@ -129,7 +141,8 @@
 </main>
 <!-- CM:SHARED-FOOTER START -->
 <footer class="site-footer">
- <script src="/assets/js/insights.js" defer></script>
+ <script src="/assets/js/insights.js?v=2" defer></script>
+ <script src="/assets/js/jornada.js" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
@@ -143,4 +156,4 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/products.js?v=3" defer></script></body></html>
+<script src="/assets/js/products.js?v=4" defer></script></body></html>

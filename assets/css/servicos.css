@@ -168,3 +168,51 @@ html:not(.has-nav) .sv-hero { display:block; min-height:0 }
   .sv-last { gap:24px }
   .sv-last h2 { font-size:11.3vw }
 }
+
+/* As três etapas descrevem o mesmo exemplo que a ilustração acompanha. */
+.sv-flow { aspect-ratio:auto; align-self:center }
+.sv-figure { position:relative; aspect-ratio:640/500 }
+.sv-flow::before { bottom:0; pointer-events:none }
+.sv-flow canvas { pointer-events:none }
+.sv-motion {
+  position:absolute; right:7%; bottom:4%; z-index:1; border:1px solid #ffffff4d;
+  width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  background:#10101c75; color:#e6e2f7
+}
+.sv-motion svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:2 }
+.sv-motion.paused path:first-child,.sv-motion:not(.paused) path:last-child { display:none }
+.sv-motion:hover { background:#ffffff1b }
+.has-nav .sv-legend[hidden] { display:block!important; visibility:hidden }
+.sv-legend { position:relative; text-align:center; padding-inline:5% }
+.sv-stages { display:flex; gap:clamp(12px,2.25vw,42px); justify-content:center }
+.sv-stages button {
+  display:flex; align-items:center; gap:9px; min-height:44px; color:#b5b4c8; position:relative;
+  font-weight:650; letter-spacing:-.015em; font-size:clamp(13px,1.1vw,17px);
+  transition:color .25s
+}
+.sv-stages button::before { content:''; border:1px solid #89839b; width:8px; height:8px; border-radius:50% }
+.sv-stages button[aria-pressed=true],.sv-stages button:hover { color:white }
+.sv-stages button[aria-pressed=true]::before {
+  border-color:#e3f5ff; background:#e3f5ff; box-shadow:0 0 10px 1px #9284ff, 0 0 0 4px #968aff35
+}
+.sv #sv-caption { font-size:clamp(14px,1.03vw,17px); line-height:1.5; min-height:3em; text-wrap:balance }
+@media(min-width:871px) {
+  .sv-hero:has(.sv-flow) { padding-block:clamp(22px,3.4vw,72px) clamp(56px,5vw,105px) }
+  .sv-hero:has(.sv-flow) .sv-intro { padding-bottom:2vw }
+}
+@media(max-width:870px) {
+  .sv-flow { margin-bottom:36px }
+  .sv-legend { padding-inline:0 }
+  .sv-motion { right:0; bottom:2% }
+}
+@media(max-width:560px) {
+  .sv-flow { width:min(100%,390px); margin-bottom:30px }
+  .sv-motion { width:38px; height:38px }
+  .sv-stages { gap:0; justify-content:space-evenly }
+  .sv-stages button { font-size:13px; gap:7px }
+  .sv #sv-caption { font-size:13px }
+}
+@media(max-width:359px) {
+  .sv-stages button { font-size:12px }
+  .sv-stages button::before { width:6px; height:6px }
+}

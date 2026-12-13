@@ -77,3 +77,52 @@
   });
   scene.addEventListener('lostpointercapture', () => { start = null; });
 })();
+
+(() => {
+  const preview = document.querySelector('.fp-preview');
+  if (!preview) return;
+  const devices = preview.querySelector('.fp-devices');
+  const images = [...devices.querySelectorAll('img')];
+  const stops = preview.querySelector('.fp-stops');
+  const buttons = [...stops.querySelectorAll('button')];
+  const label = devices.getAttribute('aria-label').replace(/^Abertura/, '');
+  let index = 0;
+  function select(i) {
+    index = i;
+    for (const img of images) img.style.setProperty('--offset', img.dataset.offsets.split(' ')[i]);
+    buttons.forEach((button, j) => button.setAttribute('aria-pressed', String(j === i)));
+    devices.setAttribute('aria-label', buttons[i].lastChild.textContent + label);
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => select(i)));
+  stops.hidden = false;
+  function move(delta, focus) {
+    const next = buttons[(index + buttons.length + delta) % buttons.length];
+    if (focus) next.focus({preventScroll:true});
+    next.click();
+  }
+  stops.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1, true);
+  });
+  let drag;
+  devices.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    devices.setPointerCapture(event.pointerId);
+    drag = event;
+  });
+  devices.addEventListener('lostpointercapture', () => { drag = null; });
+  devices.addEventListener('pointerup', event => {
+    if (event.pointerId !== drag?.pointerId) return;
+    const dx = event.clientX - drag.clientX;
+    if (Math.abs(dx) > Math.max(32, 1.4 * Math.abs(event.clientY - drag.clientY))) move(dx < 0 ? 1 : -1, false);
+  });
+  if (!('IntersectionObserver' in window)) return;
+  preview.classList.add('waiting');
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    preview.classList.replace('waiting','in-view');
+    observer.disconnect();
+  }, {threshold: .15}).observe(preview);
+})();

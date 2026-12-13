@@ -10,6 +10,12 @@ Edite `.harness/site/portfolio-content.json`. Cada projeto define contexto, part
 
 A lista `tours` em `scripts/sync-portfolio.mjs` define as imagens e legendas de cada galeria. Use fotografias e artes aprovadas do próprio projeto. A simulação do JP Mix CRM usa valores fictícios, calculados em `ledger` e identificados na página. Ao editar, confira o endereço `#percurso`, as setas do teclado, o gesto lateral e a volta da última etapa à primeira. Teste os dois temas do CRM.
 
+## Comparação de telas
+
+A seção `#telas` compara capturas das páginas públicas em `/clientes/` em três pontos. Para atualizar um perfil, capture a página depois que as fontes e imagens carregarem, com janelas de 1280 × 800 e 390 × 844 pixels. Registre as posições verticais dos três trechos em `screens`, em `scripts/sync-portfolio.mjs`. Confira a cor, as legendas e o destino de “Abrir página completa”.
+
+Salve as duas imagens em WebP em `assets/img/portfolio/telas/<slug>-desktop.webp` e `<slug>-celular.webp`. Cada captura deve ir do topo da página até o fim da última janela. O gerador calcula os percentuais de deslocamento a partir da terceira posição somada à altura da janela. Depois de gerar o HTML, confira os três recortes em ambos os dispositivos, com toque e setas do teclado. Preserve os temas e canais dos perfis originais.
+
 ## Adicionar um trabalho
 
 1. Confirme com o responsável a participação da Custom Mind, o conteúdo e a autorização para expor publicamente o trabalho antes de adicioná-lo ao material público. Registre as fontes aprovadas em `docs/portfolio-evidence.md`. Inventários, candidatos e anotações ainda não aprovados ficam fora do repositório público. Identifique projetos próprios e mantenha os créditos de terceiros.

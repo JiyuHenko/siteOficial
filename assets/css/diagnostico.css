@@ -1,4 +1,5 @@
 .page { overflow:clip }
+html.cm-pending .guide:has(#survey[hidden]) { min-height:100svh }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 .preset { position:absolute; top:0 }
 .guide {
@@ -100,6 +101,7 @@ canvas:active { cursor:grabbing }
   #plano-contato .studio-btn { padding:10px 14px; gap:8px; font-size:14px }
 }
 @media(max-width:900px) {
+  .has-nav .guide:has(#survey[hidden]) { min-height:660px }
   .guide { min-height:auto; display:block; padding-block:52px 72px; max-width:660px }
   .portrait { width:36%; top:0; height:242px }
   .scene { height:106%; left:53% }
@@ -146,4 +148,18 @@ canvas:active { cursor:grabbing }
 @media(forced-colors:active) {
   #answers span { display:none }
   #answers input { position:static; opacity:1; width:18px; height:18px }
+}
+.adapt {
+  display:flex; align-items:start; gap:14px; padding:15px 18px; margin-block:22px;
+  border:1px solid #a989ff63; border-radius:14px; background:#16131f; cursor:pointer;
+}
+.adapt:has(input:checked) { background:#201831; border-color:#ba9fff }
+.adapt input { margin:3px 0 0; flex:none; width:19px; height:19px; accent-color:#cbb3ff; cursor:pointer }
+.adapt strong { font-size:16px; letter-spacing:-.025em; font-weight:680 }
+.adapt small { display:block; color:#c6c2d4; font-size:14px; line-height:1.5; margin-top:4px }
+#result .references { margin-top:18px }
+@media(max-width:620px) {
+  .adapt { padding:13px; gap:10px }
+  .adapt small { font-size:13px }
+  .adapt strong { font-size:15px }
 }

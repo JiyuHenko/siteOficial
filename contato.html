@@ -6,12 +6,24 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Contato | Custom Mind Software Solutions"><meta property="og:description" content="Fale com a Custom Mind sobre sites, sistemas, automações e inteligência artificial sob medida."><meta property="og:url" content="https://www.custommind.com.br/contato"><meta property="og:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Contato | Custom Mind Software Solutions"><meta name="twitter:description" content="Fale com a Custom Mind sobre sites, sistemas, automações e inteligência artificial sob medida."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
+<link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/institucional.css?v=2">
+<link rel="stylesheet" href="/assets/css/institucional.css?v=3">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 <!-- CM:SHARED-HEADER START -->
 <header class="site-header">
+ <link rel="stylesheet" href="/assets/css/jornada.css">
+ <script>
+  document.documentElement.classList.add('has-nav');
+  try {
+    if (sessionStorage.getItem('cm:diagnostico:v1')) {
+      document.documentElement.classList.add('cm-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('cm-pending'));
+    }
+  } catch {}
+ </script>
  <div class="wrap studio-bar">
   <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
   <nav id="studio-nav" aria-label="Principal">
@@ -37,8 +49,9 @@
     </div>
     <h1>Vamos<br> <em>conversar?</em></h1>
     <p class="inst-lead">O que você gostaria de mudar na sua empresa? Um exemplo do dia a dia ajuda a gente a entender por onde começar.</p>
+    <canvas class="reach-flight" width="460" height="130" aria-hidden="true"></canvas>
   </div>
-  <form class="reach-compose" action="https://wa.me/5511923734039" method="get" target="_blank" rel="noopener noreferrer" aria-labelledby="compose-title">
+  <form class="reach-compose" autocomplete="off" action="https://wa.me/5511923734039" method="get" target="_blank" rel="noopener noreferrer" aria-labelledby="compose-title">
     <h2 id="compose-title">Mensagem pelo WhatsApp</h2>
     <fieldset hidden disabled>
       <legend>Sobre o que você quer falar?</legend>
@@ -72,7 +85,8 @@
 </main>
 <!-- CM:SHARED-FOOTER START -->
 <footer class="site-footer">
- <script src="/assets/js/insights.js" defer></script>
+ <script src="/assets/js/insights.js?v=2" defer></script>
+ <script src="/assets/js/jornada.js" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
@@ -86,5 +100,6 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/institucional.js?v=2" defer></script>
+<script src="/assets/js/institucional.js?v=3" defer></script>
+<script src="/assets/js/assinatura.js" defer></script>
 </body></html>
