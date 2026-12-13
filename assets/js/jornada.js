@@ -72,6 +72,7 @@
     },
     agenda: {
       title: ['Do pedido', 'à confirmação.'],
+      demo: ['Agenda interativa', '/labs-agenda#agenda'],
       step: 'Desenhe o percurso de um pedido de horário. Defina quem consulta a disponibilidade, confirma a reserva e cuida de uma remarcação.',
       solution: ['Automação', '/automacao'],
     },
@@ -122,7 +123,6 @@
       if (retail) demo = plans.vendas.demo;
       if (sector !== 'alimentos') example = ['JP Mix CRM', '/portfolio/jp-mix-crm'];
     }
-    if (priority === 'agenda' && channel === 'whats') demo = plans.atender.demo;
     if (priority === 'atender' && sector === 'outro') {
       example = ['Transcritor WPP', '/portfolio/transcritor-wpp'];
     }
@@ -132,7 +132,7 @@
     if (sector === 'saude' && ['atrair','agenda'].includes(priority)) {
       solution = ['Site para saúde', '/sites-para-profissionais-de-saude'];
       action = 'Mostre as modalidades de consulta e como pedir um horário. Combine com a recepção quem confirma o agendamento, sem solicitar dados clínicos pelo site.';
-      demo = null;
+      if (priority === 'atrair') demo = null;
     } else if (sector === 'comercio' && ['vendas','atrair'].includes(priority)) {
       solution = ['Comércio e varejo', '/tecnologia-para-comercio'];
     }
@@ -252,7 +252,7 @@
       </div>`;
     panel.querySelector('.cm-goal span').textContent = p.area;
     panel.querySelector('.cm-goal strong').textContent = p.foco;
-    for (const [kind, item] of [['servico',p.solution],['produto',p.demo],['projeto',p.example],['contato',['Conversar', '/contato']]]) {
+    for (const [kind, item] of [['servico',p.solution],[p.demo?.[1].startsWith('/labs') ? 'labs' : 'produto',p.demo],['projeto',p.example],['contato',['Conversar', '/contato']]]) {
       if (!item || path === item[1].split('#')[0]) continue;
       const link = document.createElement('a');
       link.href = item[1];

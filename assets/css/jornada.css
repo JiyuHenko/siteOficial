@@ -62,3 +62,19 @@ body:has(.guide) .site-header::after { display:none }
   .cm-tools>* { font-size:12px }
 }
 @media(max-width:365px) { .cm-goal svg { display:none } }
+
+/* O guia abre só quando solicitado, sem cobrir o conteúdo enquanto se navega. */
+.site-header [data-abrir-jade],#faq [data-abrir-jade] { display:inline-flex; align-items:center; gap:6px; color:#96ebd3; min-height:44px; font:inherit; background:transparent; padding:0; border:0; cursor:pointer }
+[data-abrir-jade] svg { stroke:currentColor; stroke-width:1.7; fill:none; stroke-linejoin:round; stroke-linecap:round; width:17px; height:17px }
+#faq [data-abrir-jade] { margin-top:24px; gap:10px; font-size:15px; font-weight:650; border-bottom:1px solid #90e9d378 }
+.site-header [data-abrir-jade]:hover,#faq [data-abrir-jade]:hover { color:#d2fff3 }
+[data-abrir-jade][hidden] { display:none!important }
+@media(min-width:901px) and (max-width:1120px) {
+  #nav,#studio-nav { gap:clamp(14px,calc(6vw - 40px),24px) }
+}
+@media(max-width:900px) {
+  .site-header [data-abrir-jade] { padding:13px 18px }
+}
+@media(max-width:700px) {
+  #studio-nav [data-abrir-jade] { padding:12px 16px }
+}

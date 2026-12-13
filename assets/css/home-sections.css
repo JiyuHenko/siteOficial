@@ -642,3 +642,5 @@
   .labs-call span:last-child { min-height:44px }
   .labs-call small { font-size:10px; letter-spacing:.1em }
 }
+.lab-shelf .labs-call+.labs-call { margin-top:0; border-top:0 }
+.lab-shelf .labs-call+.labs-call :is(small,em,svg) { color:#ffcdb7 }

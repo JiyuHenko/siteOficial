@@ -33,17 +33,23 @@
     form.closest('.reach').dataset.topic = slug;
     // Troca só a parte sugerida. Um texto reescrito livremente continua como o visitante deixou.
     const text = message.value;
-    const labOrder = !manualTopic && location.hash === '#pedido';
-    const generic = labOrder
-      ? 'Olá, Custom Mind! Testei a simulação do Labs e quero conectar o atendimento, as reservas e o caixa do meu negócio.'
-      : 'Olá, Custom Mind! ' + option.value;
-    if (labOrder) prompt.textContent = 'Como um pedido chega à sua equipe? Conte como vocês reservam os produtos e conferem o pagamento.';
     const profile = window.CMJornada?.perfil();
+    const labOrder = !manualTopic && location.hash === '#pedido';
+    const labAgenda = !manualTopic && (location.hash === '#agenda' ||
+      (!location.hash && profile?.prioridade === 'agenda'));
+    let generic = 'Olá, Custom Mind! ' + option.value;
+    if (labOrder) {
+      generic = 'Olá, Custom Mind! Testei a simulação do Labs e quero conectar o atendimento, as reservas e o caixa do meu negócio.';
+      prompt.textContent = 'Como um pedido chega à sua equipe? Conte como vocês reservam os produtos e conferem o pagamento.';
+    } else if (labAgenda) {
+      generic = 'Olá, Custom Mind! Quero organizar as confirmações, remarcações e a lista de espera da minha agenda.';
+      prompt.textContent = 'Quem confirma os horários hoje? Conte como a equipe lida com remarcações, sem incluir dados de clientes.';
+    }
     let intro = generic;
     if (profile) {
       const area = profile.setor === 'outro' ? '' : ' Trabalho com ' + profile.area.toLowerCase() + '.';
       intro += area + ' Atendemos principalmente ' + window.CMJornada.sources[profile.canal] +
-        ' e nossa prioridade é ' + profile.foco.toLowerCase() + '.';
+        (manualTopic || location.hash || labAgenda ? '.' : ' e nossa prioridade é ' + profile.foco.toLowerCase() + '.');
     }
     const contact = new URL(defaultContact);
     contact.searchParams.set('text', generic);
@@ -69,8 +75,10 @@
     const recommendation = profile?.demo?.[1].split('/').pop().split('#')[0];
     const slug = topic === 'pedido' ? 'loja-inteligente' : Object.hasOwn(questions, topic) ? topic : recommendation;
     const priority = { atrair:0, vendas:1, integrar:2, agenda:2, atender:3 };
-    const option = slug ? topics.querySelector(`[data-product="${slug}"]`) :
-      profile ? topics.querySelectorAll('input')[priority[profile.prioridade]] : topics.querySelector('input:default');
+    let option = topics.querySelector('input:default');
+    if (topic === 'agenda') option = topics.querySelectorAll('input')[priority.agenda];
+    else if (Object.hasOwn(questions, slug)) option = topics.querySelector(`[data-product="${slug}"]`);
+    else if (profile) option = topics.querySelectorAll('input')[priority[profile.prioridade]];
     option.checked = true;
     changeTopic(option);
   }

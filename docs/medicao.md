@@ -18,6 +18,8 @@ O envio de um formulário para abrir o WhatsApp pode acionar a conversão de for
 | `cm_demo_inicio` | Abertura da simulação na home ou primeira interação no simulador da página do produto | Uma vez por produto a cada carregamento. Inclui abertura por link direto na home. |
 | `cm_demo_conclusao` | Primeira resposta aprovada ou escrita e confirmada, venda simulada ou seleção da Zuri aprovada | Conta a primeira conclusão por produto na página. Desfazer, reiniciar ou trocar de exemplo não gera nova conclusão. |
 | `cm_labs_etapa` | Etapa realizada em `/labs` | 1 para pedido confirmado, 2 para venda registrada, 3 para estorno e 4 para resumo pronto. Cada etapa conta no máximo uma vez por carregamento. |
+| `cm_agenda_etapa` | Etapa realizada em `/labs-agenda` | 1 para horário proposto, 2 para confirmação, 3 para remarcação confirmada, 4 para cancelamento e 5 para vaga ocupada por outra pessoa da lista de espera. Cada etapa conta no máximo uma vez por carregamento. |
+| `cm_guia_aberto` | Abertura do guia da Jade | A origem é a seção do site em que o guia abriu. As respostas intermediárias não geram eventos da Custom Mind. |
 | `cm_jornada_clique` | Clique em uma sugestão identificada por `data-jornada-link` | Identifica a categoria do destino. Um clique não comprova o carregamento da página de destino. |
 | `cm_desempenho` | Primeiro momento em que a página é ocultada ou deixada, nos navegadores compatíveis | Uma amostra das métricas disponíveis durante a primeira exibição. |
 | `cm_portfolio_tela` | Escolha de um recorte em uma comparação das telas | O número do botão vai em `cm_etapa` de 1 a 3. |
@@ -29,12 +31,12 @@ Todos os eventos têm quatro parâmetros comuns. Cada disparo redefine os valore
 
 - `cm_origem` identifica a área do site. Os valores são `inicio`, `vitrine`, `produto`, `diagnostico`, `portfolio`, `contato`, `labs`, `servicos` e `institucional`. Na home, a simulação conserva a área em que foi aberta pela primeira vez, mesmo se for concluída em outra área.
 - `cm_produto` indica o contexto de produto. Pode ser `jade`, `loja-inteligente`, `zuri` ou `geral`. No contato, a intenção considera o assunto selecionado naquele momento.
-- `cm_etapa` vai de 1 a 6 no diagnóstico e de 1 a 4 no Labs. Em `cm_whatsapp_intencao`, o valor 6 identifica o formulário com o resumo do resultado. Em `cm_portfolio_tela`, indica a posição escolhida de 1 a 3. Atalhos genéricos e demais eventos usam 0.
+- `cm_etapa` vai de 1 a 6 no diagnóstico, de 1 a 4 no experimento de pedidos e de 1 a 5 no de agenda. Em `cm_whatsapp_intencao`, o valor 6 identifica o formulário com o resumo do resultado. Em `cm_portfolio_tela`, indica a posição escolhida de 1 a 3. Atalhos genéricos e demais eventos usam 0.
 - `cm_direcao` vale `anterior` ou `proximo` nos botões de percurso e `nenhuma` nos demais eventos.
 
 Os campos adicionais são específicos do evento. Leia-os apenas no disparo correspondente, pois o GTM pode reter o último valor de cada variável na página.
 
-- Apenas `cm_jornada_clique` acrescenta `cm_destino`, limitado a `servico`, `produto`, `projeto`, `contato` e `resultado`. O link pode conter elementos internos, como ícones. Valores desconhecidos são ignorados. A medição não acessa o perfil do diagnóstico.
+- Apenas `cm_jornada_clique` acrescenta `cm_destino`, limitado a `servico`, `produto`, `projeto`, `contato`, `resultado` e `labs`. O link pode conter elementos internos, como ícones. Valores desconhecidos são ignorados. A medição não acessa o perfil do diagnóstico.
 - Apenas `cm_desempenho` acrescenta `cm_lcp_ms` e `cm_cls`. Um campo sem medição recebe `null`. Descarte esses campos ao enviar dados para o destino e preserve valores observados iguais a zero.
 
 ## Como analisar
@@ -42,6 +44,10 @@ Os campos adicionais são específicos do evento. Leia-os apenas no disparo corr
 Para localizar uma possível desistência, compare quantas vezes cada etapa apareceu em relação à anterior no mesmo período e dispositivo. A maior queda sugere onde investigar. Não há evento de saída nem registro da resposta escolhida. Uma recarga inicia outra contagem.
 
 Para avaliar as demonstrações, divida as conclusões pelos inícios do mesmo produto e origem. Separe a home, onde abrir a simulação já conta, das páginas de produto, que exigem uma interação. Para analisar a passagem do resultado ao WhatsApp, filtre as intenções por `cm_origem = diagnostico` e `cm_etapa = 6`. Como cliques podem se repetir, use um funil de etapas ordenadas por sessão na ferramenta de análise se quiser medir a proporção de sessões que avançaram.
+
+Os dois experimentos usam `cm_origem = labs`. Separe os relatórios por nome de evento. Uma confirmação na agenda pode terminar sem remarcação ou cancelamento. A etapa 5 mede a ocupação de uma vaga na simulação. Nenhum evento envia data, horário, setor ou dados de uma pessoa.
+
+Para avaliar o guia da Jade, compare os cliques de saída em `cm_jornada_clique` com `cm_origem = guia` e as aberturas em `cm_guia_aberto`. Esse valor de origem é exclusivo dos links do guia. A relação indica uso dos atalhos, sem identificar visitantes únicos ou vendas.
 
 Compare os cliques em sugestões por `cm_origem` e `cm_destino` para ver quais caminhos as pessoas escolhem. Aberturas e cliques podem se repetir. O evento de sugestão não inclui setor, respostas, URL ou nome de cliente.
 
@@ -65,7 +71,7 @@ read -r -p 'ID de medição do fluxo de teste do GA4: ' GA4_ID
 node scripts/gerar-gtm.mjs "$GA4_ID" > ../custom-mind-gtm.json
 ```
 
-O arquivo contém seis tags de evento GA4 pausadas, cada uma com seu acionador. Há um grupo para navegação e contato, um para Labs, um para sugestões e três mutuamente exclusivos para desempenho. Eles separam LCP e CLS disponíveis em conjunto ou isoladamente. O valor zero é válido. Os filtros aceitam nomes de eventos e categorias conhecidos, o domínio oficial e as rotas de `.harness/site/site-content.json`, exceto perfis individuais de clientes. Gere outra versão ao adicionar páginas ou eventos. Para testar em outro domínio, revise os filtros e o valor de `page_location` em uma cópia de teste.
+O arquivo contém sete tags de evento GA4 pausadas, cada uma com seu acionador. Há um grupo para navegação e contato, um para pedidos no Labs, outro para a agenda no Labs, um para sugestões e três mutuamente exclusivos para desempenho. Eles separam LCP e CLS disponíveis em conjunto ou isoladamente. O valor zero é válido. Os filtros aceitam nomes de eventos e categorias conhecidos, o domínio oficial e as rotas de `.harness/site/site-content.json`, exceto perfis individuais de clientes. Gere outra versão ao adicionar páginas ou eventos. Para testar em outro domínio, revise os filtros e o valor de `page_location` em uma cópia de teste.
 
 ### Preparação e consentimento
 
@@ -81,7 +87,9 @@ Despause as novas tags somente no espaço de teste, sem publicar. Abra **Visuali
 
 - Complete uma demonstração e reinicie. Deve haver um início e uma conclusão.
 - Avance e volte no diagnóstico, confira as etapas de 1 a 6 e abra uma sugestão. Só o evento de sugestão deve incluir `cm_destino`.
-- No Labs, registre uma venda, faça um estorno e gere o resumo. Cada etapa realizada deve aparecer uma única vez, sem detalhes do pedido.
+- Abra uma sugestão marcada com `data-jornada-link="labs"`. Confira se o evento `cm_jornada_clique` registra `cm_destino = labs`.
+- Em `/labs`, registre uma venda, faça um estorno e gere o resumo. Só `cm_labs_etapa` deve registrar o avanço desse experimento.
+- Em `/labs-agenda`, proponha um horário, confirme, remarque, cancele e ocupe a vaga com a lista de espera. Confira as cinco etapas em `cm_agenda_etapa`. Em ambos os experimentos, cada etapa realizada deve aparecer uma única vez por carregamento, sem detalhes das simulações.
 - Troque de aba após carregar a página. Deve disparar no máximo uma tag de desempenho, com as métricas disponíveis.
 - Confira os parâmetros das requisições. O rascunho define `page_location` apenas com o domínio e o caminho permitido e define `page_referrer` vazio. Verifique se nenhuma outra tag ou recurso automático envia parâmetros de consulta, fragmentos, URLs de WhatsApp ou campos digitados.
 

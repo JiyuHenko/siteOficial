@@ -54,7 +54,11 @@ O experimento em `/labs` acompanha uma reserva desde a resposta da Jade até o c
 
 Teste as cinco opções de negócio, um pedido acima do estoque, o cancelamento de uma reserva e a devolução após a venda. O saldo só muda no pagamento e no estorno. Verifique também o cenário escolhido pelo diagnóstico, a desativação e a volta do histórico. O desenho da encomenda em `assets/js/labs-scene.js` tem uma captura estática em `assets/img/labs-pedido.webp`. A página inclui um caso escrito para quem navega sem JS.
 
-A leitura opcional usa `assets/js/voz.js` em `/labs` e `/products/jade`. Só aparece quando o navegador fornece uma voz `pt-BR` local. Trocar a sugestão, editar o rascunho, assumir a conversa e sair da página interrompem a leitura. Nunca passe o texto editado para o evento `cm:voz`.
+Em `/labs-agenda`, teste os cinco cenários de agendamento. O horário antigo só é liberado ao confirmar a troca. Cancelar devolve uma vaga, que permanece livre até a confirmação da pessoa na lista de espera. A simulação não lê uma agenda real. O atalho `/contato#agenda` prepara um assunto para revisão. A ampulheta em `assets/js/agenda-scene.js` tem alternativa estática em `assets/img/labs-agenda.webp`.
+
+O guia da Jade fica no menu compartilhado e nas perguntas frequentes da home. As opções de `assets/js/jade-guia.js` são locais e predefinidas. O guia consulta o diagnóstico apenas quando existe um perfil ativo nesta aba. Ao mudar as opções, verifique os links internos e a volta do foco ao fechar o diálogo com Escape, inclusive no menu móvel.
+
+A leitura opcional usa `assets/js/voz.js` em `/labs`, `/labs-agenda` e `/products/jade`. Só aparece quando o navegador fornece uma voz `pt-BR` local. Trocar a sugestão, editar o rascunho, assumir a conversa e sair da página interrompem a leitura. Nunca passe o texto editado para o evento `cm:voz`.
 
 A fila de eventos tem verificação local com `node scripts/testar-medicao.mjs`. Veja [as instruções para gerar e revisar o rascunho do GTM](docs/medicao.md#rascunho-de-importação-para-o-gtm).
 

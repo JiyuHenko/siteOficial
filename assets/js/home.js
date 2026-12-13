@@ -551,7 +551,6 @@
     }
   });
   document.documentElement.classList.add('interactive');
-  $('#playDemo').hidden = false;
   $('.picker').hidden = false;
   for (const btn of document.querySelectorAll('[data-demo]')) {
     const id = items.findIndex((item) => item?.slug === btn.dataset.demo);
@@ -567,6 +566,9 @@
   const original = cards.map(el => el.textContent);
   let lastSector;
   function customize() {
+    const agenda = profile()?.demo?.[1] === '/labs-agenda#agenda';
+    $('#playDemo').hidden = agenda;
+    $('#playAgenda').hidden = !agenda;
     const sector = profile()?.setor;
     if (sector === lastSector) return;
     lastSector = sector;
