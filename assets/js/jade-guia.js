@@ -11,6 +11,7 @@
         ['Atrair novos clientes', 'atrair'],
         ['Agilizar o atendimento', 'atender'],
         ['Organizar a operação', 'organizar'],
+        ['Montar um projeto', '/monte-seu-projeto'],
         ['Ver projetos por área', 'projetos'],
         ['Ainda estou em dúvida', 'diagnostico'],
       ],
@@ -87,7 +88,7 @@
     orcamento: {
       title: 'Quanto custa o projeto?',
       text: 'O valor depende do que você precisa construir. Conte o que toma tempo hoje, quais ferramentas já usa e o que precisa funcionar primeiro. Você pode revisar a mensagem antes de abrir o WhatsApp.',
-      options: [['Preparar minha mensagem', '/contato'], ['Fazer o diagnóstico', '/diagnostico']],
+      options: [['Montar meu pedido de orçamento', '/monte-seu-projeto'], ['Preparar minha mensagem', '/contato'], ['Fazer o diagnóstico', '/diagnostico']],
     },
   };
 
@@ -126,6 +127,7 @@
   let anchor;
 
   function destination(url) {
+    if (url.startsWith('/monte-seu-projeto')) return 'configurador';
     if (url.startsWith('/labs')) return 'labs';
     if (url.startsWith('/portfolio')) return 'projeto';
     if (url.startsWith('/products')) return 'produto';
@@ -163,6 +165,18 @@
     if (profile && key === 'inicio') actions.append(option('Minha prioridade · ' + profile.foco, 'perfil'));
     const contact = key === 'orcamento' ? topics[trail.at(-2)]?.contact : topic.contact;
     for (const [label, go] of topic.options) {
+      if (go === '/monte-seu-projeto') {
+        // Um visitante que já está montando o pedido não deve perder o rascunho.
+        if (document.querySelector('main.builder')) {
+          actions.append(option('Voltar ao meu projeto', '/monte-seu-projeto#montar'));
+          continue;
+        }
+        const from = { site:'site', pedidos:'sistema', integrar:'automacao', duvidas:'ia', agenda:'agenda' }[trail.at(-2)];
+        if (from) {
+          actions.append(option(label, go + '#' + from));
+          continue;
+        }
+      }
       actions.append(option(label, go === '/contato' && contact ? go + contact : go));
     }
     bottom.hidden = key === 'orcamento';
@@ -192,7 +206,11 @@
     const link = event.target.closest('a');
     if (link) {
       if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        if (link.pathname === location.pathname && link.hash) anchor = document.getElementById(link.hash.slice(1));
+        if (link.hash === '#montar' && document.querySelector('main.builder')) {
+          event.preventDefault();
+          anchor = document.getElementById('montar');
+          anchor.scrollIntoView();
+        } else if (link.pathname === location.pathname && link.hash) anchor = document.getElementById(link.hash.slice(1));
         dialog.close();
       }
       return;

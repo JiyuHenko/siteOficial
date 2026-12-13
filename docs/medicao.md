@@ -19,6 +19,7 @@ O envio de um formulário para abrir o WhatsApp pode acionar a conversão de for
 | `cm_demo_conclusao` | Primeira resposta aprovada ou escrita e confirmada, venda simulada ou seleção da Zuri aprovada | Conta a primeira conclusão por produto na página. Desfazer, reiniciar ou trocar de exemplo não gera nova conclusão. |
 | `cm_labs_etapa` | Etapa realizada em `/labs` | 1 para pedido confirmado, 2 para venda registrada, 3 para estorno e 4 para resumo pronto. Cada etapa conta no máximo uma vez por carregamento. |
 | `cm_agenda_etapa` | Etapa realizada em `/labs-agenda` | 1 para horário proposto, 2 para confirmação, 3 para remarcação confirmada, 4 para cancelamento e 5 para vaga ocupada por outra pessoa da lista de espera. Cada etapa conta no máximo uma vez por carregamento. |
+| `cm_projeto_etapa` | Etapa realizada em `/monte-seu-projeto` | 1 para início da configuração, 2 para escolha do escopo, 3 para revisão do briefing e 4 para cópia ou download. Apenas abrir a página não conta como início. Cada etapa conta no máximo uma vez por carregamento. |
 | `cm_guia_aberto` | Abertura do guia da Jade | A origem é a seção do site em que o guia abriu. As respostas intermediárias não geram eventos da Custom Mind. |
 | `cm_jornada_clique` | Clique em uma sugestão identificada por `data-jornada-link` | Identifica a categoria do destino. Um clique não comprova o carregamento da página de destino. |
 | `cm_desempenho` | Primeiro momento em que a página é ocultada ou deixada, nos navegadores compatíveis | Uma amostra das métricas disponíveis durante a primeira exibição. |
@@ -29,14 +30,14 @@ O envio de um formulário para abrir o WhatsApp pode acionar a conversão de for
 
 Todos os eventos têm quatro parâmetros comuns. Cada disparo redefine os valores desses parâmetros.
 
-- `cm_origem` identifica a área do site. Os valores são `inicio`, `vitrine`, `produto`, `diagnostico`, `portfolio`, `contato`, `labs`, `servicos` e `institucional`. Na home, a simulação conserva a área em que foi aberta pela primeira vez, mesmo se for concluída em outra área.
+- `cm_origem` identifica a área do site. Os valores são `inicio`, `vitrine`, `produto`, `diagnostico`, `portfolio`, `contato`, `labs`, `configurador`, `servicos` e `institucional`. Os links do guia da Jade usam `guia`. Na home, a simulação conserva a área em que foi aberta pela primeira vez, mesmo se for concluída em outra área.
 - `cm_produto` indica o contexto de produto. Pode ser `jade`, `loja-inteligente`, `zuri` ou `geral`. No contato, a intenção considera o assunto selecionado naquele momento.
-- `cm_etapa` vai de 1 a 6 no diagnóstico, de 1 a 4 no experimento de pedidos e de 1 a 5 no de agenda. Em `cm_whatsapp_intencao`, o valor 6 identifica o formulário com o resumo do resultado. Em `cm_portfolio_tela`, indica a posição escolhida de 1 a 3. Atalhos genéricos e demais eventos usam 0.
+- `cm_etapa` vai de 1 a 6 no diagnóstico, de 1 a 4 no configurador e no experimento de pedidos e de 1 a 5 no de agenda. Em `cm_whatsapp_intencao`, o valor 6 identifica o formulário do diagnóstico e o valor 3 identifica o do briefing. Em `cm_portfolio_tela`, indica a posição escolhida de 1 a 3. Atalhos genéricos e demais eventos usam 0.
 - `cm_direcao` vale `anterior` ou `proximo` nos botões de percurso e `nenhuma` nos demais eventos.
 
 Os campos adicionais são específicos do evento. Leia-os apenas no disparo correspondente, pois o GTM pode reter o último valor de cada variável na página.
 
-- Apenas `cm_jornada_clique` acrescenta `cm_destino`, limitado a `servico`, `produto`, `projeto`, `contato`, `resultado` e `labs`. O link pode conter elementos internos, como ícones. Valores desconhecidos são ignorados. A medição não acessa o perfil do diagnóstico.
+- Apenas `cm_jornada_clique` acrescenta `cm_destino`, limitado a `servico`, `produto`, `projeto`, `contato`, `resultado`, `labs` e `configurador`. O link pode conter elementos internos, como ícones. Valores desconhecidos são ignorados. A medição não acessa o perfil do diagnóstico.
 - Apenas `cm_desempenho` acrescenta `cm_lcp_ms` e `cm_cls`. Um campo sem medição recebe `null`. Descarte esses campos ao enviar dados para o destino e preserve valores observados iguais a zero.
 
 ## Como analisar
@@ -46,6 +47,8 @@ Para localizar uma possível desistência, compare quantas vezes cada etapa apar
 Para avaliar as demonstrações, divida as conclusões pelos inícios do mesmo produto e origem. Separe a home, onde abrir a simulação já conta, das páginas de produto, que exigem uma interação. Para analisar a passagem do resultado ao WhatsApp, filtre as intenções por `cm_origem = diagnostico` e `cm_etapa = 6`. Como cliques podem se repetir, use um funil de etapas ordenadas por sessão na ferramenta de análise se quiser medir a proporção de sessões que avançaram.
 
 Os dois experimentos usam `cm_origem = labs`. Separe os relatórios por nome de evento. Uma confirmação na agenda pode terminar sem remarcação ou cancelamento. A etapa 5 mede a ocupação de uma vaga na simulação. Nenhum evento envia data, horário, setor ou dados de uma pessoa.
+
+No configurador, compare a revisão do briefing com o início da configuração. Depois da revisão, acompanhe separadamente as cópias ou downloads e as tentativas de abrir o WhatsApp pelo formulário de orçamento. Para estas últimas, filtre `cm_whatsapp_intencao` por `cm_origem = configurador` e `cm_etapa = 3`. A mesma pessoa pode fazer as duas coisas ou abrir o WhatsApp sem copiar o briefing. A medição ignora o texto e as opções escolhidas.
 
 Para avaliar o guia da Jade, compare os cliques de saída em `cm_jornada_clique` com `cm_origem = guia` e as aberturas em `cm_guia_aberto`. Esse valor de origem é exclusivo dos links do guia. A relação indica uso dos atalhos, sem identificar visitantes únicos ou vendas.
 
@@ -71,11 +74,11 @@ read -r -p 'ID de medição do fluxo de teste do GA4: ' GA4_ID
 node scripts/gerar-gtm.mjs "$GA4_ID" > ../custom-mind-gtm.json
 ```
 
-O arquivo contém sete tags de evento GA4 pausadas, cada uma com seu acionador. Há um grupo para navegação e contato, um para pedidos no Labs, outro para a agenda no Labs, um para sugestões e três mutuamente exclusivos para desempenho. Eles separam LCP e CLS disponíveis em conjunto ou isoladamente. O valor zero é válido. Os filtros aceitam nomes de eventos e categorias conhecidos, o domínio oficial e as rotas de `.harness/site/site-content.json`, exceto perfis individuais de clientes. Gere outra versão ao adicionar páginas ou eventos. Para testar em outro domínio, revise os filtros e o valor de `page_location` em uma cópia de teste.
+O arquivo contém oito tags de evento GA4 pausadas, cada uma com seu acionador. Há um grupo para navegação e contato, um para pedidos no Labs, um para a agenda no Labs, um para o configurador de projetos, um para sugestões e três mutuamente exclusivos para desempenho. Eles separam LCP e CLS disponíveis em conjunto ou isoladamente. O valor zero é válido. Os filtros aceitam nomes de eventos e categorias conhecidos, o domínio oficial e as rotas de `.harness/site/site-content.json`, exceto perfis individuais de clientes. Gere outra versão ao adicionar páginas ou eventos. Para testar em outro domínio, revise os filtros e o valor de `page_location` em uma cópia de teste.
 
 ### Preparação e consentimento
 
-1. Confira se a página carrega o contêiner e se a tag do Google para o fluxo correto já existe. O rascunho inclui apenas eventos. Nas páginas sem contêiner a fila fica local. As páginas individuais dos clientes, o configurador e o checkout não usam o script de eventos.
+1. Confira se a página carrega o contêiner e se a tag do Google para o fluxo correto já existe. O rascunho inclui apenas eventos. Nas páginas sem contêiner a fila fica local. As páginas individuais dos clientes, o configurador da Loja Inteligente em `/configurator/` e o checkout não usam o script de eventos.
 2. Configure a plataforma de consentimento antes das tags de medição. Comece com `analytics_storage` negado e a variável da camada de dados `cm_analytics_consent` ausente ou igual a `denied`. Só depois de consentimento expresso, a plataforma deve conceder `analytics_storage` e informar `granted` em `cm_analytics_consent`. Ao revogar, volte ambos a negado. Atualize os dois sinais em cada carregamento. A opção de personalização do diagnóstico não concede consentimento para medição.
 3. Sem esses sinais, mantenha as tags pausadas. Os eventos anteriores ao consentimento não são reenviados pelo script. Revise também o consentimento da tag do Google e das tags preexistentes. O rascunho não as altera.
 4. Exporte uma cópia do contêiner e abra um espaço de trabalho de teste. Em **Administrador → Importar contêiner**, selecione o arquivo, escolha **Mesclar** e revise as diferenças. Evite substituir o contêiner existente. Verifique conflitos de nomes, variáveis integradas traduzidas, acionadores sobrepostos e conversões duplicadas.
@@ -90,6 +93,7 @@ Despause as novas tags somente no espaço de teste, sem publicar. Abra **Visuali
 - Abra uma sugestão marcada com `data-jornada-link="labs"`. Confira se o evento `cm_jornada_clique` registra `cm_destino = labs`.
 - Em `/labs`, registre uma venda, faça um estorno e gere o resumo. Só `cm_labs_etapa` deve registrar o avanço desse experimento.
 - Em `/labs-agenda`, proponha um horário, confirme, remarque, cancele e ocupe a vaga com a lista de espera. Confira as cinco etapas em `cm_agenda_etapa`. Em ambos os experimentos, cada etapa realizada deve aparecer uma única vez por carregamento, sem detalhes das simulações.
+- Abra um atalho do configurador e confirme `cm_destino = configurador`. Em `/monte-seu-projeto`, escolha o escopo, revise o briefing e teste a cópia e o download. Confira se cada etapa de `cm_projeto_etapa` aparece uma única vez. No formulário de orçamento, confirme que a intenção de abrir o WhatsApp usa a etapa 3 e que o atalho do cabeçalho usa 0.
 - Troque de aba após carregar a página. Deve disparar no máximo uma tag de desempenho, com as métricas disponíveis.
 - Confira os parâmetros das requisições. O rascunho define `page_location` apenas com o domínio e o caminho permitido e define `page_referrer` vazio. Verifique se nenhuma outra tag ou recurso automático envia parâmetros de consulta, fragmentos, URLs de WhatsApp ou campos digitados.
 

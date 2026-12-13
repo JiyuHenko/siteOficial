@@ -6,11 +6,13 @@
   const hero = document.querySelector('#sim');
   const plan = document.querySelector('#plano-contato');
   const labs = document.querySelector('main.labs');
+  const builder = document.querySelector('main.builder');
 
-  const origin = labs ? 'labs' : plan ? 'diagnostico' : reach ? 'contato' : lab ? 'produto' : hero ? 'inicio'
+  const origin = builder ? 'configurador' : labs ? 'labs' : plan ? 'diagnostico' : reach ? 'contato'
+    : lab ? 'produto' : hero ? 'inicio'
     : document.body.classList.contains('portfolio-page') ? 'portfolio'
     : document.querySelector('main.sv') ? 'servicos' : 'institucional';
-  const destinations = ['servico', 'produto', 'projeto', 'contato', 'resultado', 'labs'];
+  const destinations = ['servico', 'produto', 'projeto', 'contato', 'resultado', 'labs', 'configurador'];
 
   function record(event, source, product, step = 0, direction = 'nenhuma', details = {}) {
     try {
@@ -67,18 +69,19 @@
     });
   }
 
-  if (labs) {
-    // Cada experimento escuta só o seu evento e registra apenas o número da etapa.
-    const schedule = labs.classList.contains('schedule');
-    const maxStep = schedule ? 5 : 4;
+  // Cada página escuta só o seu evento e registra apenas o número da etapa.
+  function stages(signal, name, maxStep) {
     const seenStages = new Set();
-    window.addEventListener(schedule ? 'cm:agenda' : 'cm:labs', event => {
+    window.addEventListener(signal, event => {
       const step = event.detail?.step;
       if (event.target !== window || !Number.isInteger(step) || step < 1 || step > maxStep || seenStages.has(step)) return;
       seenStages.add(step);
-      record(schedule ? 'cm_agenda_etapa' : 'cm_labs_etapa', 'labs', null, step);
+      record(name, origin, null, step);
     });
   }
+  if (builder) stages('cm:projeto', 'cm_projeto_etapa', 4);
+  else if (labs?.classList.contains('schedule')) stages('cm:agenda', 'cm_agenda_etapa', 5);
+  else if (labs) stages('cm:labs', 'cm_labs_etapa', 4);
 
   if (plan) {
     const seenSteps = new Set();
@@ -104,8 +107,9 @@
   }
   document.addEventListener('submit', event => {
     if (event.defaultPrevented) return;
-    // Distingue o resumo do diagnóstico dos atalhos genéricos da mesma página.
+    // Distingue o resumo e o briefing dos atalhos genéricos das mesmas páginas.
     if (event.target === plan) record('cm_whatsapp_intencao', 'diagnostico', null, 6);
+    else if (builder && event.target.matches('form#orcamento-projeto')) record('cm_whatsapp_intencao', 'configurador', null, 3);
     else if (event.target.matches('form.reach-compose')) whatsapp();
   });
   document.addEventListener('click', event => {
