@@ -85,6 +85,7 @@
     const next = get('#next-chat');
     let chats;
     const current = () => chats[inbox.selectedIndex];
+    const voice = text => window.dispatchEvent(new CustomEvent('cm:voz', { detail: { id:'ouvir-jade', text } }));
     function load(changed = false) {
       const { question, rule, draft, human, manual, done } = current();
       get('#incoming').textContent = question;
@@ -105,6 +106,8 @@
         : (manual ? 'Sua resposta' : 'Rascunho da Jade');
       answer.value = manual ? human : draft;
       answer.readOnly = done;
+      const original = current().original;
+      voice(!manual && !done && draft === original ? original : '');
       take.hidden = approve.hidden = done;
       approve.disabled = done || !answer.value.trim();
       take.textContent = manual ? 'Voltar ao rascunho' : 'Assumir conversa';
@@ -118,6 +121,7 @@
     }
     inbox.onchange = () => load(true);
     answer.oninput = () => {
+      voice('');
       const chat = current();
       if (chat.manual) chat.human = answer.value;
       else chat.draft = answer.value;
@@ -148,7 +152,7 @@
       hint.textContent = sector ? example.hint : defaultHint;
       get('.context b').textContent = example.rule;
       chats = example.messages.map(([title, question, rule, draft]) => ({
-        title, question, rule, draft, human: '', manual: false, done: false
+        title, question, rule, draft, original: draft, human: '', manual: false, done: false
       }));
       chats.forEach(({ title }, i) => { inbox.options[i].text = title; });
       inbox.selectedIndex = 0;

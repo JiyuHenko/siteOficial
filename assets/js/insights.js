@@ -5,8 +5,9 @@
   const reach = document.querySelector('.reach');
   const hero = document.querySelector('#sim');
   const plan = document.querySelector('#plano-contato');
+  const labs = document.querySelector('main.labs');
 
-  const origin = plan ? 'diagnostico' : reach ? 'contato' : lab ? 'produto' : hero ? 'inicio'
+  const origin = labs ? 'labs' : plan ? 'diagnostico' : reach ? 'contato' : lab ? 'produto' : hero ? 'inicio'
     : document.body.classList.contains('portfolio-page') ? 'portfolio'
     : document.querySelector('main.sv') ? 'servicos' : 'institucional';
   const destinations = ['servico', 'produto', 'projeto', 'contato', 'resultado'];
@@ -63,6 +64,16 @@
     workbench.addEventListener('input', interact);
     workbench.addEventListener('click', event => {
       if (event.target.closest('button:not([data-reset])')) interact();
+    });
+  }
+
+  if (labs) {
+    const seenStages = new Set();
+    window.addEventListener('cm:labs', event => {
+      const step = event.detail?.step;
+      if (event.target !== window || !Number.isInteger(step) || step < 1 || step > 4 || seenStages.has(step)) return;
+      seenStages.add(step);
+      record('cm_labs_etapa', 'labs', null, step);
     });
   }
 

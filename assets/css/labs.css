@@ -1,0 +1,174 @@
+/* O pedido conecta a conversa da Jade e o comprovante da Loja Inteligente. */
+.labs { --lilac:#d2bcff; --mint:#96ebd3; --gap:clamp(72px,7.3vw,138px); overflow:clip }
+.labs svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.labs :is(h1,h2) { font-size:clamp(52px,5.05vw,96px); letter-spacing:-.067em; line-height:1 }
+.labs :is(h1,h2) em { color:var(--lilac); font-size:1.12em; letter-spacing:-.05em; line-height:.95 }
+.experiment { position:relative; display:flex; align-items:center; min-height:clamp(530px,43vw,850px); padding-block:clamp(54px,6vw,114px) clamp(74px,7.4vw,140px) }
+.experiment-intro { width:49%; position:relative; z-index:1 }
+.experiment .eyebrow { color:#d5c5fc }
+.experiment .eyebrow span { margin-inline:10px; color:#9487b0 }
+.labs h1 { font-size:clamp(69px,7.42vw,144px); line-height:.97; margin:28px 0 0 -.04em }
+.experiment-intro p:not(.eyebrow),.lab-next p { font-size:clamp(17px,1.32vw,24px); line-height:1.58; max-width:38ch; color:#c5c2d1; letter-spacing:-.019em; margin:28px 0 34px }
+.parcel-art { position:absolute; width:60%; right:-5%; top:49%; transform:translateY(-50%) }
+#parcel { display:block; width:100%; aspect-ratio:760/620; background:url('/assets/img/labs-pedido.webp') center / contain no-repeat }
+#parcel.active { background:none }
+#parcel-motion { position:absolute; right:9%; bottom:12%; display:grid; place-items:center; border:1px solid #ddd5fc55; border-radius:50%; width:42px; height:42px; background:#08090d77 }
+#parcel-motion:hover { background:#363446 }
+#parcel-motion.paused path:first-child,#parcel-motion:not(.paused) path:last-child { display:none }
+.experiment-desk { border-top:1px solid var(--line); scroll-margin-top:0; padding:clamp(32px,4vw,82px) 0 var(--gap) }
+.desk-top,#desk-options,.quantity,.count,.step-line,.step-track,.operation,.slip-head,.slip-body dl div,.slip-foot { display:flex; align-items:center }
+.desk-top,.quantity,.step-line,.slip-head,.slip-body dl div,.slip-foot { justify-content:space-between }
+.desk-top { flex-wrap:wrap; gap:24px; margin-bottom:32px }
+.desk-top h2 { font-size:clamp(42px,3.7vw,68px) }
+#desk-options { gap:12px; font-size:14px }
+#desk-options label,.lab-note { color:var(--muted) }
+.business-switch { position:relative }
+.business-switch select { appearance:none; display:block; background:#14131d; border-radius:10px; border:1px solid #ffffff40; padding:12px 42px 12px 16px; max-width:100%; font-weight:620; cursor:pointer }
+.business-switch svg { position:absolute; right:14px; top:50%; transform:translateY(-50%); width:16px; pointer-events:none }
+#reset-order { display:flex; align-items:center; gap:8px; margin-left:12px; color:var(--lilac); font-weight:640; min-height:44px }
+#reset-order:hover { color:white }
+#order { display:grid; grid-template-columns:54% 40%; justify-content:space-between; gap:4%; align-items:center; background:radial-gradient(ellipse 50% 100% at 89% 90%,#3d305737,transparent),#101017; padding:clamp(28px,3.75vw,80px); border:1px solid var(--line); border-radius:28px }
+#order :is(.conversation,.slip) { min-width:0 }
+.step-line,.slip-head { gap:10px; font-size:12px; line-height:1.45; font-weight:730; text-transform:uppercase; letter-spacing:.105em }
+.step-line { color:var(--lilac) }
+.step-track { gap:6px }
+.step-track i { width:clamp(18px,2.2vw,46px); height:3px; border-radius:2px; background:#ffffff28 }
+.step-track .filled { background:#cbb3ff }
+.quantity { margin-block:25px; gap:8px; padding-bottom:23px; border-bottom:1px solid var(--line) }
+.quantity strong { font-size:clamp(22px,1.8vw,34px); font-weight:590; line-height:1.18; letter-spacing:-.04em }
+.quantity small,.lab-links small { display:block; font-size:14px; color:var(--muted); line-height:1.45; margin-top:4px; letter-spacing:normal; font-weight:510 }
+.count { gap:6px; font-size:18px; font-weight:640 }
+.count output { width:30px; text-align:center; font-variant-numeric:tabular-nums }
+.count button { border:1px solid #ffffff3b; border-radius:50%; width:42px; height:42px; font-size:22px; font-weight:500 }
+.count button:hover:enabled { background:#2c283e }
+.count button:disabled { opacity:.36; cursor:default }
+.speech { width:fit-content; max-width:89%; background:#262434; border-radius:4px 18px 18px; padding:15px 20px 18px; font-size:clamp(15px,1.12vw,19px); line-height:1.5; letter-spacing:-.012em }
+.speech span:first-child { display:block; color:var(--lilac); font-size:13px; font-weight:720; margin-bottom:4px }
+.jade-reply { margin:14px 0 0 auto; border-radius:18px 4px 18px 18px; background:#13312f }
+.jade-reply span:first-child { color:var(--mint) }
+#ouvir-labs { margin:5px 0 -5px }
+#outcome { color:white; font-size:clamp(32px,3.15vw,62px); letter-spacing:-.055em; line-height:1.1; margin:36px 0 22px; outline:none; max-width:15ch }
+#consequence,#explanation,.lab-fallback p { font-size:clamp(16px,1.25vw,22px); line-height:1.6; letter-spacing:-.012em; max-width:43ch }
+#explanation,.lab-fallback p { color:var(--muted); margin-top:14px }
+.lab-fallback h3 { font-size:24px }
+.operation { margin-top:28px; flex-wrap:wrap; gap:12px 24px }
+.operation .studio-btn { background:var(--lilac); min-height:50px }
+.operation .studio-btn:hover { background:white }
+#order[data-phase=draft] .studio-btn { background:var(--mint) }
+#order[data-phase=draft] .studio-btn:hover { background:#c3ffed }
+.lab-note { font-size:14px; line-height:1.6; margin-top:22px; text-align:center }
+.slip { --rule:#2c21452f; color:#211d2b; position:relative; background:linear-gradient(125deg,#fff,#f3eff8); border-radius:15px 15px 0 0; padding:clamp(22px,2.4vw,44px); box-shadow:0 20px 52px #03030c45; font-variant-numeric:tabular-nums }
+.slip::after { content:''; position:absolute; top:calc(100% - 1px); inset-inline:0; height:9px; background:linear-gradient(45deg,transparent 48%,#f5f1f9 50%) left top / 16px 100% repeat-x,linear-gradient(-45deg,transparent 48%,#f5f1f9 50%) left top /16px 100% repeat-x }
+.slip-head { border-bottom:1px dashed var(--rule); padding-bottom:20px; font-size:11px; letter-spacing:.08em }
+#order-status { color:#5a3797; text-align:right }
+#order[data-phase=paid] #order-status { color:#11624c }
+#line-item { color:#625b70; margin-top:22px; font-size:15px }
+.value { font-size:clamp(37px,3.5vw,68px); letter-spacing:-.06em; font-weight:620; line-height:1.25; margin:4px 0 18px }
+.slip-body dl div { font-size:15px; line-height:1.5; margin-top:7px; gap:8px }
+.slip-body dd { font-weight:690 }
+#units { display:flex; gap:4px; margin-top:15px }
+#units i { flex:1; background:#7649bd; height:5px; border-radius:5px }
+#units .held { background:repeating-linear-gradient(115deg,#784abd 0 2px,#dbc9fa 2px 5px) }
+#units .sold { background:#ded9e7 }
+.settlement { border-block:1px dashed var(--rule); margin:24px 0 20px; padding:10px 0 18px }
+.slip-body .settlement div:last-child { font-weight:670; font-size:clamp(19px,1.52vw,28px); letter-spacing:-.04em; margin-top:12px }
+.slip-foot { gap:14px; font-size:11px; color:#696274 }
+.slip-foot span { flex:1; height:24px; max-width:140px; background:repeating-linear-gradient(90deg,#302942 0 1px,transparent 1px 4px,#302942 4px 8px,transparent 8px 10px,#302942 10px 12px,transparent 12px 13px,#302942 13px 14px,transparent 14px 18px) }
+.lab-next { padding-block:var(--gap); border-top:1px solid var(--line); background:#0d0c13 }
+.lab-next .wrap { display:grid; grid-template-columns:49% 44%; justify-content:space-between; align-items:center }
+.lab-links a { display:grid; grid-template-columns:25% 1fr auto; align-items:center; gap:20px; border-block:1px solid var(--line); padding-block:28px; font-size:clamp(23px,2vw,42px); line-height:1.2; letter-spacing:-.04em }
+.lab-links a+a { border-top:0 }
+.lab-links a:hover { color:var(--lilac) }
+.lab-links img { mask-image:radial-gradient(ellipse 58% 50%,black 60%,transparent) }
+.lab-links a>svg { color:var(--lilac); font-size:20px }
+@media(prefers-reduced-motion:no-preference) {
+  #decision:not([hidden]),#proposal:not([hidden]) { animation:studio-in .25s ease-out }
+  #units i { transition:background-color .23s }
+}
+@media(max-width:1100px) {
+  #order { grid-template-columns:53% 43%; padding:30px }
+  .experiment-intro { width:52% }
+  .parcel-art { width:56% }
+  .desk-top { gap:18px }
+  .operation { gap:8px 16px }
+  .slip { padding:22px }
+  .slip-head { font-size:10px }
+  .speech { max-width:96% }
+}
+@media(max-width:910px) {
+  .experiment { min-height:445px }
+  .labs h1 { font-size:7.7vw; margin-top:18px }
+  .experiment .eyebrow { font-size:10px }
+  .experiment-intro p:not(.eyebrow) { margin:20px 0 26px; font-size:16px }
+  .labs .studio-btn { padding-inline:18px; font-size:14px }
+  .desk-top h2 { font-size:38px }
+  #desk-options label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  #desk-options { font-size:13px }
+  #reset-order { margin-left:0 }
+  .business-switch select { padding-left:12px; padding-right:32px }
+  .business-switch svg { right:9px }
+  #order { grid-template-columns:51% 45%; padding:24px; border-radius:20px }
+  .slip { padding:20px }
+  .slip-body dl div { font-size:14px }
+  .slip-head { letter-spacing:.035em; font-size:10px }
+  .speech { font-size:14px; padding:14px 15px; max-width:98% }
+  .count button { width:39px; height:39px }
+  .count { gap:2px }
+  .step-line { font-size:11px }
+  .quantity strong { font-size:20px }
+  .lab-next .wrap { grid-template-columns:1fr; gap:44px }
+  .lab-links a { grid-template-columns:116px 1fr auto }
+  .lab-next h2 br { display:none }
+  .lab-next p { max-width:48ch }
+}
+@media(max-width:730px) {
+  .experiment { display:flex; flex-direction:column-reverse; text-align:center; padding:0 0 52px }
+  .parcel-art { position:relative; width:min(106%,460px); margin:-24px auto -18px; align-self:center; right:auto; top:auto; transform:none; flex:none }
+  #parcel-motion { right:4%; bottom:16%; width:38px; height:38px }
+  .experiment-intro { width:100% }
+  .experiment .eyebrow { font-size:10px; letter-spacing:.09em }
+  .labs h1 { font-size:clamp(45px,13.2vw,72px) }
+  .experiment-intro p:not(.eyebrow) { margin:18px auto 24px; max-width:36ch }
+  .experiment-desk { padding-top:30px }
+  .desk-top { display:grid; grid-template-columns:100%; margin-bottom:18px; gap:20px }
+  #desk-options { justify-content:space-between; gap:10px }
+  .business-switch { min-width:0 }
+  .business-switch select { width:100% }
+  #reset-order { flex:none; gap:6px }
+  #order { display:flex; flex-direction:column; gap:24px; padding:20px 5vw 28px; margin-inline:-3vw; border-radius:20px }
+  #order>* { width:100% }
+  .step-line { font-size:11px }
+  .quantity { margin-block:18px; padding-bottom:16px }
+  .quantity small { font-size:13px }
+  .speech { max-width:93%; font-size:15px; padding:12px 16px 15px }
+  .operation { margin-top:20px; gap:10px 14px }
+  .operation .studio-btn { min-height:48px; padding:10px 15px }
+  #outcome { margin:24px 0 14px }
+  #explanation { margin-top:10px }
+  .slip { padding:18px 20px }
+  .slip-head { padding-bottom:14px; font-size:11px }
+  #line-item { margin-top:14px }
+  .value { font-size:32px; margin-bottom:10px }
+  .inventory { display:grid; grid-template-columns:1fr 1fr 1fr }
+  .slip-body .inventory div { display:block; font-size:12px; text-align:center; letter-spacing:-.025em }
+  .inventory div+div { border-left:1px solid var(--rule) }
+  .inventory dd { font-size:18px }
+  .settlement { margin:15px 0 14px; padding:5px 0 13px }
+  .slip-foot span { height:18px }
+  .lab-note { font-size:13px; text-align:left }
+  .lab-next h2 { font-size:clamp(38px,10vw,54px) }
+  .lab-links a { font-size:21px; gap:14px; grid-template-columns:24% 1fr auto; padding-block:18px }
+  .lab-links small { font-size:13px }
+}
+@media(max-width:370px) {
+  .experiment .eyebrow { font-size:9px }
+  .desk-top { grid-template-columns:100% }
+  #desk-options { gap:8px; font-size:12px }
+  #reset-order svg { display:none }
+  .slip { padding:15px }
+  .speech { font-size:14px }
+  .slip-body .inventory div { font-size:11px }
+  .slip-head { font-size:10px }
+  .labs .studio-btn { font-size:13px }
+  .quantity strong { font-size:18px }
+}

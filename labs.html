@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+<title>Da conversa ao caixa | Custom Mind Labs</title><meta name="description" content="Simule um pedido por mensagem. Aprove a resposta da Jade, reserve os produtos e veja como a venda ou o estorno muda o estoque e o caixa."><link rel="canonical" href="https://www.custommind.com.br/labs">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Custom Mind"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="Da conversa ao caixa | Custom Mind Labs"><meta property="og:description" content="Simule um pedido por mensagem. Aprove a resposta da Jade, reserve os produtos e veja como a venda ou o estorno muda o estoque e o caixa."><meta property="og:url" content="https://www.custommind.com.br/labs"><meta property="og:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Da conversa ao caixa | Custom Mind Labs"><meta name="twitter:description" content="Simule um pedido por mensagem. Aprove a resposta da Jade, reserve os produtos e veja como a venda ou o estorno muda o estoque e o caixa."><meta name="twitter:image" content="https://www.custommind.com.br/assets/img/custommind-og.jpg">
+<link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
+<link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/studio.css">
+<link rel="stylesheet" href="/assets/css/labs.css">
+<script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
+<link rel="stylesheet" href="/assets/css/voz.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Da conversa ao caixa | Custom Mind Labs","url":"https://www.custommind.com.br/labs","description":"Experimento interativo com reserva, pagamento e estorno de um pedido fictício.","isPartOf":{"@type":"WebSite","name":"Custom Mind","url":"https://www.custommind.com.br/"}}</script>
+</head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<!-- CM:SHARED-HEADER START -->
+<header class="site-header">
+ <link rel="stylesheet" href="/assets/css/jornada.css">
+ <script>
+  document.documentElement.classList.add('has-nav');
+  try {
+    if (sessionStorage.getItem('cm:diagnostico:v1')) {
+      document.documentElement.classList.add('cm-pending');
+      document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('cm-pending'));
+    }
+  } catch {}
+ </script>
+ <div class="wrap studio-bar">
+  <a class="studio-brand" href="/" aria-label="Custom Mind, início"><img src="/assets/img/custommind-symbol.png" alt="" width="40" height="42"><span>Custom Mind<small>Software Solutions</small></span></a>
+  <nav id="studio-nav" aria-label="Principal">
+   <a href="/solucoes">Soluções</a>
+   <a href="/#produtos">Produtos</a>
+   <a href="/portfolio/">Portfólio</a>
+   <a href="/sobre">Sobre</a>
+  </nav>
+  <a class="nav-cta" data-wa="Olá! Testei o Custom Mind Labs e quero conversar sobre os pedidos da minha empresa." href="https://wa.me/5511923734039?text=Ol%C3%A1!%20Testei%20o%20Custom%20Mind%20Labs%20e%20quero%20conversar%20sobre%20os%20pedidos%20da%20minha%20empresa." target="_blank" rel="noopener"><span>Vamos conversar</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5.8 5H19v13.2"/></svg></a>
+  <button class="studio-menu" aria-label="Abrir menu" aria-expanded="false" aria-controls="studio-nav"><span></span><span></span></button>
+ </div>
+</header>
+<!-- CM:SHARED-HEADER END -->
+<main class="labs" id="conteudo">
+  <section class="experiment wrap" aria-labelledby="title">
+    <div class="experiment-intro">
+      <p class="eyebrow">Custom Mind Labs <span>/</span> Experimento 01</p>
+      <h1 id="title">Da conversa<br> <em>ao caixa.</em></h1>
+      <p>Uma cliente pede para guardar um produto. Aprove a resposta da Jade e veja o que muda no estoque e no caixa quando ela paga ou desiste.</p>
+      <a class="studio-btn" href="#pedido">Simular um pedido <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 13l8 8 8-8"/></svg></a>
+    </div>
+    <div class="parcel-art">
+      <canvas id="parcel" width="760" height="620" aria-hidden="true"></canvas>
+      <button type="button" id="parcel-motion" aria-label="Pausar animação" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/><path d="M7 4l12 8-12 8z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="experiment-desk wrap" id="pedido" aria-labelledby="desk-title">
+    <div class="desk-top">
+      <h2 id="desk-title">Seu <em>pedido.</em></h2>
+      <div id="desk-options" hidden>
+        <label for="business">Cenário</label>
+        <div class="business-switch">
+          <select id="business" autocomplete="off">
+            <option value="comercio">Loja de roupas</option>
+            <option value="alimentos">Cafeteria</option>
+            <option value="saude">Estúdio de bem-estar</option>
+            <option value="servicos">Salão de beleza</option>
+            <option value="industria">Fábrica de embalagens</option>
+          </select>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </div>
+        <button id="reset-order" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Recomeçar</button>
+      </div>
+    </div>
+    <div class="lab-fallback">
+      <h3>Por que separar a reserva da venda?</h3>
+      <p>Uma loja tem quatro camisetas de R$ 80. Ao reservar duas, ainda tem quatro peças físicas, mas só duas disponíveis. Se a cliente desistir, as quatro voltam a ficar disponíveis. Se pagar e retirar, saem duas camisetas e entram R$ 160 no caixa.</p>
+      <p>Ative o JavaScript para experimentar outros pedidos.</p>
+    </div>
+    <div id="order" hidden>
+      <div class="conversation">
+        <p class="step-line"><span id="step-name"></span><span class="step-track" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        <div id="proposal">
+          <div class="quantity">
+            <div><strong id="item"></strong><small id="price"></small></div>
+            <div class="count">
+              <button type="button" id="less" aria-label="Diminuir quantidade">−</button>
+              <output id="quantity" aria-label="Quantidade" for="less more"></output>
+              <button type="button" id="more" aria-label="Aumentar quantidade">+</button>
+            </div>
+          </div>
+          <div class="speech"><span>Luísa</span><p id="incoming-order"></p></div>
+          <div class="speech jade-reply"><span>Sugestão da Jade</span><p id="reply"></p><button type="button" class="cm-listen" id="ouvir-labs" hidden></button></div>
+        </div>
+        <div id="decision" hidden>
+          <h3 id="outcome" tabindex="-1"></h3>
+          <p id="consequence"></p>
+          <p id="explanation"></p>
+        </div>
+        <div class="operation">
+          <button class="studio-btn" id="proceed" type="button"></button>
+          <a href="/contato#pedido" class="studio-btn" id="discuss" data-jornada-link="contato" hidden>Planejar minha integração <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <button class="studio-link" id="alternative" type="button" hidden></button>
+        </div>
+      </div>
+      <div class="slip">
+        <div class="slip-head">
+          <span>Loja Inteligente</span>
+          <span id="order-status"></span>
+        </div>
+        <div class="slip-body">
+          <p id="line-item"></p>
+          <p class="value" id="order-total"></p>
+          <dl class="inventory">
+            <div><dt>Estoque físico</dt><dd id="physical"></dd></div>
+            <div><dt>Reservado</dt><dd id="held"></dd></div>
+            <div><dt>Disponível</dt><dd id="available"></dd></div>
+          </dl>
+          <div id="units" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <dl class="settlement">
+            <div><dt>Caixa inicial</dt><dd>R$ 240,00</dd></div>
+            <div id="inflow" hidden><dt>Pagamento</dt><dd></dd></div>
+            <div id="outflow" hidden><dt>Estorno</dt><dd></dd></div>
+            <div><dt>Saldo atual</dt><dd id="cash"></dd></div>
+          </dl>
+        </div>
+        <div class="slip-foot"><span aria-hidden="true"></span>Simulação sem valor fiscal</div>
+      </div>
+    </div>
+    <p class="lab-note">Exemplo de integração com dados fictícios. As respostas são predefinidas. A simulação não envia mensagens, acessa contas ou movimenta dinheiro.</p>
+    <p class="cm-sr" role="status" id="announce"></p>
+  </section>
+
+  <section class="lab-next">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Na sua empresa</span>
+        <h2>Quem separa<br> <em>o pedido?</em></h2>
+        <p>Conte como a mensagem chega à equipe, quem confere o estoque e onde vocês registram o pagamento. Esse é o ponto de partida para desenhar a integração.</p>
+        <a class="studio-btn" href="/contato#pedido">Conversar sobre meu processo <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+      <div class="lab-links">
+        <a href="/products/jade#produto"><img src="/assets/img/products/jade/small.webp" loading="lazy" alt="" width="720" height="480"><span>Jade<small>Revisar uma resposta</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <a href="/products/loja-inteligente#produto"><img src="/assets/img/products/loja-inteligente/small.webp" loading="lazy" alt="" width="720" height="480"><span>Loja Inteligente<small>Montar uma venda com dois itens</small></span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+<!-- CM:SHARED-FOOTER START -->
+<footer class="site-footer">
+ <script src="/assets/js/insights.js?v=3" defer></script>
+ <script src="/assets/js/jornada.js" defer></script>
+ <div class="container">
+  <div class="footer-grid">
+   <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
+   <div class="footer-col"><h4>Soluções</h4><a href="/diagnostico">Fazer diagnóstico</a><a href="/presenca-digital">Presença digital</a><a href="/software-sob-medida">Software sob medida</a><a href="/automacao">Automação</a><a href="/inteligencia-artificial">Inteligência artificial</a></div>
+   <div class="footer-col"><h4>Produtos</h4><a href="/products/jade">Jade</a><a href="/products/loja-inteligente">Loja Inteligente</a><a href="/products/zuri">Zuri</a><a href="/labs">Custom Mind Labs</a><a href="/portfolio/produtos">Outros projetos</a></div>
+   <div class="footer-col"><h4>Empresa</h4><a href="/sobre">Sobre</a><a href="/portfolio/">Portfólio</a><a href="/portfolio/clientes">Projetos de clientes</a><a href="/clientes/">Clientes e negócios</a><a href="/politica-de-privacidade">Privacidade</a></div>
+   <div class="footer-col"><h4>Contato</h4><a data-wa="Olá! Vim pelo site da Custom Mind." href="https://wa.me/5511923734039?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Custom%20Mind." target="_blank" rel="noopener">WhatsApp <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="mailto:custommind.softwaresolutions@gmail.com">E-mail <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://www.instagram.com/custommind.solutions/" target="_blank" rel="noopener">Instagram <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="/contato">Fale com a gente</a></div>
+  </div>
+  <div class="footer-bottom"><span>© Custom Mind. Todos os direitos reservados.</span><span>Passos, Minas Gerais · Brasil</span></div>
+ </div>
+</footer>
+<!-- CM:SHARED-FOOTER END -->
+<script src="/assets/js/studio.js" defer></script>
+<script src="/assets/js/voz.js" defer></script>
+<script src="/assets/js/labs.js" defer></script>
+<script src="/assets/js/labs-scene.js" defer></script>
+</body></html>
