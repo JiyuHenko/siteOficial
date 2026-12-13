@@ -9,7 +9,7 @@
  attribute vec3 pos;
  attribute vec3 normal;
  attribute vec2 info;
- uniform float time,scale,unit,turn,mode,choice,travel;
+ uniform float time,scale,unit,turn,mode,choice,travel,answered,flash;
  uniform vec2 mouse,center,viewport;
  varying vec3 rgb;
  varying float halo;
@@ -130,6 +130,19 @@
          intensity*=.88+glow*.4;
          col=mix(lavender,lilac,.14+.52*glow+.15*r2);
        }
+       // No diagnóstico, os cinco terminais seguem a ordem das perguntas.
+       if (answered >= 0. && info.y > 3.5) {
+         float lit = step(pos.z,answered);
+         float pulse = (1.-step(.5,abs(pos.z-answered))) * flash;
+         col=mix(col,vec3(.43,.91,1.),lit * .86);
+         intensity*=.39 + lit*.85 + pulse;
+         if(info.y>5.5) {
+           size *= .45 + lit*.97 + pulse*.48;
+           intensity *= .23 + lit*1.74;
+         } else {
+           size *= .92 + lit*.24 + pulse*.3;
+         }
+       }
     }else{
        p.y+=sin(T*.26+p.z)*.82;
        p.x+=cos(T*.32+p.z)*1.27;
@@ -207,13 +220,13 @@
         type,
       );
     }
-    function trace(path, type, density, spread) {
+    function trace(path, type, density, spread, terminal) {
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
       line.setAttribute('d', path);
       const length = line.getTotalLength();
       for (let d = 0; d < length; d += 1 / density) {
         const { x, y } = line.getPointAtLength(d);
-        dot(x, y, type, spread);
+        dot(x, y, type, spread, terminal);
       }
     }
     trace('M18 217 C32 183 31 166 17 142 C-23 77 23 1 91 3', 3, 8, 1.4);
@@ -227,7 +240,9 @@
       'M98 185 V120 Q98 115 103 111 L109 106 V81 Q109 73 116 69 L125 61',
       'M98 137 L120 115 Q124 111 124 106 V99 Q124 92 130 90 L137 88',
     ];
-    for (const path of branches) trace(path, 4, 7, 0.86);
+    const order = [2, 1, 3, 4, 5];
+    branches.forEach((path, i) => trace(path, 4, 7, 0.86, order[i]));
+    let terminal = 0;
     for (const [x, y] of [
       [39, 84],
       [58, 54],
@@ -235,12 +250,13 @@
       [129, 55],
       [146, 86],
     ]) {
+      terminal++;
       for (let i = 0; i < 188; i++) {
         const angle = (i / 188) * Math.PI * 2;
         const radius = 7.4 + (random() - 0.5) * 1.4;
-        dot(x + radius * Math.cos(angle), y + radius * Math.sin(angle), 5);
+        dot(x + radius * Math.cos(angle), y + radius * Math.sin(angle), 5, 0, terminal);
       }
-      dot(x, y, 6);
+      dot(x, y, 6, 0, terminal);
     }
     return brand;
   }
@@ -249,10 +265,12 @@
     const faceCount = input.byteLength / 10;
     if (!Number.isInteger(faceCount) || !faceCount) throw new Error('Malha inválida');
 
+    // Menos amostras nos fios em retratos compactos. O contorno não muda.
+    const compact = canvas.clientHeight < 480;
     const bundles = 12,
-      strands = 9,
-      samples = 350,
-      dust = 1650;
+      strands = compact ? 6 : 9,
+      samples = compact ? 210 : 350,
+      dust = compact ? 800 : 1650;
 
     let seed = 9138;
     let cursor = 0;
@@ -301,6 +319,8 @@
   let loading = false;
   let failed = false;
   let render;
+  let answered = -1;
+  let pulseTime = -1;
   let frame = 0,
     last = 0,
     time = 4.7;
@@ -352,13 +372,15 @@
       'mouse',
       'turn',
       'travel',
+      'answered',
+      'flash',
     ];
     const loc = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(program, name)]));
 
     function resize() {
       const { clientWidth: width, clientHeight: height } = canvas;
       if (!width || !height) return;
-      const ratio = Math.min(2, devicePixelRatio || 1, Math.sqrt(3200000 / (width * height)));
+      const ratio = Math.min(2, devicePixelRatio || 1, Math.sqrt(2400000 / (width * height)));
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -381,6 +403,8 @@
       gl.uniform1f(loc.choice, choice);
       gl.uniform1f(loc.turn, turn);
       gl.uniform1f(loc.travel, travel);
+      gl.uniform1f(loc.answered, answered);
+      gl.uniform1f(loc.flash, paused ? 0 : Math.max(0, 1 - (time - pulseTime) * 1.5));
       gl.uniform2f(loc.mouse, x, y);
       gl.drawArrays(gl.POINTS, 0, count);
     };
@@ -403,7 +427,11 @@
       const response = await fetch('/assets/scene/sculpture.bin');
       if (!response.ok) return fallback();
       const data = await response.arrayBuffer();
-      if (failed) return;
+      // Espere uma folga do navegador antes de decodificar a malha.
+      if ('requestIdleCallback' in window) {
+        await new Promise(resolve => requestIdleCallback(resolve, { timeout: 350 }));
+      }
+      if (failed || paused || !visible || document.hidden) return;
       render = createRenderer(gl, makePoints(data));
       if ('ResizeObserver' in window) {
         new ResizeObserver(() => refresh(true)).observe(canvas);
@@ -458,6 +486,12 @@
   motion.addEventListener('click', () => setPaused(!paused));
   reduced.addEventListener('change', () => setPaused(reduced.matches));
   document.addEventListener('visibilitychange', () => refresh(true));
+  window.addEventListener('cm:circuitos', ({detail}) => {
+    if (!Number.isInteger(detail) || detail < 0 || detail > 5) return;
+    if (detail > answered) pulseTime = time;
+    answered = detail;
+    if (paused && render) refresh();
+  });
   window.addEventListener('scene', (event) => {
     choice = event.detail;
     refresh();

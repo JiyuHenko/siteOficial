@@ -201,7 +201,7 @@ function checkSeoSurfaces() {
   if (!fs.existsSync(llmsPath)) push('ERROR', rel(llmsPath), 'llms.txt ausente.');
   else {
     const llms = fs.readFileSync(llmsPath, 'utf8');
-    for (const item of [...(siteData.solutions || []), ...(siteData.clients || [])]) {
+    for (const item of [...(siteData.solutions || []), ...(siteData.guides || []), ...(siteData.clients || [])]) {
       const url = `${config.canonicalDomain}${item.url}`;
       if (!llms.includes(url)) push('ERROR', rel(llmsPath), `URL pública ausente do llms.txt: ${url}`);
     }

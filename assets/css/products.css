@@ -25,6 +25,25 @@
 .product-art { position:absolute; right:-7%; width:65%; pointer-events:none; mask-image:linear-gradient(to right,transparent,#000 14%,#000 86%,transparent) }
 .product-art img { width:100%; mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent) }
 
+/* Traços alinhados à arte de cada capa. Uma sequência curta por abertura. */
+.glint { display:none }
+@media(prefers-reduced-motion:no-preference) {
+ .glint { display:block; position:absolute; inset:0; width:100%; height:100%; mix-blend-mode:screen; color:var(--light) }
+ .glint circle { fill:white; opacity:0; transform-origin:center; transform-box:fill-box; filter:drop-shadow(0 0 6px currentColor); animation:shine .94s .4s ease-out }
+ .glint circle:nth-child(2) { animation-delay:.68s }
+ .glint circle:nth-child(3) { animation-delay:.96s }
+ .glint path { fill:none; stroke:white; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.6; stroke-dasharray:1; opacity:0; filter:drop-shadow(0 0 3px currentColor); animation:trace 1.6s .45s ease-out }
+ .jade-theme .glint path { stroke-width:6; animation-delay:1.45s }
+ .store-theme .glint path:nth-child(2) { animation-delay:.81s }
+ .store-theme .glint path:nth-child(3) { animation-delay:1.17s }
+ .zuri-theme .glint path { stroke-width:1; stroke:var(--light) }
+ .zuri-theme .glint path:nth-child(2) { animation-delay:.76s }
+ .zuri-theme .glint circle { animation-delay:1.36s }
+ .zuri-theme .glint circle:last-child { animation-delay:1.67s }
+ @keyframes shine { from { scale:.4 } 40% { opacity:.88; scale:1.16 } to { opacity:0; scale:1.55 } }
+ @keyframes trace { from { stroke-dashoffset:1 } 18%,62% { opacity:.87 } to { opacity:0; stroke-dashoffset:0 } }
+}
+
 .duo { display:grid; grid-template-columns:42% 51%; justify-content:space-between; align-items:center }
 .duo>* { min-width:0 }
 .lab { background:var(--paper); color:#141222; padding-block:var(--space); color-scheme:light; scroll-margin:0 }
@@ -72,11 +91,11 @@
 .counter { display:flex; align-items:center; justify-content:space-between; gap:7px; border:1px solid #e0dfe6; border-radius:40px }
 .counter button { width:40px; height:40px; font-weight:540; border-radius:50%; color:var(--deep); font-size:21px }
 .counter output { font-size:16px; text-align:center; width:16px }
-.till { margin-top:24px; padding:22px; background:var(--wash); color:var(--deep); border-radius:14px; display:flex; justify-content:space-between; gap:12px; font-size:14px }
+.till { margin-top:8px; display:flex; justify-content:space-between; gap:12px; font-size:14px }
 .till dd { color:#151422; font-size:clamp(22px,2.18vw,34px); font-weight:660; letter-spacing:-.05em; font-variant-numeric:tabular-nums }
 .search-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px }
 .search-fields label { min-width:0 }
-.search-result { margin-top:24px }
+.search-result { margin-top:16px }
 .search-result b { font-size:14px; color:var(--deep) }
 #profiles { margin-top:10px; padding:0; max-height:234px; overflow:auto; scrollbar-width:thin; scrollbar-color:#bebabf transparent; list-style:none }
 #profiles label { display:grid; grid-template-columns:44px minmax(0,1fr) 25px; padding:11px 4px 11px 0; align-items:center; border-bottom:1px solid #ece9f0; font-weight:650; column-gap:13px; cursor:pointer }
@@ -99,6 +118,82 @@
  .receipt { font-size:13px }
  .receipt div:first-child { font-size:12px }
  .receipt div:last-child { grid-template-columns:auto; gap:3px }
+}
+
+/* Jade · a aprovação substitui os pontos de conversa pelo visto. */
+.byline,.typing,.seal { display:flex; align-items:center; gap:9px; min-height:28px }
+.typing,.seal {
+  justify-content:center; color:white; background:linear-gradient(140deg,#24ba87,#06644d 76%,#23a889);
+  box-shadow:inset 0 0 0 1px #08876655,inset 0 1px 2px #aafded;
+}
+.typing { border-radius:18px 18px 18px 4px; gap:3px; width:42px }
+.typing i { background:white; width:5px; height:5px; border-radius:50% }
+.draft.manual .typing,.byline:has(.seal:not([hidden])) .typing { display:none }
+.draft.manual textarea:not(:read-only) { border-color:var(--deep); background:white }
+.seal { position:relative; width:28px; border-radius:50%; order:-1 }
+.seal svg { width:19px; height:19px }
+.seal::before,.seal::after {
+  position:absolute; content:""; width:3px; height:3px; border-radius:50%; opacity:0;
+  box-shadow:0 -21px #2fc790,16px -15px #12a375,19px 7px #8ee6ad,-19px 6px #14b47b,-16px -13px #26956b,7px 20px #29bc8b;
+}
+.seal::after { transform:rotate(33deg) }
+
+/* Loja · a sacola mostra as peças do pedido em aberto. */
+.checkout { margin-top:16px; padding:12px 20px 16px; background:var(--wash); color:var(--deep); border-radius:14px }
+.bag-scene { display:block; width:min(100%,264px); margin:auto }
+.piece { opacity:.35; transform-origin:center; transform-box:fill-box }
+.piece.picked { opacity:1 }
+#bag-count { font-size:28px; font-weight:720 }
+#bag-check,.sold #bag-count { display:none }
+.sold #bag-check { display:block }
+.sold .bag { transform-origin:150px 97px }
+
+/* Zuri · cada conexão corresponde a um perfil da lista. */
+.network {
+  position:relative; margin-top:18px; height:138px; isolation:isolate; border-radius:16px;
+  background:radial-gradient(ellipse closest-side,#e8d4ff 4%,#f7f2ff 100%);
+}
+.network svg { position:absolute; width:100%; height:100%; inset:0; color:#8e4db4 }
+.network path { vector-effect:non-scaling-stroke; opacity:0; stroke-dasharray:2 4; stroke-linecap:round; stroke-width:2 }
+.network path.connected { opacity:1 }
+#network-count,.network button {
+  position:absolute; display:grid; place-items:center; translate:-50% -50%; border-radius:50%; color:var(--deep);
+  background:white; border:1px solid #b291cf;
+}
+#network-count {
+  left:50%; top:50%; width:56px; height:56px; color:white; font-size:24px; font-weight:660;
+  background:radial-gradient(circle at 31% 8%,#e6acff,#8d46ba 31%,#552684 77%,#dc92ff);
+  box-shadow:0 0 0 5px #c994ff44,0 4px 16px #64218844,inset 0 1px 2px white;
+}
+.network button { width:42px; height:42px; font:italic 600 27px/1 Cormorant,serif; border-color:#d0c3db; color:#766483 }
+.network button[aria-pressed=true] { color:var(--deep); box-shadow:0 2px 8px #6842811c; border-color:#9f70c4 }
+.network button[aria-pressed=false] { background:transparent; border-style:dashed; text-decoration:line-through }
+.network button:disabled { opacity:1 }
+.network button.abbreviated,#profiles .abbreviated::before { font-size:19px; letter-spacing:-.035em }
+.network button:enabled:hover { border-color:var(--deep) }
+@media(max-width:520px) {
+  .checkout { padding:8px 12px 12px }
+  .bag-scene { width:min(100%,218px) }
+  .network { height:134px }
+  #network-count { width:46px; height:46px; font-size:21px }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .typing i { animation:typing .68s ease-in-out 2 }
+  .typing i:nth-child(2) { animation-delay:.11s }
+  .typing i:nth-child(3) { animation-delay:.22s }
+  @keyframes typing { 35% { transform:translateY(-3px) } 70% { transform:translateY(1px) } }
+  .seal::before,.seal::after { animation:sparks .61s ease-out }
+  .seal::after { animation-delay:.08s }
+  @keyframes sparks { from { scale:.5; opacity:0 } 32% { opacity:1 } to { scale:1.4; opacity:0 } }
+  .seal path,.sold #bag-check { stroke-dasharray:1; animation:approved .42s ease-out both }
+  @keyframes approved { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+  .sold .bag { animation:packed .48s ease-out }
+  @keyframes packed { 22% { transform:scale(1.07,.88) } 51% { transform:scale(.97,1.08) } }
+  .network path.connected { animation:connect .66s ease-out }
+  @keyframes connect { from { stroke-dashoffset:36; opacity:.15 } }
+  .network button[aria-pressed=true] { animation:found .38s ease-out }
+  @keyframes found { from { scale:.75; opacity:.55 } 64% { scale:1.08 } }
 }
 
 .road,.story,.questions { padding-block:var(--space); border-bottom:1px solid var(--line) }
@@ -130,7 +225,7 @@
  .item svg { padding:5px }
  .item small { font-size:13px }
  .lab-actions button { font-size:13px; padding-inline:13px }
- .till { padding:16px }
+ .checkout { padding-inline:16px }
 }
 @media(max-width:760px) {
  .product-intro { flex-direction:column-reverse; padding:0 0 66px; min-height:auto }
@@ -165,6 +260,7 @@
  .item { padding:8px 0; font-size:16px; grid-template-columns:1fr auto }
  .item svg { display:none }
  .counter { gap:1px }
- .till { padding:12px; font-size:13px }
+ .checkout { padding-inline:12px }
+ .till { font-size:13px }
  .till dd { font-size:clamp(18px,5.2vw,24px) }
 }

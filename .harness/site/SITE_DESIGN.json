@@ -11,6 +11,7 @@
   "visualThesis": "A marca ganha movimento com um perfil de partículas em fundo escuro. Manrope orienta a leitura, Cormorant itálica destaca frases e o lilás acompanha as interações. Os projetos mantêm suas próprias imagens e cores.",
   "internalPages": {
     "layout": "Abertura escura, tipografia da home e área clara para explorar cada serviço ou produto. As páginas individuais de clientes mantêm seus temas e dependências originais.",
+    "diagnostic": "O perfil acende um circuito a cada resposta. Cinco perguntas levam a um primeiro passo, um projeto do portfólio e um resumo que a pessoa pode revisar antes de abrir o WhatsApp.",
     "productArt": "Ilustrações em vidro e partículas representam o trabalho de cada produto. Jade usa conversa e aprovação em verde, Loja Inteligente usa compras e estoque em azul e Zuri usa descoberta de público em violeta.",
     "productDemo": "Simulações locais identificadas como exemplos usam dados fictícios. Nenhuma consulta a contas ou envio de mensagem ocorre durante o teste. Na home, o visitante alterna exemplos no mesmo diálogo e volta à posição de leitura. O rascunho fica na página. O contato recebe apenas a identificação do produto pelo link."
   },
@@ -274,7 +275,7 @@
     "signature": "As três coleções abrem com uma colagem de imagens reais que levam diretamente aos projetos. Nas histórias individuais, a fotografia acompanha o relato da entrega.",
     "supportingInteractions": [
       "Feedback discreto de links",
-      "Navegação por âncoras nas histórias",
+      "As galerias de projetos e a simulação ilustrativa do JP Mix CRM avançam por gesto, botão ou teclado.",
       "Os recortes se alinham ao passar o ponteiro ou focar um link da colagem. No toque ou com movimento reduzido, as peças já aparecem alinhadas."
     ],
     "mobileFallback": "Fluxo vertical, imagens responsivas e metadados em duas colunas ou uma coluna.",

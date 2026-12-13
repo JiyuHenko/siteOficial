@@ -22,6 +22,10 @@ As ilustrações originais em `assets/img/products/<produto>/` têm versões de 
 
 Na seção `/#produtos`, os três testes compartilham a simulação da abertura. Cada exemplo mantém o estado em memória durante a visita. Confira se o botão de fechar, Esc e o botão Voltar devolvem o foco ao produto de origem, inclusive em telas pequenas. Em `/contato#jade`, `/contato#loja-inteligente` e `/contato#zuri`, só o identificador do produto define a introdução sugerida. Confira a troca de assunto depois de editar a mensagem.
 
+Em `/diagnostico`, cinco perguntas geram uma sugestão, links para serviços e projetos e uma mensagem editável. As regras ficam em `assets/js/diagnostico.js`. Os guias `/tecnologia-para-comercio` e `/sites-para-profissionais-de-saude` levam aos atalhos `#comercio` e `#saude`. A seleção é local e a pessoa pode mudá-la. Ao testar, confira a revisão, a preservação das edições e o reinício. O evento de cada etapa envia somente o número da etapa para o módulo de medição. Consulte [a documentação dos eventos](docs/medicao.md) para configurar o GTM.
+
+O preço da configuração aparece em `configurator/index.html` e `configurator/checkout.html`. Se a condição comercial mudar, confira tanto o valor visível quanto o campo 54 do Pix Copia e Cola e a leitura do QR Code.
+
 As páginas de pilares são:
 - `/presenca-digital`
 - `/software-sob-medida`
