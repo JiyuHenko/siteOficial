@@ -1,0 +1,27 @@
+.cm-listen {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  border:0;
+  background:transparent;
+  padding:4px 0;
+  font:670 13px/1.45 Manrope,Arial,sans-serif;
+  letter-spacing:-.01em;
+  cursor:pointer;
+}
+#ouvir-jade { color:var(--deep,#11624c); background:transparent }
+#ouvir-labs { color:#a6edd7 }
+#ouvir-jade:not([hidden]) + .lab-actions { margin-top:8px }
+.cm-listen[hidden] { display:none }
+.cm-listen svg {
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+}
+.cm-listen:not(.reading) rect,.cm-listen.reading path { display:none }
+.cm-listen:focus-visible { outline:2px solid currentColor; outline-offset:3px }
+.cm-listen:hover span { text-decoration:underline; text-underline-offset:3px }

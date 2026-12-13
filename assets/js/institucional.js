@@ -33,7 +33,11 @@
     form.closest('.reach').dataset.topic = slug;
     // Troca só a parte sugerida. Um texto reescrito livremente continua como o visitante deixou.
     const text = message.value;
-    const generic = 'Olá, Custom Mind! ' + option.value;
+    const labOrder = !manualTopic && location.hash === '#pedido';
+    const generic = labOrder
+      ? 'Olá, Custom Mind! Testei a simulação do Labs e quero conectar o atendimento, as reservas e o caixa do meu negócio.'
+      : 'Olá, Custom Mind! ' + option.value;
+    if (labOrder) prompt.textContent = 'Como um pedido chega à sua equipe? Conte como vocês reservam os produtos e conferem o pagamento.';
     const profile = window.CMJornada?.perfil();
     let intro = generic;
     if (profile) {
@@ -63,7 +67,7 @@
     const topic = location.hash.slice(1);
     const profile = window.CMJornada?.perfil();
     const recommendation = profile?.demo?.[1].split('/').pop().split('#')[0];
-    const slug = Object.hasOwn(questions, topic) ? topic : recommendation;
+    const slug = topic === 'pedido' ? 'loja-inteligente' : Object.hasOwn(questions, topic) ? topic : recommendation;
     const priority = { atrair:0, vendas:1, integrar:2, agenda:2, atender:3 };
     const option = slug ? topics.querySelector(`[data-product="${slug}"]`) :
       profile ? topics.querySelectorAll('input')[priority[profile.prioridade]] : topics.querySelector('input:default');

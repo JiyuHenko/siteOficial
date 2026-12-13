@@ -48,6 +48,16 @@ Nos links internos, use a URL pública sem `.html`, como `/sobre` e `/clientes/l
 
 Mudanças visuais exigem revisão em desktop e mobile, especialmente o perfil da marca, as simulações, a galeria de projetos e a navegação com movimento reduzido.
 
+## Custom Mind Labs
+
+O experimento em `/labs` acompanha uma reserva desde a resposta da Jade até o caixa da Loja Inteligente. A conversa é predefinida e as quantidades e valores são fictícios. O estado do pedido dura apenas enquanto a página está aberta. O link `/contato#pedido` leva uma indicação do assunto. O visitante pode revisar a mensagem antes de abrir o WhatsApp.
+
+Teste as cinco opções de negócio, um pedido acima do estoque, o cancelamento de uma reserva e a devolução após a venda. O saldo só muda no pagamento e no estorno. Verifique também o cenário escolhido pelo diagnóstico, a desativação e a volta do histórico. O desenho da encomenda em `assets/js/labs-scene.js` tem uma captura estática em `assets/img/labs-pedido.webp`. A página inclui um caso escrito para quem navega sem JS.
+
+A leitura opcional usa `assets/js/voz.js` em `/labs` e `/products/jade`. Só aparece quando o navegador fornece uma voz `pt-BR` local. Trocar a sugestão, editar o rascunho, assumir a conversa e sair da página interrompem a leitura. Nunca passe o texto editado para o evento `cm:voz`.
+
+A fila de eventos tem verificação local com `node scripts/testar-medicao.mjs`. Veja [as instruções para gerar e revisar o rascunho do GTM](docs/medicao.md#rascunho-de-importação-para-o-gtm).
+
 ## Portfólio
 
 As coleções ficam em `/portfolio/clientes` e `/portfolio/produtos`, com a visão geral em `/portfolio/`.
