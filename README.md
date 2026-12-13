@@ -48,6 +48,14 @@ Nos links internos, use a URL pública sem `.html`, como `/sobre` e `/clientes/l
 
 Mudanças visuais exigem revisão em desktop e mobile, especialmente o perfil da marca, as simulações, a galeria de projetos e a navegação com movimento reduzido.
 
+## Monte seu projeto
+
+Em `/monte-seu-projeto`, a pessoa escolhe um tipo de projeto, experimenta funções e separa a primeira entrega de possíveis etapas futuras. Pode informar necessidades extras, ferramentas, prazo e investimento. O resumo é editável e pode ser copiado, baixado ou aberto no WhatsApp. A equipe avalia preço e prazo. A contratação da Loja Inteligente continua em `/configurator/`.
+
+Os atalhos `#site`, `#sistema`, `#automacao`, `#ia` e `#agenda` abrem sugestões específicas. Sem atalho, o configurador usa a prioridade do diagnóstico quando a personalização está ativa. As funções de cada tipo ficam na memória da página. O rascunho e os campos livres não vão para o armazenamento da sessão nem para os eventos da Custom Mind.
+
+Ao alterar `assets/js/projeto.js`, confira as funções em `assets/js/projeto-previa.js` e a geração do pedido. Teste a edição do texto seguida de mudança nas prioridades. A pessoa precisa poder comparar o novo resumo com o rascunho e escolher qual compartilhar. Confira também a redefinição, os atalhos da Jade e a navegação com teclado. A abertura em `assets/js/projeto-scene.js` usa `assets/img/projeto-camadas.webp` quando o canvas está indisponível.
+
 ## Custom Mind Labs
 
 O experimento em `/labs` acompanha uma reserva desde a resposta da Jade até o caixa da Loja Inteligente. A conversa é predefinida e as quantidades e valores são fictícios. O estado do pedido dura apenas enquanto a página está aberta. O link `/contato#pedido` leva uma indicação do assunto. O visitante pode revisar a mensagem antes de abrir o WhatsApp.

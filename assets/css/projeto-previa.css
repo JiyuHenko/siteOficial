@@ -1,0 +1,73 @@
+/* As quatro prévias usam a largura da janela do configurador. */
+#preview-screen { container-type:inline-size; color-scheme:light; color:#17223e; background:#f6f8fd }
+#preview-screen .pv-wrap {
+  --accent:#2854c7;
+  --rule:#21346121;
+  display:flex; flex-direction:column; gap:clamp(10px,3cqw,14px);
+  min-height:clamp(330px,71cqw,400px); padding:clamp(14px,5cqw,22px);
+  font:550 clamp(13px,2.7cqw,16px)/1.4 Manrope,Arial,sans-serif; letter-spacing:-.015em; text-align:left
+}
+#preview-screen :is(button,dt,.pv-intent,.pv-address,.pv-name) { display:flex; align-items:center; gap:.55em }
+#preview-screen button { justify-content:center; font-weight:680; letter-spacing:-.015em; line-height:1.3 }
+#preview-screen button:hover { filter:brightness(.91) }
+#preview-screen button:focus-visible { outline:2px solid #6f3aa8; outline-offset:2px }
+#preview-screen .pv-btn { background:var(--accent); color:white; border:none; min-height:42px; padding:8px; border-radius:10px; font-size:inherit }
+#preview-screen svg { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; width:1.3em; height:1.3em; flex:none }
+.pv-name { font-size:clamp(20px,4.5cqw,26px); font-weight:730; line-height:1.2; letter-spacing:-.055em }
+.pv-name span { margin-left:auto; font-size:clamp(11px,2.3cqw,14px); letter-spacing:normal; color:var(--accent) }
+
+/* Vitrine de joias */
+#preview-screen .pv-site { --accent:#473325; background:#fcf8f0; color:var(--accent); padding:0 4.5cqw clamp(14px,4cqw,22px); gap:clamp(9px,2.4cqw,12px) }
+.pv-cover { flex:1; position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(124px,34cqw,184px); margin-inline:-4.5cqw; padding:15px 6cqw; background:#f5e0c6 }
+.pv-cover img { position:absolute; z-index:-1; inset:0 0 0 auto; width:70%; height:100%; object-fit:cover; mask-image:linear-gradient(to right,transparent,#000 45%) }
+.pv-cover span { display:block; font-size:clamp(10px,2cqw,13px); letter-spacing:.08em; text-transform:uppercase; font-weight:730 }
+.pv-cover em { display:block; font:italic 600 clamp(32px,8.2cqw,54px)/.88 Cormorant,Georgia,serif; letter-spacing:-.055em; margin:.2em 0 .08em }
+.pv-catalog,.pv-tools { display:flex; gap:2cqw }
+#preview-screen .pv-catalog button { flex:1; min-height:38px; background:#f4ebe0; border:1px solid transparent; border-radius:8px; overflow:hidden; padding:0; font-size:clamp(12px,2.5cqw,15px) }
+#preview-screen .pv-catalog [aria-pressed=true] { border-color:#70493b; background:white }
+.pv-catalog img { width:44%; height:clamp(42px,10cqw,60px); object-fit:cover }
+.pv-catalog:not(.pv-labelled) img { width:100% }
+.pv-address,.pv-response { justify-content:center; text-align:center; font-size:clamp(12px,2.5cqw,15px) }
+#preview-screen .pv-tools .pv-btn { flex:1; font-size:clamp(12px,2.6cqw,16px); border-radius:99px; padding:7px 4px; gap:.3em }
+#preview-screen [data-pv=ask] { background:#165644 }
+@container (max-width:420px) {
+  #preview-screen .pv-catalog button { flex-direction:column; gap:2px; padding-bottom:3px }
+  #preview-screen .pv-catalog img { width:100%; height:37px }
+}
+@container (max-width:315px) {
+  #preview-screen .pv-tools .pv-btn svg { display:none }
+}
+
+/* Movimentação de loja */
+#preview-screen .pv-shop { background:linear-gradient(#e0eafa,#fafcff 70%); font-variant-numeric:tabular-nums }
+.pv-report { display:flex; justify-content:space-between; align-items:center; background:white; border-radius:12px; border:1px solid var(--rule); padding:clamp(10px,3cqw,14px); gap:12px; color:#485773 }
+.pv-report strong { display:block; font-size:clamp(22px,5.8cqw,32px); color:#182546; letter-spacing:-.06em; line-height:1.2; margin-top:5px }
+.pv-bars { display:flex; align-items:stretch; justify-content:space-between; width:52%; font-size:clamp(10px,2cqw,13px) }
+.pv-bars span { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3px; height:clamp(52px,13cqw,60px) }
+.pv-bars i { background:#b8cdfc; width:3.5cqw; border-radius:4px 4px 0 0; max-height:73% }
+.pv-bars span:last-child i { background:var(--accent) }
+.pv-shop dl { display:grid; flex:1; width:100%; align-content:center }
+.pv-shop dl div { display:flex; justify-content:space-between; border-bottom:1px solid var(--rule); align-items:center; min-height:clamp(34px,7.8cqw,40px) }
+.pv-shop dt svg { color:var(--accent) }
+.pv-shop dd { font-weight:750 }
+
+/* Integrações */
+#preview-screen .pv-flow { background:radial-gradient(#27155919 1px,transparent 1px) center / 14px 14px, #f5f3fc; color:#251a41; --accent:#6238a6 }
+.pv-flow ol { display:flex; flex:1; flex-direction:column; justify-content:center; list-style:none; padding:0; gap:clamp(9px,2.3cqw,11px) }
+.pv-flow li { display:flex; position:relative; align-items:center; gap:8px; min-height:clamp(34px,8cqw,42px); padding:4px 3cqw; background:#fff; border:1px solid #d7d3e7; box-shadow:0 2px 3px #37266808; border-radius:9px }
+.pv-flow li+li::before { content:''; width:1px; background:#8575b8; height:clamp(9px,2.3cqw,11px); position:absolute; bottom:100%; left:calc(3cqw + .65em) }
+.pv-flow li span { display:flex; color:var(--accent) }
+.pv-flow li>svg { color:#266653 }
+.pv-flow small { margin-left:auto; font-size:clamp(11px,2.45cqw,15px); color:#52486d; text-align:right }
+
+/* Conversa */
+#preview-screen .pv-jade { background:linear-gradient(135deg,#e2f4ee,#f3f8f7 76%); color:#17352e; --accent:#12664b }
+.pv-chat { display:flex; flex:1; flex-direction:column; align-items:flex-start; justify-content:center; gap:clamp(8px,2.3cqw,14px) }
+.pv-chat div { background:white; border-radius:3px 15px 15px; padding:10px 15px; max-width:90%; box-shadow:0 2px 4px #2a64540a }
+.pv-chat .pv-bubble { background:#c8eade; border-radius:15px 3px 15px 15px; align-self:flex-end }
+.pv-chat b { display:block; margin-bottom:4px; font-size:.92em; color:#125742 }
+.pv-intent { align-self:center; font-size:.93em; color:#205d50; font-weight:680 }
+@media(prefers-reduced-motion:no-preference) {
+  .pv-new { animation:pv-enter .26s ease-out }
+  @keyframes pv-enter { from { opacity:.55; transform:translateY(4px) } }
+}

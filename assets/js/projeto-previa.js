@@ -1,0 +1,166 @@
+(() => {
+  'use strict';
+
+  // Só os exemplos abaixo entram no HTML. Nenhum dado do briefing é lido aqui.
+  const icons = {
+    pin: 'M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+    chat: 'M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5ZM8 10h8m-8 4h5',
+    calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M9 15l2 2 4-4',
+    cart: 'M2 3h3l3 12h11l3-9H6M11 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0Zm9 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z',
+    box: 'M3 7l9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5m-9 5v10M8 4.5l9 5',
+    cash: 'M19 6H5a2 2 0 1 1 0-4h12v4M3 4v14q0 2 2 2h14V6m2 4h-6a3 3 0 0 0 0 6h6Z',
+    users: 'M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 21c0-10 14-10 14 0m0-17a3 3 0 0 1 0 6m1 4q4 1 4 6',
+    form: 'M5 2h14v20H5zM9 7h6m-6 5h6m-6 5h3',
+    grid: 'M3 3h18v18H3ZM3 9h18M3 15h18M10 9v12',
+    bell: 'M5 11c0-10 14-10 14 0q0 4 2 6H3q2-2 2-6Zm5 9q2 3 4 0',
+    time: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v6l4 2',
+    jade: 'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 1v6m-3-3h6',
+    play: 'M7 4 20 12 7 20Z',
+    ok: 'M5 12l5 5L20 7',
+    reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+  };
+  const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
+  const catalog = [
+    ['anel-ametista', 'Anel', 'Ametista'],
+    ['colar-larimar', 'Colar', 'Larimar'],
+    ['pulseira-paraiba', 'Pulseira', 'Paraíba'],
+  ];
+  const picture = index => '/assets/img/clients/leopoldina/' + catalog[index][0] + '.webp';
+  const features = [
+    ['pedidos', 'cart', 'Pedido #281', 'Em aberto', 'Concluído'],
+    ['estoque', 'box', 'Estoque de bolsas', '18 un.', '17 un.'],
+    ['caixa', 'cash', 'Saldo do caixa', 'R$ 250', 'R$ 340'],
+    ['clientes', 'users', 'Compras de Lia', '2 pedidos', '3 pedidos'],
+  ];
+  const flow = [
+    ['formulario', 'form', 'Formulário', 'Receber pedido', 'Pedido recebido'],
+    ['planilha', 'grid', 'Planilha', 'Adicionar linha', 'Linha adicionada'],
+    ['crm', 'users', 'CRM', 'Criar oportunidade', 'Oportunidade criada'],
+    ['alerta', 'bell', 'Equipe', 'Avisar responsável', 'Alerta enviado'],
+    ['lembrete', 'time', 'Lembrete', 'Agendar retorno', 'Retorno agendado'],
+  ];
+
+  window.CMPrevia = (tipo, ativos, destaque) => {
+    const screen = document.getElementById('preview-screen');
+    if (!screen) return;
+    const on = id => ativos.includes(id);
+    const mark = id => id === destaque ? ' pv-new' : '';
+    const deck = document.createElement('div');
+    screen.replaceChildren(deck);
+    const status = document.createElement('span');
+    status.className = 'cm-sr';
+    status.setAttribute('role', 'status');
+    screen.append(status);
+    let done = false;
+    let photo = 0;
+    const action = (label, symbol, id = 'run', cls = '') =>
+      '<button type="button" class="pv-btn ' + cls + '" data-pv="' + id + '">' + icon(symbol) + label + '</button>';
+    const test = (before, after = 'Reiniciar teste') =>
+      action(done ? after : before, done ? 'reset' : 'play');
+    const shell = (name, html) => {
+      deck.className = 'pv-wrap pv-' + name;
+      deck.innerHTML = html;
+    };
+
+    function site() {
+      const [, item, stone] = catalog[photo];
+      const pictures = on('avaliacoes');
+      const labels = on('catalogo');
+      const buttons = on('whats') || on('agenda');
+      shell('site', `
+        <div class="pv-cover">
+          <img src="${picture(photo)}" alt="">
+          <div><span>Ateliê de joias</span><em>${item}<br>${stone}</em></div>
+        </div>
+        ${labels || pictures ? `<div class="pv-catalog${labels ? ' pv-labelled' : ''}${mark('catalogo') + mark('avaliacoes')}">
+          ${catalog.map(([, type, name], i) => `<button type="button" data-pv="${i}" aria-label="Ver ${type.toLowerCase()} ${name}" aria-pressed="${photo === i}">
+            ${pictures ? '<img src="' + picture(i) + '" alt="">' : ''}${labels ? type : ''}
+          </button>`).join('')}
+        </div>` : ''}
+        ${on('mapa') ? '<div class="pv-address' + mark('mapa') + '">' + icon('pin') + 'Centro · Seg a sex, 9h às 18h</div>' : ''}
+        ${buttons ? `<div class="pv-tools">
+          ${on('agenda') ? action('Agendar visita', 'calendar', 'book', mark('agenda')) : ''}
+          ${on('whats') ? action('WhatsApp', 'chat', 'ask', mark('whats')) : ''}
+        </div><div class="pv-response" role="status" hidden></div>` : ''}`);
+    }
+
+    function shop() {
+      const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
+      const chart = [45, 78, 35, 60, done ? 100 : 55];
+      shell('shop', `
+        <div class="pv-name">Minha loja <span>${done ? 'Venda registrada' : 'Balcão'}</span></div>
+        ${on('relatorios') ? `<div class="pv-report${mark('relatorios')}">
+          <div>Vendas de hoje<strong>R$ ${done ? 200 : 110}</strong></div>
+          <div class="pv-bars" aria-hidden="true">${days.map((day,i) => '<span><i style="height:' + chart[i] * .7 + '%"></i>' + day + '</span>').join('')}</div>
+        </div>` : ''}
+        <dl>${features.filter(([id]) => on(id)).map(([id, symbol, label, before, after]) => `
+          <div class="${mark(id)}"><dt>${icon(symbol)}${label}</dt><dd>${done ? after : before}</dd></div>`).join('')}</dl>
+        ${test('Simular venda de R$ 90', 'Desfazer venda')}`);
+    }
+
+    function automate() {
+      const steps = flow.filter(([id]) => on(id));
+      shell('flow', `
+        <div class="pv-name">Novo pedido <span>${done ? 'Concluído' : 'Em espera'}</span></div>
+        <ol>${steps.map(([id, symbol, name, before, after]) => `
+          <li class="${mark(id)}"><span>${icon(symbol)}</span><b>${name}</b><small>${done ? after : before}</small>${done ? icon('ok') : ''}</li>`).join('')}</ol>
+        ${test('Testar fluxo')}`);
+    }
+
+    function jade() {
+      const agenda = on('agenda');
+      const base = on('respostas');
+      const review = on('aprovacao');
+      const human = on('humano');
+      const classify = on('triagem');
+      const ask = agenda ? 'Tem horário amanhã?' : 'Vocês atendem aos sábados?';
+      const message = [
+        base && 'A loja abre de segunda a sábado.',
+        agenda && 'Amanhã temos 10h e 15h. Qual prefere?',
+      ].filter(Boolean).join(' ') || (human ? 'Vou chamar a equipe para te ajudar.' : 'Vou conferir essa informação para você.');
+      const answer = review || base || agenda || human;
+      const answerName = review ? (done ? 'Resposta aprovada' : 'Aguardando aprovação') : done ? 'Resposta da Jade' : 'Sugestão da Jade';
+      const button = review ? 'Aprovar resposta' : human ? 'Chamar atendente' : answer ? 'Testar resposta' : 'Testar triagem';
+      shell('jade', `
+        <div class="pv-name">${icon('jade')} Jade <span>Atendimento</span></div>
+        <div class="pv-chat">
+          <div>${ask}</div>
+          ${classify ? '<p class="pv-intent' + mark('triagem') + '">' +
+            (!answer && !done ? 'Aguardando classificação' : 'Assunto · ' + (agenda ? 'Agendamento' : 'Funcionamento')) + '</p>' : ''}
+          ${answer ? `<div class="pv-bubble${mark('respostas') + mark('agenda') + mark('aprovacao')}">
+            <b>${answerName}</b>${message}
+          </div>` : ''}
+          ${human ? '<p class="pv-intent' + mark('humano') + '">' + (done ? icon('ok') + ' Equipe acionada' : icon('users') + ' Encaminhar à equipe') + '</p>' : ''}
+        </div>
+        ${test(button)}`);
+    }
+
+    // Os testes afetam somente a prévia, sem links externos ou eventos de conversão.
+    function render() {
+      if (tipo === 'site') site();
+      if (tipo === 'sistema') shop();
+      if (tipo === 'automacao') automate();
+      if (tipo === 'ia') jade();
+    }
+    render();
+    deck.addEventListener('click', event => {
+      const pressed = event.target.closest('[data-pv]');
+      if (!pressed) return;
+      const key = pressed.dataset.pv;
+      if (key === 'book' || key === 'ask') {
+        const box = deck.querySelector('.pv-response');
+        box.hidden = false;
+        box.textContent = key === 'book' ? 'Visita simulada · Terça às 15h' :
+          'Mensagem de exemplo · Quero saber mais sobre ' + (photo === 2 ? 'a ' : 'o ') + catalog[photo][1].toLowerCase() + '.';
+        return;
+      }
+      if (tipo === 'site') photo = Number(key);
+      else done = !done;
+      destaque = null;
+      render();
+      deck.querySelector('[data-pv="' + key + '"]').focus({preventScroll:true});
+      status.textContent = tipo === 'site' ? catalog[photo].slice(1).join(' ') :
+        done ? 'Teste concluído. ' + deck.innerText.trim() : 'Teste reiniciado.';
+    });
+  };
+})();

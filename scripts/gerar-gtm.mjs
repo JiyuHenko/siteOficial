@@ -40,7 +40,7 @@ const variable = variables.map((key, index) => ({
 }));
 
 // Só a plataforma de consentimento pode informar "granted". O site não presume essa escolha.
-const origins = 'inicio|vitrine|produto|diagnostico|portfolio|contato|servicos|institucional|labs';
+const origins = 'inicio|vitrine|produto|diagnostico|portfolio|contato|servicos|institucional|labs|configurador';
 const required = [
   condition('Page Hostname', host),
   exact('Page Path', allowed),
@@ -99,7 +99,7 @@ group('Labs', ['cm_labs_etapa'], common, [
   exact(source('cm_etapa'), '[1-4]'),
 ]);
 group('Sugestões', ['cm_jornada_clique'], [...common, 'cm_destino'], [
-  exact(source('cm_destino'), 'servico|produto|projeto|contato|resultado|labs'),
+  exact(source('cm_destino'), 'servico|produto|projeto|contato|resultado|labs|configurador'),
 ]);
 // Medições parciais são válidas. Não confundir métrica ausente com zero.
 for (const present of [metrics, ['cm_lcp_ms'], ['cm_cls']]) {
@@ -115,6 +115,13 @@ group('Labs - Agenda', ['cm_agenda_etapa'], common, [
   condition(source('cm_produto'), 'geral'),
   condition(source('cm_direcao'), 'nenhuma'),
   exact(source('cm_etapa'), '[1-5]'),
+]);
+group('Configurador de projetos', ['cm_projeto_etapa'], common, [
+  exact('Page Path', '/monte-seu-projeto(\\.html)?'),
+  condition(source('cm_origem'), 'configurador'),
+  condition(source('cm_produto'), 'geral'),
+  condition(source('cm_direcao'), 'nenhuma'),
+  exact(source('cm_etapa'), '[1-4]'),
 ]);
 
 const builtInVariable = [
