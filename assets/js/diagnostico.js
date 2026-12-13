@@ -33,7 +33,7 @@
     if (!item) return;
     a.querySelector('strong').textContent = item[0];
     a.href = item[1];
-    a.dataset.jornadaLink = {service:'servico',demo:'produto',example:'projeto'}[id];
+    a.dataset.jornadaLink = item[1].startsWith('/labs') ? 'labs' : {service:'servico',demo:'produto',example:'projeto'}[id];
   };
   function showPreference() {
     const enabled = !!session.perfil();

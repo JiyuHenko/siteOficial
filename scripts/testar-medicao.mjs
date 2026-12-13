@@ -11,8 +11,8 @@ for (const id of ['', 'G-XXXX', 'abc', 'GTM-ABCDE', 'G-0000000000?=x']) {
   assert.equal(result.stdout, '');
 }
 const { containerVersion: draft } = JSON.parse(generate('G-0000000000').stdout);
-assert.equal(draft.trigger.length, 6);
-assert.equal(draft.tag.length, 6);
+assert.equal(draft.trigger.length, 7);
+assert.equal(draft.tag.length, 7);
 for (const tag of draft.tag) {
   assert.ok(tag.paused);
   assert.equal(tag.consentSettings.consentType.list[0].value, 'analytics_storage');
@@ -52,25 +52,69 @@ for (const lcp of ['ausente',0,98]) {
     assert.equal(count, lcp === 'ausente' && cls === 'ausente' ? 0 : 1);
   }
 }
-const labs = {'Page Path':'/labs', 'CM - cm_origem':'labs', 'CM - cm_etapa':1, _event:'cm_labs_etapa'};
-assert.equal(matching(labs), 1);
-assert.equal(matching({...labs,'CM - cm_etapa':5}), 0);
-assert.equal(matching({...labs,'CM - cm_origem':'contato'}), 0);
 
-for (const onLabs of [true,false]) {
+const experiments = [
+  { path:'/labs', signal:'cm:labs', event:'cm_labs_etapa', steps:[1,2,3,4] },
+  { path:'/labs-agenda', signal:'cm:agenda', event:'cm_agenda_etapa', steps:[1,2,3,4,5] },
+];
+for (const experiment of experiments) {
+  const { path, event, steps } = experiment;
+  const entry = {'Page Path':path, 'CM - cm_origem':'labs', 'CM - cm_etapa':1, _event:event};
+  for (const step of steps) assert.equal(matching({...entry,'CM - cm_etapa':step}), 1);
+  assert.equal(matching({...entry,'Page Path':path + '.html'}), 1);
+  const other = experiments.find(item => item !== experiment);
+  for (const invalid of [
+    {'Page Path':other.path}, {'Page Path':path + '/'},
+    {'CM - cm_etapa':0}, {'CM - cm_etapa':steps.length + 1},
+    {'CM - cm_origem':'contato'}, {'CM - cm_analytics_consent':'denied'},
+  ]) assert.equal(matching({...entry,...invalid}), 0);
+}
+const click = {_event:'cm_jornada_clique', 'CM - cm_destino':'labs'};
+assert.equal(matching(click), 1);
+assert.equal(matching({...click, 'CM - cm_origem':'guia'}), 1);
+assert.equal(matching({_event:'cm_guia_aberto'}), 1);
+assert.equal(matching({_event:'cm_guia_aberto', 'CM - cm_origem':'guia'}), 0);
+assert.equal(matching({_event:'cm_guia_aberto', 'CM - cm_analytics_consent':'denied'}), 0);
+assert.equal(matching({...click,'CM - cm_destino':'labs-privado'}), 0);
+assert.equal(matching({...click,'CM - cm_analytics_consent':undefined}), 0);
+
+// Cada página deve ignorar as etapas da outra e nunca copiar a mensagem ou o horário.
+for (const page of [...experiments, null]) {
   const window = new EventTarget();
+  const main = {classList:{contains: name => name === 'schedule' && page?.path === '/labs-agenda'}};
+  const listeners = {};
   const document = {
-    querySelector: selector => selector === 'main.labs' && onLabs ? {} : null,
-    body: { classList: {contains: () => false} },
-    addEventListener() {},
+    querySelector: selector => selector === 'main.labs' && page ? main : null,
+    body: {classList:{contains: () => false}},
+    addEventListener(name, fn) { listeners[name] = fn; },
   };
-  vm.runInNewContext(readFileSync('assets/js/insights.js','utf8'), {window,document});
-  for (const step of [-1,0,1,1,2,3,3,4,5,'2',null,{},2.5]) {
-    window.dispatchEvent(new CustomEvent('cm:labs', { detail:{ step, text:'TEXTO_PRIVADO' } }));
+  class Element {
+    closest(selector) { return selector === 'a[data-jornada-link]' ? this : null; }
+  }
+  vm.runInNewContext(readFileSync('assets/js/insights.js','utf8'), {window,document,Element});
+  for (const {signal} of experiments) {
+    for (const step of [-1,0,1,1,2,3,3,4,5,5,6,'2',null,{},2.5]) {
+      const detail = {step, text:'TEXTO_PRIVADO', slot:'15h', sector:'setor'};
+      window.dispatchEvent(new CustomEvent(signal, {detail}));
+    }
   }
   const events = window.dataLayer || [];
-  assert.deepEqual(Array.from(events, event => event.cm_etapa), onLabs ? [1,2,3,4] : []);
-  assert.ok(events.every(event => event.event === 'cm_labs_etapa' && event.cm_origem === 'labs'
-    && !JSON.stringify(event).includes('TEXTO_PRIVADO')));
+  assert.deepEqual(Array.from(events, event => event.cm_etapa), page?.steps || []);
+  for (const event of events) {
+    assert.deepEqual({...event}, {
+      event:page.event, cm_origem:'labs', cm_produto:'geral', cm_etapa:event.cm_etapa, cm_direcao:'nenhuma',
+    });
+  }
+  const link = new Element();
+  // Reproduza o alvo do clique e o encaminhamento ao listener do documento.
+  for (const value of ['labs', 'labs-privado']) {
+    link.dataset = {jornadaLink:value};
+    listeners.click({target:link});
+  }
+  assert.equal(window.dataLayer.length, (page?.steps.length || 0) + 1);
+  assert.deepEqual({...window.dataLayer.at(-1)}, {
+    event:'cm_jornada_clique', cm_origem:page ? 'labs' : 'institucional', cm_produto:'geral',
+    cm_etapa:0, cm_direcao:'nenhuma', cm_destino:'labs',
+  });
 }
-console.log('OK — acionadores, consentimento e etapas do Labs.');
+console.log('OK — acionadores, consentimento, cliques e etapas dos dois experimentos do Labs.');

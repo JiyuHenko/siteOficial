@@ -22,10 +22,11 @@
     {"path": "/products/jade", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/products/zuri", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/products/loja-inteligente", "lastmod": "2026-12-13", "priority": "0.8"},
+    {"path": "/labs-agenda", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/diagnostico", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/tecnologia-para-comercio", "lastmod": "2026-12-12", "priority": "0.8"},
-    {"path": "/sites-para-profissionais-de-saude", "lastmod": "2026-12-12", "priority": "0.8"},
+    {"path": "/sites-para-profissionais-de-saude", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/clientes/", "lastmod": "2026-12-12", "priority": "0.9"},
     {"path": "/clientes/auto-eletrica-avelar", "lastmod": "2026-09-30", "priority": "0.8"},
     {"path": "/clientes/lb-fit", "lastmod": "2026-09-30", "priority": "0.8"},
@@ -81,6 +82,7 @@
     {"name": "Inteligência Artificial", "url": "/inteligencia-artificial", "description": "IA aplicada a atendimento, classificação, busca, análise e execução assistida com contexto e integração à operação."}
   ],
   "guides": [
+    {"name": "Custom Mind Labs — Agenda", "url": "/labs-agenda", "description": "Simule a escolha de um horário, a confirmação da equipe, uma remarcação e o atendimento da lista de espera."},
     {"name": "Custom Mind Labs", "url": "/labs", "description": "Experimente como uma reserva feita por mensagem afeta o estoque, a venda e o caixa em cinco negócios fictícios."},
     {"name": "Diagnóstico de tecnologia", "url": "/diagnostico", "description": "Responda a cinco perguntas sobre sua empresa e receba uma sugestão de projeto com um exemplo do portfólio e um resumo editável para WhatsApp."},
     {"name": "Tecnologia para comércio e varejo", "url": "/tecnologia-para-comercio", "description": "Compare reserva, venda e cancelamento no estoque e no caixa. Conheça projetos da Custom Mind para lojas, do comércio eletrônico à gestão financeira."},

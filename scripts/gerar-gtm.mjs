@@ -40,11 +40,11 @@ const variable = variables.map((key, index) => ({
 }));
 
 // Só a plataforma de consentimento pode informar "granted". O site não presume essa escolha.
+const origins = 'inicio|vitrine|produto|diagnostico|portfolio|contato|servicos|institucional|labs';
 const required = [
   condition('Page Hostname', host),
   exact('Page Path', allowed),
   condition(source('cm_analytics_consent'), 'granted'),
-  exact(source('cm_origem'), 'inicio|vitrine|produto|diagnostico|portfolio|contato|servicos|institucional|labs'),
   exact(source('cm_produto'), 'geral|jade|loja-inteligente|zuri'),
   exact(source('cm_etapa'), '[0-6]'),
   exact(source('cm_direcao'), 'anterior|proximo|nenhuma'),
@@ -58,7 +58,11 @@ function group(name, events, fields, filters = []) {
     name: 'CM - Eventos - ' + name,
     type: 'CUSTOM_EVENT',
     customEventFilter: [exact('_event', events.join('|'))],
-    filter: [...required, ...filters],
+    filter: [
+      ...required,
+      exact(source('cm_origem'), events.includes('cm_jornada_clique') ? origins + '|guia' : origins),
+      ...filters,
+    ],
   });
   const params = fields.map(key => [key, '{{' + source(key) + '}}']);
   params.push(['page_location', site.brand.baseUrl + '{{Page Path}}'], ['page_referrer', '']);
@@ -85,7 +89,7 @@ function group(name, events, fields, filters = []) {
   });
 }
 group('Navegação e contato', [
-  'cm_diagnostico_inicio', 'cm_diagnostico_etapa', 'cm_diagnostico_resultado',
+  'cm_guia_aberto', 'cm_diagnostico_inicio', 'cm_diagnostico_etapa', 'cm_diagnostico_resultado',
   'cm_demo_inicio', 'cm_demo_conclusao', 'cm_portfolio_percurso',
   'cm_portfolio_tela', 'cm_contato_aberto', 'cm_whatsapp_intencao',
 ], common);
@@ -95,7 +99,7 @@ group('Labs', ['cm_labs_etapa'], common, [
   exact(source('cm_etapa'), '[1-4]'),
 ]);
 group('Sugestões', ['cm_jornada_clique'], [...common, 'cm_destino'], [
-  exact(source('cm_destino'), 'servico|produto|projeto|contato|resultado'),
+  exact(source('cm_destino'), 'servico|produto|projeto|contato|resultado|labs'),
 ]);
 // Medições parciais são válidas. Não confundir métrica ausente com zero.
 for (const present of [metrics, ['cm_lcp_ms'], ['cm_cls']]) {
@@ -104,6 +108,14 @@ for (const present of [metrics, ['cm_lcp_ms'], ['cm_cls']]) {
     : condition(source(key), 'ausente'));
   group('Desempenho - ' + present.join(' + '), ['cm_desempenho'], ['cm_origem', ...present], filters);
 }
+
+group('Labs - Agenda', ['cm_agenda_etapa'], common, [
+  exact('Page Path', '/labs-agenda(\\.html)?'),
+  condition(source('cm_origem'), 'labs'),
+  condition(source('cm_produto'), 'geral'),
+  condition(source('cm_direcao'), 'nenhuma'),
+  exact(source('cm_etapa'), '[1-5]'),
+]);
 
 const builtInVariable = [
   { type: 'EVENT', name: 'Event' },

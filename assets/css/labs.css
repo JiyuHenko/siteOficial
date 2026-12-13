@@ -172,3 +172,6 @@
   .labs .studio-btn { font-size:13px }
   .quantity strong { font-size:18px }
 }
+.lab-actions { display:flex; gap:12px clamp(18px,2vw,34px); flex-wrap:wrap; align-items:center }
+.lab-actions .studio-link { color:var(--lilac); font-size:14px }
+@media(max-width:730px) { .lab-actions { justify-content:center } }

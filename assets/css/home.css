@@ -405,7 +405,7 @@ h1 em,
   width: 16px;
   height: 16px;
 }
-#playDemo svg {
+:is(#playDemo,#playAgenda) svg {
   width: 18px;
   height: 18px;
   color: #c9b0ff;
@@ -823,7 +823,7 @@ h1 em,
   .plain {
     gap: 5px;
   }
-  #playDemo svg {
+  :is(#playDemo,#playAgenda) svg {
     width: 15px;
     height: 15px;
   }
@@ -1043,7 +1043,7 @@ h1 em,
 
 /* Reservar a altura das escolhas antes de ativar os controles da abertura. */
 .interactive .picker[hidden],
-.interactive #playDemo[hidden] { display:flex!important; visibility:hidden }
+.interactive #playDemo[hidden]:not(:has(+ #playAgenda:not([hidden]))) { display:flex!important; visibility:hidden }
 @media(max-width:900px) {
   .interactive .picker[hidden] { display:block!important }
 }

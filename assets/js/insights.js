@@ -10,7 +10,7 @@
   const origin = labs ? 'labs' : plan ? 'diagnostico' : reach ? 'contato' : lab ? 'produto' : hero ? 'inicio'
     : document.body.classList.contains('portfolio-page') ? 'portfolio'
     : document.querySelector('main.sv') ? 'servicos' : 'institucional';
-  const destinations = ['servico', 'produto', 'projeto', 'contato', 'resultado'];
+  const destinations = ['servico', 'produto', 'projeto', 'contato', 'resultado', 'labs'];
 
   function record(event, source, product, step = 0, direction = 'nenhuma', details = {}) {
     try {
@@ -68,12 +68,15 @@
   }
 
   if (labs) {
+    // Cada experimento escuta só o seu evento e registra apenas o número da etapa.
+    const schedule = labs.classList.contains('schedule');
+    const maxStep = schedule ? 5 : 4;
     const seenStages = new Set();
-    window.addEventListener('cm:labs', event => {
+    window.addEventListener(schedule ? 'cm:agenda' : 'cm:labs', event => {
       const step = event.detail?.step;
-      if (event.target !== window || !Number.isInteger(step) || step < 1 || step > 4 || seenStages.has(step)) return;
+      if (event.target !== window || !Number.isInteger(step) || step < 1 || step > maxStep || seenStages.has(step)) return;
       seenStages.add(step);
-      record('cm_labs_etapa', 'labs', null, step);
+      record(schedule ? 'cm_agenda_etapa' : 'cm_labs_etapa', 'labs', null, step);
     });
   }
 
@@ -107,9 +110,12 @@
   });
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
+    if (event.target.closest('[data-abrir-jade]') && document.querySelector('dialog.cm-jade[open]')) {
+      record('cm_guia_aberto', origin);
+    }
     const destination = event.target.closest('a[data-jornada-link]')?.dataset.jornadaLink;
     if (destinations.includes(destination)) {
-      record('cm_jornada_clique', origin, null, 0, 'nenhuma', { cm_destino: destination });
+      record('cm_jornada_clique', event.target.closest('dialog.cm-jade') ? 'guia' : origin, null, 0, 'nenhuma', { cm_destino: destination });
     }
     if (event.target.closest('a[href^="https://wa.me/"]')) whatsapp();
     const screen = event.target.closest('button[data-tela]')?.dataset.tela;
