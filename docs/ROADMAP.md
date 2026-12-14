@@ -40,7 +40,21 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 - [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
 - [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
 
-A lógica está em `assets/js/jade-intencao.js`, a interface em `assets/js/jade-projeto.js` e a aplicação em `assets/js/projeto.js`. A frase não entra no pedido nem nos eventos da Custom Mind. Ao testar um modelo futuro, usar as mesmas frases fictícias para comparar a qualidade das sugestões.
+A lógica está em `assets/js/jade-intencao.js`, a interface em `assets/js/jade-projeto.js` e a aplicação em `assets/js/projeto.js`. A frase não entra no pedido nem nos eventos da Custom Mind. A revisão da versão `c04ea44` e a busca por repositórios da Jade no GitHub não identificaram uma API documentada para interpretar pedidos do configurador. Ainda é preciso confirmar com a equipe se há um serviço interno disponível.
+
+#### Como comparar as sugestões da Jade
+
+Os 17 cenários de `node scripts/testar-jade.mjs` passaram na versão de referência. Três frases fictícias adicionais revelaram lacunas reproduzíveis. A coluna de resultado esperado serve como critério para a próxima rodada.
+
+| Frase | Resultado local em `c04ea44` | Resultado esperado |
+| --- | --- | --- |
+| Só quero estoque, caixa não. | Estoque e caixa | Apenas estoque |
+| Quando alguém preencher o formulário, quero que minha equipe fique sabendo. | Formulário | Formulário e aviso à equipe |
+| Preciso que o robô passe a conversa para uma pessoa quando não souber responder. | IA sem função selecionada | IA com encaminhamento humano |
+
+1. Adicionar esses casos à suíte e corrigir primeiro as regras locais. Para a negação, testar também “Quero estoque e caixa” e “Não quero estoque, só caixa”.
+2. Se houver um serviço candidato, comparar as duas versões com as mesmas frases fictícias, incluindo casos ambíguos e fora do escopo. Contar acertos de tipo, funções e perguntas de esclarecimento. Registrar separadamente cada função sugerida apesar de uma recusa explícita.
+3. Medir o tempo de resposta no percentil 95 e o custo por sugestão. Só propor um piloto se houver ganho de precisão sem regressões nos cenários anteriores e se o modo manual continuar funcionando durante falhas.
 
 **Considerar pronto quando** o visitante puder sair de uma frase em português para uma prévia correta, corrigir a sugestão, recuperar suas edições e terminar o pedido mesmo se a IA ficar indisponível.
 
@@ -110,4 +124,4 @@ Ao retomar, confira a versão atual da `main` e as PRs posteriores à #29. Traba
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual antes de editar. A PR #29 já implementou o protótipo local da Jade. Rode os testes de intenção e confira os casos de agendamento e orçamento editado. Investigue a viabilidade de uma API da Jade, indique lacunas e proponha como comparar com o protótipo usando exemplos fictícios. Preserve o modo manual. Antes de ativar um serviço externo com texto real, apresente as decisões de privacidade, infraestrutura e custo.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual antes de editar. A PR #29 já implementou o protótipo local da Jade. Rode os testes de intenção e confira os casos de agendamento e orçamento editado. Transforme as três lacunas da seção “Como comparar as sugestões da Jade” em testes e melhore as regras locais. Confirme com a equipe se já há uma API disponível antes de planejar a integração. Preserve o modo manual. Antes de ativar um serviço externo com texto real, apresente as decisões de privacidade, infraestrutura e custo.
