@@ -218,6 +218,8 @@
 
   function show(step, scroll = true) {
     page = step;
+    if (assistant) root.querySelector('.jp-open').hidden = step !== 0;
+    assistant?.clearUndo();
     document.querySelectorAll('.build-progress li').forEach((item, i) => {
       if (i === page) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
@@ -264,11 +266,13 @@
     if (event.target.checked) {
       begin();
       byId('prefill').hidden = true;
+      assistant?.clearUndo();
       setKind(event.target.value);
     }
   });
   byId('features').addEventListener('change', ({target}) => {
     begin();
+    assistant?.clearUndo();
     if (target.checked) current.chosen.add(target.value);
     else {
       current.chosen.delete(target.value);
@@ -351,6 +355,7 @@
   const dialog = byId('clear-project');
   function reset() {
     models.clear();
+    assistant?.clear();
     started = edited = false;
     previous = suggested = '';
     for (const id of ['request-text','project-need','current-tools','timing','investment']) byId(id).value = '';
@@ -369,6 +374,27 @@
   byId('confirm-clear').addEventListener('click', () => {
     dialog.close();
     reset();
+  });
+
+  const assistant = window.CMJadeProjeto?.(kinds, (target, choices) => {
+    if (!Object.hasOwn(kinds, target) || !Array.isArray(choices) || !choices.length ||
+        !choices.every(id => Object.hasOwn(kinds[target].features, id))) return;
+    begin();
+    const before = { kind, page, model:models.get(target), prefill:byId('prefill').hidden };
+    const chosen = new Set(choices);
+    // Mantenha prioridades anteriores das funções que continuaram no projeto.
+    const later = new Set([...(before.model?.later || [])].filter(id => chosen.has(id)));
+    models.set(target, {chosen, later});
+    byId('prefill').hidden = true;
+    setKind(target);
+    show(0);
+    return () => {
+      if (before.model) models.set(target, before.model);
+      else models.delete(target);
+      byId('prefill').hidden = before.prefill || !profiles?.perfil();
+      setKind(before.kind);
+      show(before.page);
+    };
   });
 
   byId('build-steps').hidden = false;

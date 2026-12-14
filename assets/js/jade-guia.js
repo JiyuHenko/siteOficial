@@ -11,7 +11,7 @@
         ['Atrair novos clientes', 'atrair'],
         ['Agilizar o atendimento', 'atender'],
         ['Organizar a operação', 'organizar'],
-        ['Montar um projeto', '/monte-seu-projeto'],
+        ['Descrever meu projeto', '/monte-seu-projeto#jade'],
         ['Ver projetos por área', 'projetos'],
         ['Ainda estou em dúvida', 'diagnostico'],
       ],
@@ -165,7 +165,7 @@
     if (profile && key === 'inicio') actions.append(option('Minha prioridade · ' + profile.foco, 'perfil'));
     const contact = key === 'orcamento' ? topics[trail.at(-2)]?.contact : topic.contact;
     for (const [label, go] of topic.options) {
-      if (go === '/monte-seu-projeto') {
+      if (go === '/monte-seu-projeto' || go === '/monte-seu-projeto#jade') {
         // Um visitante que já está montando o pedido não deve perder o rascunho.
         if (document.querySelector('main.builder')) {
           actions.append(option('Voltar ao meu projeto', '/monte-seu-projeto#montar'));

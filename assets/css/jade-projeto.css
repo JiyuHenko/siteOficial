@@ -1,0 +1,58 @@
+.jp-line, .jp-open, .jp-heading, #jp-change, #jp-samples, #jp-options label { display:flex; align-items:center }
+.jp-line, #jp-change { justify-content:space-between; flex-wrap:wrap; gap:8px 18px }
+.jp-open, #jp-change button { color:var(--mint); font-weight:670; font-size:15px; gap:8px; min-height:44px }
+.jp-open:hover, #jp-change button:hover { color:white }
+#jp-change { margin-top:18px; border-block:1px solid #92e4c53b; color:var(--mint); font-size:14px; padding:4px 0 }
+#jp-change button { text-decoration:underline; text-underline-offset:4px }
+html:has(#jade[open]) { overflow:hidden }
+#jade { --mint:#9aead9; --edge:clamp(20px,4vw,34px); background:radial-gradient(ellipse at 98% 0%,#11372e,transparent 52%),#090f12; border:1px solid #9aead944; width:min(540px,100% - 24px); max-width:none; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); margin:auto; padding:0; border-radius:24px; color:#f4fcfa; overscroll-behavior:contain }
+#jade::backdrop { background:#030409ce; backdrop-filter:blur(8px) }
+.jp-heading { gap:12px; border-bottom:1px solid #9aead930; padding:14px var(--edge) }
+.jp-heading img { width:56px; height:52px; object-fit:cover; border-radius:50%; mix-blend-mode:screen }
+.jp-heading strong,.jp-heading small { display:block }
+.jp-heading strong { color:var(--mint); font-size:23px; letter-spacing:-.04em }
+.jp-heading small { font-size:13px; color:#c4dad5 }
+#jp-close { margin-left:auto; border:1px solid #ffffff45; border-radius:50%; width:44px; height:44px; display:grid; place-items:center }
+.jp-body { padding:24px var(--edge) 15px }
+.jp-body h3 { font-size:clamp(29px,5vw,38px); line-height:1.07; outline:none }
+.jp-body h3 em { color:var(--mint); font:italic 500 1.13em/.98 Cormorant,Georgia,serif }
+.jp-body p { color:#c3d2cf; font-size:15px; line-height:1.54; margin:14px 0 }
+#jp-text { width:100%; display:block; border-radius:13px; border:1px solid #9aead965; background:#050b0d; color:white; font-size:16px; padding:14px; line-height:1.45; resize:vertical }
+#jp-text::placeholder { color:#a2b4b0 }
+.jp-body small { display:block; color:#adc1bb; margin-top:5px; font-size:13px }
+.jp-body .jp-label { margin:20px 0 8px; font-weight:640; font-size:14px }
+#jp-samples { flex-wrap:wrap; gap:7px }
+#jp-samples button { font-size:14px; border:1px solid #9aead94d; border-radius:22px; padding:8px 14px; min-height:40px }
+#jade :is(button,a):not(.studio-btn):hover { color:var(--mint); background:#9aead90b }
+#jade .studio-btn { min-height:48px; margin-top:20px; background:var(--mint); width:100% }
+#jade .studio-btn:hover:enabled { background:#ccfff0 }
+#jade button:disabled { cursor:default; opacity:.5 }
+#jp-manual,#jp-revise { min-height:44px; font-size:14px; font-weight:660; color:var(--mint) }
+#jp-manual { display:block; width:100%; margin-top:5px }
+#jp-revise { margin:-14px 0 10px }
+#jp-options { border-top:1px solid #9aead932 }
+#jp-options :is(button,a,label) { width:100%; gap:12px; padding:11px 0; border-bottom:1px solid #9aead932; min-height:48px; text-align:left; font-size:16px; font-weight:630; cursor:pointer }
+#jp-options :is(button,a) { display:flex; justify-content:space-between; align-items:center }
+#jp-options button::after { content:'→'; color:var(--mint) }
+#jp-options input { margin:0; width:21px; height:21px; accent-color:var(--mint); flex:none }
+#jp-options small { margin-top:1px; font-weight:500 }
+#jade :focus-visible:not(h3) { outline:2px solid var(--mint); outline-offset:3px }
+@media(max-width:730px) {
+  .jp-line { flex-direction:column; align-items:start }
+  .jp-open { font-size:14px }
+  .jp-line:has(.jp-open:not([hidden]))+#jp-change[hidden]~#build-steps #kind { margin-top:10px }
+  .build-start { flex-direction:column; gap:4px }
+  #jp-change { gap:0 10px }
+}
+@media(max-width:430px), (max-height:700px) {
+  #jade { border-radius:18px; max-height:calc(100dvh - 18px) }
+  .jp-heading { padding-block:10px }
+  .jp-heading img { width:45px; height:44px }
+  .jp-heading strong { font-size:20px }
+  .jp-body { padding-block:18px 10px }
+  .jp-body p { font-size:14px; margin:12px 0 }
+  #jp-samples { display:grid; grid-template-columns:1fr 1fr }
+  #jp-samples button { padding:8px 10px }
+  #jp-options :is(button,a,label) { font-size:15px; padding:9px 0 }
+  #jade .studio-btn { margin-top:14px }
+}
