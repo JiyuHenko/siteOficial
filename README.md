@@ -56,6 +56,12 @@ Os atalhos `#site`, `#sistema`, `#automacao`, `#ia` e `#agenda` abrem sugestões
 
 Ao alterar `assets/js/projeto.js`, confira as funções em `assets/js/projeto-previa.js` e a geração do pedido. Teste a edição do texto seguida de mudança nas prioridades. A pessoa precisa poder comparar o novo resumo com o rascunho e escolher qual compartilhar. Confira também a redefinição, os atalhos da Jade e a navegação com teclado. A abertura em `assets/js/projeto-scene.js` usa `assets/img/projeto-camadas.webp` quando o canvas está indisponível.
 
+### Sugestão local da Jade
+
+O atalho `/monte-seu-projeto#jade` abre a assistente no configurador. O texto é analisado por regras locais em `assets/js/jade-intencao.js`. Não há chamada a um modelo de linguagem. A página sugere um tipo e funções, pede esclarecimento quando necessário e mantém o modo manual. O texto de entrada não é anexado ao pedido, aos links ou aos eventos de medição.
+
+A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
+
 ## Custom Mind Labs
 
 O experimento em `/labs` acompanha uma reserva desde a resposta da Jade até o caixa da Loja Inteligente. A conversa é predefinida e as quantidades e valores são fictícios. O estado do pedido dura apenas enquanto a página está aberta. O link `/contato#pedido` leva uma indicação do assunto. O visitante pode revisar a mensagem antes de abrir o WhatsApp.

@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/css/studio.css">
 <link rel="stylesheet" href="/assets/css/projeto.css">
 <link rel="stylesheet" href="/assets/css/projeto-previa.css">
+<link rel="stylesheet" href="/assets/css/jade-projeto.css">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Monte seu projeto e peça um orçamento | Custom Mind","url":"https://www.custommind.com.br/monte-seu-projeto","description":"Escolha as funções do seu site, sistema, automação ou atendimento com IA. Veja uma prévia, defina prioridades e prepare um pedido de orçamento com a Custom Mind.","isPartOf":{"@type":"WebSite","name":"Custom Mind","url":"https://www.custommind.com.br/"}}</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -49,7 +50,7 @@
       <p>Escolha as funções, veja uma prévia e decida o que precisa ficar pronto primeiro. No fim, você terá um pedido de orçamento para revisar.</p>
       <div class="build-start">
         <a class="studio-btn" id="start-build" href="#montar">Começar projeto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 13l8 8 8-8"/></svg></a>
-        <span>Sem cadastro</span>
+        <button type="button" class="jp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 1v6m-3-3h6"/></svg>Descrever para a Jade</button>
       </div>
     </div>
     <div class="build-art">
@@ -70,7 +71,11 @@
       </ol>
       <button type="button" id="build-reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Recomeçar</button>
     </div>
-    <h2 id="build-question" tabindex="-1">O que vamos <em>construir?</em></h2>
+    <div class="jp-line">
+      <h2 id="build-question" tabindex="-1">O que vamos <em>construir?</em></h2>
+      <button type="button" class="jp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 1v6m-3-3h6"/></svg>Pedir sugestão à Jade</button>
+    </div>
+    <div id="jp-change" hidden><span role="status"></span><button type="button" id="jp-undo">Desfazer</button></div>
     <div id="build-fallback">
       <p>Para montar o projeto aqui, ative o JavaScript. Você também pode pedir um orçamento contando quais tarefas precisa resolver, quem vai usar a solução e o que pode ficar para depois.</p>
       <a href="/contato" class="studio-link">Preparar uma mensagem</a>
@@ -179,6 +184,37 @@
     </dialog>
   </section>
 
+  <dialog id="jade" aria-labelledby="jp-name" aria-describedby="jp-disclosure">
+    <div class="jp-inside">
+      <div class="jp-heading">
+        <img src="/assets/img/products/jade/small.webp" width="72" height="48" loading="lazy" alt="">
+        <div><strong id="jp-name">Jade</strong><small>Assistente de projetos</small></div>
+        <button type="button" id="jp-close" aria-label="Fechar assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="jp-body">
+        <div id="jp-write">
+          <h3><label for="jp-text">O que você quer <em>resolver?</em></label></h3>
+          <p id="jp-disclosure">A Jade reconhece palavras-chave no navegador. Sua frase fica aqui e não entra no pedido.</p>
+          <textarea id="jp-text" rows="4" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="jp-note" placeholder="Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção."></textarea>
+          <small id="jp-note">Evite nomes, telefones e dados de clientes.</small>
+          <p class="jp-label">Usar um exemplo</p>
+          <div id="jp-samples">
+            <button type="button">Consultas</button><button type="button">Loja</button><button type="button">Site</button><button type="button">Pedidos</button>
+          </div>
+          <button type="button" id="jp-suggest" class="studio-btn" disabled>Ver sugestão <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        <div id="jp-answer" hidden>
+          <button type="button" id="jp-revise">← Editar minha frase</button>
+          <h3 id="jp-title" tabindex="-1"></h3>
+          <p id="jp-explanation"></p>
+          <div id="jp-options"></div>
+          <button type="button" id="jp-apply" class="studio-btn" hidden>Aplicar ao projeto</button>
+        </div>
+        <button type="button" id="jp-manual">Continuar manualmente</button>
+      </div>
+    </div>
+  </dialog>
+
   <aside class="build-info">
     <div class="wrap build-pair">
       <h2>Como funciona<br> <em>o orçamento?</em></h2>
@@ -194,7 +230,7 @@
 <footer class="site-footer">
  <script src="/assets/js/insights.js?v=5" defer></script>
  <script src="/assets/js/jornada.js?v=2" defer></script>
- <script src="/assets/js/jade-guia.js?v=2" defer></script>
+ <script src="/assets/js/jade-guia.js?v=3" defer></script>
  <div class="container">
   <div class="footer-grid">
    <div class="footer-intro"><a class="footer-brand" href="/"><img src="/assets/img/custommind-symbol.png" width="40" height="42" alt=""><span><strong>Custom Mind</strong><small>Software Solutions</small></span></a><p class="footer-copy">Sites, sistemas, automação e inteligência artificial para o dia a dia das empresas.</p></div>
@@ -209,6 +245,8 @@
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
 <script src="/assets/js/projeto-previa.js" defer></script>
-<script src="/assets/js/projeto.js" defer></script>
+<script src="/assets/js/jade-intencao.js" defer></script>
+<script src="/assets/js/jade-projeto.js" defer></script>
+<script src="/assets/js/projeto.js?v=2" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>
