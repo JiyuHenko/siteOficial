@@ -1,10 +1,10 @@
 # Custom Mind · Site oficial e roadmap
 
-**Atualizado em 14 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #28](https://github.com/JiyuHenko/siteOficial/commit/9104c88f1a63a7bb72f2a45345ef4c440035bb9c)
+**Atualizado em 14 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #29](https://github.com/JiyuHenko/siteOficial/commit/c04ea4477e97e3ed2b9bcaf37333fd88250eacc0)
 
 ## Onde paramos
 
-O visitante já consegue descobrir o que precisa, testar uma solução e preparar um pedido de orçamento. A entrega mais recente foi o [Monte seu projeto](https://www.custommind.com.br/monte-seu-projeto). A próxima evolução proposta é permitir que a pessoa descreva um problema com as próprias palavras e que a Jade monte uma primeira configuração para ela revisar.
+A [Jade no configurador](https://www.custommind.com.br/monte-seu-projeto#jade) já transforma uma descrição curta em sugestões editáveis. A PR #29 implementou regras locais em português, sem API ou modelo de linguagem. A próxima decisão é avaliar se uma integração de IA melhora os casos que essas regras deixam em aberto.
 
 **Para retomar em cinco minutos**, abra o [diagnóstico](https://www.custommind.com.br/diagnostico), escolha “Organizar a agenda” e ative “Personalizar minha visita”. Siga para “Montar meu projeto”. Confira a consulta de horários, deixe uma função para a segunda etapa e revise o pedido. Edite o texto, volte e mude uma escolha. O site deve oferecer a comparação das versões antes de compartilhar.
 
@@ -17,7 +17,7 @@ O visitante já consegue descobrir o que precisa, testar uma solução e prepara
 | Portfólio cinematográfico | Carrossel infinito com roda do mouse, trackpad e toque. Nove projetos com recortes para computador e celular. [Exemplo da Joias Leopoldina](https://www.custommind.com.br/portfolio/joias-leopoldina#telas). | Contar a história de projetos selecionados com problema, decisões, telas e evidências aprovadas. |
 | Analytics e conversão | Eventos do diagnóstico, demonstrações, portfólio, guia, Labs, orçamento e contato na fila local de medição. Rascunho do GTM com oito tags pausadas. | Confirmar consentimento, destino e recebimento no GA4 antes de interpretar conversões. |
 | Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, venda, estoque, caixa e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
-| Jade no site | Guia no menu e nas perguntas frequentes, com opções e respostas predefinidas. Encaminha para demonstrações, portfólio, configuração e contato. | Interpretar texto livre e sugerir uma configuração editável, mantendo o guia local disponível. |
+| Jade no site | Guia, quatro exemplos e sugestões por palavras-chave no configurador. O visitante esclarece a intenção, revisa, aplica e pode desfazer. | Avaliar frases fora do vocabulário atual, a API disponível, o custo e a privacidade antes de integrar um modelo. |
 
 ### O que o configurador acrescentou
 
@@ -32,13 +32,15 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 
 ### 1. Jade conversacional integrada ao configurador
 
-**Primeira entrega sugerida.** Começar por um único percurso completo. Uma pessoa escreve “Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção”. A Jade sugere atendimento com IA, consulta de horários e encaminhamento humano. Quando faltar contexto, pergunta se a equipe precisa aprovar cada resposta. O visitante pode ajustar a sugestão antes de aplicá-la.
+**Percurso de referência implementado.** Abra [a Jade](https://www.custommind.com.br/monte-seu-projeto#jade) e escolha “Consultas”. A frase “Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção” sugere consulta de horários e encaminhamento humano. A Jade pergunta se a equipe precisa aprovar cada resposta. Confira a edição das funções, a confirmação, a prévia e o botão Desfazer.
 
 - [ ] Inventariar os serviços, produtos e cases já aprovados. Confirmar se existe uma API da Jade que possa ser reutilizada e quem administra o serviço.
-- [ ] Fazer o primeiro protótipo com exemplos locais. Separar a interpretação da frase da aplicação das escolhas, para testar o configurador sem consumir uma API.
-- [ ] Usar os tipos e identificadores existentes em `assets/js/projeto.js`. Validar os valores, mostrar o que vai mudar e aplicar somente após confirmação. Preservar o rascunho e oferecer a volta ao modo manual.
-- [ ] Antes de aceitar texto real, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
-- [ ] Testar pedidos claros, ambíguos, fora do escopo e falhas do serviço. Evitar pedir dados de clientes, informações clínicas ou credenciais. Deixar preço e prazo para a equipe.
+- [x] Fazer o primeiro protótipo com exemplos locais. Separar a interpretação da frase da aplicação das escolhas, para testar o configurador sem consumir uma API.
+- [x] Usar os tipos e identificadores existentes em `assets/js/projeto.js`. Validar os valores, mostrar o que vai mudar e aplicar somente após confirmação. Preservar o rascunho e oferecer a volta ao modo manual.
+- [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
+- [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
+
+A lógica está em `assets/js/jade-intencao.js`, a interface em `assets/js/jade-projeto.js` e a aplicação em `assets/js/projeto.js`. A frase não entra no pedido nem nos eventos da Custom Mind. Ao testar um modelo futuro, usar as mesmas frases fictícias para comparar a qualidade das sugestões.
 
 **Considerar pronto quando** o visitante puder sair de uma frase em português para uma prévia correta, corrigir a sugestão, recuperar suas edições e terminar o pedido mesmo se a IA ficar indisponível.
 
@@ -85,9 +87,11 @@ Abrir o WhatsApp indica intenção. Confirmar mensagem recebida, orçamento fech
 | Portfólio e SEO | `.harness/site/portfolio-content.json`, `.harness/site/site-content.json`, `scripts/sync-portfolio.mjs`, `.harness/sync-seo.mjs` |
 | Cabeçalho, rodapé e medição | `scripts/sync-site-chrome.mjs`, `assets/js/insights.js`, `scripts/gerar-gtm.mjs`, `docs/medicao.md` |
 
-**Histórico de entregas.** As PRs [#17](https://github.com/JiyuHenko/siteOficial/pull/17) a [#21](https://github.com/JiyuHenko/siteOficial/pull/21) estabeleceram a home, marca e navegação. As PRs [#22](https://github.com/JiyuHenko/siteOficial/pull/22) a [#25](https://github.com/JiyuHenko/siteOficial/pull/25) levaram a identidade às páginas internas e integraram produtos, contato, diagnóstico e portfólio. Depois vieram [#26 · Labs Pedidos](https://github.com/JiyuHenko/siteOficial/pull/26), [#27 · Jade e Agenda](https://github.com/JiyuHenko/siteOficial/pull/27) e [#28 · Monte seu projeto](https://github.com/JiyuHenko/siteOficial/pull/28).
+**Histórico de entregas.** As PRs [#17](https://github.com/JiyuHenko/siteOficial/pull/17) a [#21](https://github.com/JiyuHenko/siteOficial/pull/21) estabeleceram a home, marca e navegação. As PRs [#22](https://github.com/JiyuHenko/siteOficial/pull/22) a [#25](https://github.com/JiyuHenko/siteOficial/pull/25) levaram a identidade às páginas internas e integraram produtos, contato, diagnóstico e portfólio. Depois vieram [#26 · Labs Pedidos](https://github.com/JiyuHenko/siteOficial/pull/26), [#27 · Jade e Agenda](https://github.com/JiyuHenko/siteOficial/pull/27) e [#28 · Monte seu projeto](https://github.com/JiyuHenko/siteOficial/pull/28). A [PR #29](https://github.com/JiyuHenko/siteOficial/pull/29) adicionou a sugestão local da Jade no configurador.
 
 **Validação da PR #28.** A revisão local cobriu 66 páginas em três larguras, 216 combinações do diagnóstico e 124 combinações de funções nas prévias. O fluxo do configurador passou por seis larguras. Em produção, os 67 arquivos públicos alterados coincidiram com a versão publicada. Os testes em 390 e 1440 px verificaram inclusive a preservação de rascunhos, sem enviar mensagens.
+
+**Validação da PR #29.** Testes locais de 17 frases, fluxo da Jade em cinco larguras, revisão das 66 páginas e funcionamento manual com o interpretador bloqueado.
 
 Para conferir uma nova alteração, execute na raiz do repositório com Node.js 22 ou superior.
 
@@ -98,11 +102,12 @@ node scripts/audit-unused-assets.mjs
 node .harness/harness.mjs check
 node .harness/sync-seo.mjs --check
 node scripts/testar-medicao.mjs
+node scripts/testar-jade.mjs
 git diff --check
 ```
 
-Ao retomar, confira a versão atual da `main` e as PRs posteriores à #28. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
+Ao retomar, confira a versão atual da `main` e as PRs posteriores à #29. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia este roadmap, o AGENTS.md e o README.md. Confira o que mudou desde a PR #28. Comece pelo protótipo local da Jade conversacional integrado ao Monte seu projeto. Use a situação de confirmação de consultas para demonstrar a sugestão, a revisão e a aplicação das funções. Preserve o guia atual, o rascunho e os temas dos clientes. Antes de ativar uma API com texto real, apresente as decisões de privacidade, infraestrutura e custo que ainda faltam.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual antes de editar. A PR #29 já implementou o protótipo local da Jade. Rode os testes de intenção e confira os casos de agendamento e orçamento editado. Investigue a viabilidade de uma API da Jade, indique lacunas e proponha como comparar com o protótipo usando exemplos fictícios. Preserve o modo manual. Antes de ativar um serviço externo com texto real, apresente as decisões de privacidade, infraestrutura e custo.
