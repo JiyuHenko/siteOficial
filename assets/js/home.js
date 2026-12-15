@@ -423,13 +423,14 @@
   window.addEventListener('popstate', sync);
   window.addEventListener('hashchange', sync);
   all.forEach((btn) => btn.addEventListener('click', () => jump(+btn.dataset.id, btn)));
-  $('#playDemo').addEventListener('click', (e) => {
-    const url = profile()?.demo?.[1];
-    const id = items.findIndex(item => item && url === '/products/' + item.slug + '#produto');
-    jump(id > 0 ? id : 1, e.currentTarget);
-  });
+  let demoId;
+  $('#playDemo').addEventListener('click', (e) => jump(demoId, e.currentTarget));
   $('.back').addEventListener('click', home);
-  menu.addEventListener('click', () => navigation(!header.classList.contains('open')));
+  menu.addEventListener('click', () => {
+    const open = !header.classList.contains('open');
+    navigation(open);
+    if (open) $('#nav a').focus({ preventScroll: true });
+  });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || tester.open) return;
     if (header.classList.contains('open')) {
@@ -591,10 +592,21 @@
   const original = cards.map(el => el.textContent);
   let lastSector;
   function customize() {
-    const agenda = profile()?.demo?.[1] === '/labs-agenda#agenda';
-    $('#playDemo').hidden = agenda;
-    $('#playAgenda').hidden = !agenda;
-    const sector = profile()?.setor;
+    const visitor = profile();
+    const demoUrl = visitor?.demo?.[1];
+    demoId = visitor ? items.findIndex(item => item && demoUrl === '/products/' + item.slug + '#produto') : 1;
+    const suggestedLink = $('#playAgenda');
+    $('#playDemo').hidden = demoId < 1;
+    suggestedLink.hidden = demoId > 0;
+    if (demoId < 1) {
+      const agenda = demoUrl === '/labs-agenda#agenda';
+      suggestedLink.href = agenda ? demoUrl : visitor.example[1];
+      suggestedLink.dataset.jornadaLink = agenda ? 'labs' : 'projeto';
+      suggestedLink.querySelector('use').setAttribute('href', agenda ? '#play' : '#arrow');
+      suggestedLink.querySelector('span').textContent = agenda ? 'Testar agenda' : 'Ver projeto';
+      suggestedLink.setAttribute('aria-label', agenda ? 'Testar agenda' : 'Ver projeto ' + visitor.example[0]);
+    }
+    const sector = visitor?.setor;
     if (sector === lastSector) return;
     lastSector = sector;
     const sample = scenario();

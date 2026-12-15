@@ -39,19 +39,32 @@
     ia: /\b(ia|jade|assistente|chatbot|robo|inteligencia artificial|atendimento automatico)\b/,
   };
 
+  const featureRules = Object.values(rules).flatMap(group => Object.values(group));
+
   function interpret(value) {
     const text = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       .replace(/\bnao (?:so|apenas)\b/g, '').replace(/\bsem resposta\b/g, 'pendente')
       .replace(/\b(graficos?|relatorios?) de vendas\b/g, '$1')
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
-      .replace(/\b(e|mas) (?:quero |preciso )?(?:tambem )?com\b/g, ' com ')
       .replace(/horarios? de (?:funcionamento|abertura|atendimento)/g, 'funcionamento');
     const positives = [], negatives = [];
-    let negative = false;
-    for (const chunk of text.split(/(\b(?:mas|porem|quero|preciso|com|tambem|sem|exceto|nao(?: quero| preciso| desejo| uso| incluir| usar)?|nem)\b|[,.;!?\n])/)) {
-      if (/^(sem|exceto|nao|nem)\b/.test(chunk)) negative = true;
-      else if (/^(mas|porem|quero|preciso|com|tambem|[,.;!?\n])$/.test(chunk)) negative = false;
-      else (negative ? negatives : positives).push(chunk);
+    // Uma vírgula pode enumerar exclusões. “Com” pode completar a expressão
+    // (“sem falar com ...”) ou iniciar outra escolha (“sem WhatsApp com fotos”).
+    const parts = text.split(/(\b(?:mas|porem|quero|preciso|desejo|prefiro|tambem|e\s+com|sem|exceto|nao(?:\s+(?:quero|preciso|desejo|prefiro|uso|incluir|usar))?|nem)\b|,\s*com\b|[.;!?\n])/);
+    positives.push(parts[0]);
+    for (let i = 1; i < parts.length; i += 2) {
+      const negative = /^(sem|exceto|nao|nem)\b/.test(parts[i]);
+      const phrase = parts[i + 1];
+      if (!negative) {
+        positives.push(phrase);
+        continue;
+      }
+      const next = [...phrase.matchAll(/\b(\w+)\s+com\s+/g)]
+        .find(match => featureRules.some(rule => rule.test(match[1])));
+      if (next) {
+        negatives.push(phrase.slice(0, next.index + next[1].length));
+        positives.push(phrase.slice(next.index + next[0].length));
+      } else negatives.push(phrase);
     }
     const yes = positives.join(' ').replace(/\s+/g,' ').trim();
     const no = negatives.join(' ').replace(/\s+/g,' ').trim();
