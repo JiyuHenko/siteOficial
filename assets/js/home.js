@@ -489,10 +489,10 @@
   document.addEventListener('focusin', (e) => {
     if (!header.contains(e.target)) navigation(false);
   });
-  // A quiet, opt-in generative score. No microphone, downloads or autoplay.
+  // A quiet generative score, enabled by default; browser autoplay rules still apply.
   let ctx,
     mix,
-    enabled = false,
+    enabled = true,
     timer,
     beat = 0;
   function tone(hz, amp, duration, delay = 0, attack = 0.25) {
@@ -509,47 +509,72 @@
     osc.stop(t + duration + 0.02);
   }
   function chime(id) {
-    if (!enabled) return;
+    if (!enabled || document.hidden || ctx?.state !== 'running') return;
     const base = [329.63, 440, 392, 493.88][id];
     tone(base, 0.078, 2.8, 0.03, 0.05);
     tone(base * 1.5, 0.041, 3.1, 0.21, 0.05);
     tone(base * 2, 0.019, 2.15, 0.3, 0.09);
   }
   function score() {
-    if (!enabled) return;
+    timer = undefined;
+    if (!enabled || document.hidden || ctx?.state !== 'running') return;
     const n = [110, 130.812, 98, 146.832][beat++ % 4];
     [1, 1.5, 2.002, 3].forEach((r, i) => tone(n * r, 0.1 / (i + 1), 10 + 0.65 * i, 0.05 * i, 2.6 + i * 0.17));
     timer = setTimeout(score, 5800);
   }
-  sound.hidden = !(window.AudioContext || window.webkitAudioContext);
-  sound.addEventListener('click', () => {
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      mix = ctx.createGain();
-      mix.gain.value = 0;
-      mix.connect(ctx.destination);
-    }
-    enabled = !enabled;
-    mix.gain.setTargetAtTime(enabled ? 0.52 : 0, ctx.currentTime, 0.06);
-    if (enabled) {
-      ctx.resume();
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  sound.hidden = !AudioEngine;
+  function stopScore() {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+  async function startAudio() {
+    if (!AudioEngine || !enabled || document.hidden || timer !== undefined) return;
+    try {
+      if (!ctx) {
+        ctx = new AudioEngine();
+        mix = ctx.createGain();
+        mix.gain.value = 0;
+        mix.connect(ctx.destination);
+      }
+      if (ctx.state !== 'running') await ctx.resume();
+      if (!enabled || document.hidden || ctx.state !== 'running' || timer !== undefined) return;
+      mix.gain.setTargetAtTime(0.52, ctx.currentTime, 0.06);
       chime(selected);
       score();
-    } else clearTimeout(timer);
-    sound.setAttribute('aria-pressed', enabled);
-    sound.setAttribute('aria-label', enabled ? 'Desativar som' : 'Ativar som');
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (ctx && enabled) {
-      if (document.hidden) {
-        clearTimeout(timer);
-        ctx.suspend();
-      } else {
-        ctx.resume();
-        score();
-      }
+    } catch {
+      // Autoplay may be blocked until the visitor interacts with the page.
     }
-  });
+  }
+  function unlockAudio(event) {
+    if (sound.contains(event.target)) return;
+    startAudio();
+  }
+  if (AudioEngine) {
+    // Try on load, then retry on a real gesture if the browser blocks autoplay.
+    document.addEventListener('click', unlockAudio, true);
+    document.addEventListener('keydown', unlockAudio, true);
+    sound.addEventListener('click', () => {
+      enabled = !enabled;
+      sound.setAttribute('aria-pressed', enabled);
+      sound.setAttribute('aria-label', enabled ? 'Desativar som' : 'Ativar som');
+      if (enabled) {
+        startAudio();
+      } else {
+        stopScore();
+        if (mix) mix.gain.setTargetAtTime(0, ctx.currentTime, 0.06);
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopScore();
+        if (ctx) ctx.suspend().catch(() => {});
+      } else {
+        startAudio();
+      }
+    });
+    startAudio();
+  }
   document.documentElement.classList.add('interactive');
   $('.picker').hidden = false;
   for (const btn of document.querySelectorAll('[data-demo]')) {
