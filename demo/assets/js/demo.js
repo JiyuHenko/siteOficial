@@ -20,21 +20,46 @@ const MODULE_LABELS = {
   config: "Configurações"
 };
 
-function loadConfig(){
-  try{
-    const raw = localStorage.getItem(CONFIG_KEY);
-    if(!raw) return null;
-    return JSON.parse(raw);
-  }catch(e){ return null; }
+// O configurador mantém a simulação na própria página se não puder salvar a loja.
+const preview = window.frameElement?.shopPreview;
+const memory = preview?.data || new Map();
+let temporary = false;
+function useMemory() {
+  temporary = true;
+  const note = document.getElementById("storage-note");
+  note.textContent = preview
+    ? "Os dados do teste ficam disponíveis enquanto esta página do configurador estiver aberta."
+    : "O navegador não conseguiu salvar os dados do teste. Eles ficam disponíveis até você sair desta página.";
+  note.hidden = false;
 }
-
-function save(key, value){ localStorage.setItem(key, JSON.stringify(value)); }
+function saveProducts(products, sales) {
+  memory.set(DEMO_PRODUCTS, JSON.stringify(products));
+  if (sales) memory.set(DEMO_SALES, JSON.stringify(sales));
+  if (temporary) return;
+  try {
+    const previous = localStorage.getItem(DEMO_PRODUCTS);
+    localStorage.setItem(DEMO_PRODUCTS, memory.get(DEMO_PRODUCTS));
+    if (sales) {
+      try {
+        localStorage.setItem(DEMO_SALES, memory.get(DEMO_SALES));
+      } catch {
+        // Se a venda não couber, reverta a baixa de estoque no navegador.
+        useMemory();
+        if (previous === null) localStorage.removeItem(DEMO_PRODUCTS);
+        else localStorage.setItem(DEMO_PRODUCTS, previous);
+      }
+    }
+  } catch { useMemory(); }
+}
 function load(key, fallback){
-  try{
-    const raw = localStorage.getItem(key);
-    if(!raw) return fallback;
-    return JSON.parse(raw);
-  }catch(e){ return fallback; }
+  if (!temporary || (!preview?.data && !memory.has(key))) {
+    try { memory.set(key, localStorage.getItem(key)); }
+    catch { useMemory(); }
+  }
+  const raw = memory.get(key);
+  if (!raw) return fallback;
+  try { return JSON.parse(raw); }
+  catch { return fallback; }
 }
 
 function money(n){
@@ -112,7 +137,7 @@ function renderNav(mods){
     nav.appendChild(a);
   });
 
-  // sempre mostrar link para voltar ao configurador
+  if (preview) return; // O diálogo já oferece a volta ao configurador.
   const b = document.createElement("a");
   b.href = "/configurator/#configArea";
   b.textContent = "← Voltar ao configurador";
@@ -166,12 +191,11 @@ function viewDashboard(cfg){
 
 function productsSeed(){
   CART = [];
-  save(DEMO_PRODUCTS, [
+  saveProducts([
     { id: "P001", name: "Café especial 250g", price: 29.90, stock: 12 },
     { id: "P002", name: "Pão de queijo (un)", price: 3.50, stock: 25 },
     { id: "P003", name: "Açaí 500ml", price: 18.00, stock: 4 },
-  ]);
-  save(DEMO_SALES, []);
+  ], []);
 }
 
 function viewProdutos(){
@@ -338,7 +362,7 @@ function wireProdutos(){
       if(found>=0) products[found] = item;
       else products.push(item);
     }
-    save(DEMO_PRODUCTS, products);
+    saveProducts(products);
     renderCurrent();
   });
 
@@ -360,7 +384,7 @@ function wireProdutos(){
       const i = Number(btn.dataset.i);
       if(!confirm("Excluir produto?")) return;
       products.splice(i,1);
-      save(DEMO_PRODUCTS, products);
+      saveProducts(products);
       renderCurrent();
     });
   });
@@ -422,13 +446,11 @@ function wireVendas(){
       const p = prod.find(x=>x.id===it.id);
       if(p) p.stock = Math.max(0, Number(p.stock||0) - it.qtd);
     });
-    save(DEMO_PRODUCTS, prod);
-
     const sales = load(DEMO_SALES, []);
     const id = "V" + Date.now().toString().slice(-6);
     const total = CART.reduce((acc,it)=>acc+it.subtotal,0);
     sales.push({ id, date: todayKey(), total, items: CART });
-    save(DEMO_SALES, sales);
+    saveProducts(prod, sales);
 
     CART = [];
     alert("Venda registrada!");
@@ -461,7 +483,9 @@ function renderCurrent(){
         <div>
           <div class="eyebrow">Área de teste</div>
           <h1 class="h1">Prepare sua <em>Loja Inteligente.</em></h1>
-          <p class="p">Abra o configurador neste navegador para escolher as cores e os módulos. Depois, volte aqui para testar sua loja com dados de exemplo.</p>
+          <p class="p">${temporary
+            ? "O navegador não conseguiu acessar a loja salva. Abra o configurador, escolha as cores e os módulos e use “Testar loja grátis” para experimentar a loja na mesma página."
+            : "Abra o configurador neste navegador para escolher as cores e os módulos. Depois, volte aqui para testar sua loja com dados de exemplo."}</p>
           <a class="cta" href="/configurator/#configArea">Abrir configurador →</a>
         </div>
         <img src="/assets/img/products/loja-inteligente/small.webp" srcset="/assets/img/products/loja-inteligente/small.webp 720w, /assets/img/products/loja-inteligente/cover.webp 1440w" sizes="(max-width: 730px) 320px, (max-width: 1440px) 41vw, 620px" width="720" height="480" alt="">
@@ -499,8 +523,20 @@ function renderCurrent(){
 }
 
 function init(){
-  CFG = loadConfig();
+  CFG = preview?.config || load(CONFIG_KEY, null);
   document.body.classList.toggle("unconfigured", !CFG);
+  if (preview) {
+    if (preview.data) useMemory();
+    document.querySelectorAll('.aside-links a').forEach(link => {
+      link.target = "_blank";
+      link.rel = "noopener";
+    });
+    document.addEventListener("click", event => {
+      if (!event.target.closest('a[href^="/configurator/"]')) return;
+      event.preventDefault();
+      window.frameElement.closest("dialog").close();
+    });
+  }
 
   // tenant select
   const sel = document.getElementById("tenantSelect");
@@ -512,7 +548,11 @@ function init(){
     });
   }
 
-  const selected = sessionStorage.getItem("cm_loja_unidade");
+  let selected = preview?.unit;
+  if (!preview) {
+    try { selected = sessionStorage.getItem("cm_loja_unidade"); }
+    catch { /* A primeira unidade continua disponível na lista. */ }
+  }
   if (selected && CFG?.tenants?.some(t => t.id === selected)) sel.value = selected;
 
   const applyCurrentTenant = ()=>{
@@ -528,7 +568,10 @@ function init(){
   };
 
   sel.addEventListener("change", ()=>{
-    sessionStorage.setItem("cm_loja_unidade", sel.value);
+    if (!preview) {
+      try { sessionStorage.setItem("cm_loja_unidade", sel.value); }
+      catch { /* A escolha permanece no seletor desta página. */ }
+    }
     applyCurrentTenant();
     renderCurrent();
   });
@@ -541,9 +584,19 @@ function init(){
 
   document.getElementById("resetDemo").addEventListener("click", ()=>{
     CART = [];
-    localStorage.removeItem(DEMO_PRODUCTS);
-    localStorage.removeItem(DEMO_SALES);
-    alert("Dados do teste apagados.");
+    memory.set(DEMO_PRODUCTS, "[]");
+    memory.set(DEMO_SALES, "[]");
+    let cleared = true;
+    if (!preview?.data) {
+      try {
+        localStorage.removeItem(DEMO_PRODUCTS);
+        localStorage.removeItem(DEMO_SALES);
+      } catch {
+        cleared = false;
+        useMemory();
+      }
+    }
+    alert(cleared ? "Dados do teste apagados." : "Teste limpo nesta página. O navegador não permitiu apagar os dados salvos.");
     renderCurrent();
   });
 

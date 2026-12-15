@@ -72,8 +72,7 @@
   function fromLink() {
     const topic = location.hash.slice(1);
     const profile = window.CMJornada?.perfil();
-    const recommendation = profile?.demo?.[1].split('/').pop().split('#')[0];
-    const slug = topic === 'pedido' ? 'loja-inteligente' : Object.hasOwn(questions, topic) ? topic : recommendation;
+    const slug = topic === 'pedido' ? 'loja-inteligente' : topic;
     const priority = { atrair:0, vendas:1, integrar:2, agenda:2, atender:3 };
     let option = topics.querySelector('input:default');
     if (topic === 'agenda') option = topics.querySelectorAll('input')[priority.agenda];

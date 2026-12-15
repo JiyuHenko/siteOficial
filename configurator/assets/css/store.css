@@ -248,6 +248,20 @@ textarea {
 .mod input { margin: 0; accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
 .preview-wrap { align-self: start; position: sticky; top: 16px; }
 .frame { height: clamp(350px,52svh,640px); border-radius: 15px; overflow: hidden; background: var(--ink); }
+#shop-dialog {
+  width: min(96vw, 1480px);
+  height: 94dvh;
+  padding: 0;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+#shop-dialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#shop-dialog::backdrop { background: #000b; }
+#shop-dialog form { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+#shop-dialog iframe { width: 100%; height: 100%; border: 0; }
+body:has(#shop-dialog[open]) { overflow: hidden; }
 
 /* Checkout */
 .payment-title {

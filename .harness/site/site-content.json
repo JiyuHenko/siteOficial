@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-15",
   "brand": {
     "name": "Custom Mind",
     "alternateName": "Custom Mind Software Solutions",
@@ -10,7 +10,7 @@
     "instagram": "https://www.instagram.com/custommind.solutions/"
   },
   "pages": [
-    {"path": "/", "lastmod": "2026-12-13", "priority": "1.0"},
+    {"path": "/", "lastmod": "2026-12-15", "priority": "1.0"},
     {"path": "/solucoes", "lastmod": "2026-12-13", "priority": "0.9"},
     {"path": "/presenca-digital", "lastmod": "2026-12-13", "priority": "0.9"},
     {"path": "/software-sob-medida", "lastmod": "2026-12-13", "priority": "0.9"},
@@ -24,7 +24,7 @@
     {"path": "/products/loja-inteligente", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs-agenda", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs", "lastmod": "2026-12-13", "priority": "0.8"},
-    {"path": "/monte-seu-projeto", "lastmod": "2026-12-14", "priority": "0.9"},
+    {"path": "/monte-seu-projeto", "lastmod": "2026-12-15", "priority": "0.9"},
     {"path": "/diagnostico", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/tecnologia-para-comercio", "lastmod": "2026-12-12", "priority": "0.8"},
     {"path": "/sites-para-profissionais-de-saude", "lastmod": "2026-12-13", "priority": "0.8"},
@@ -38,8 +38,8 @@
     {"path": "/clientes/fernanda-lemos", "lastmod": "2026-09-30", "priority": "0.8"},
     {"path": "/clientes/livia-lopes", "lastmod": "2026-11-12", "priority": "0.8"},
     {"path": "/clientes/games-retro", "lastmod": "2026-11-13", "priority": "0.8"},
-    {"path": "/sobre", "lastmod": "2026-12-13", "priority": "0.7"},
-    {"path": "/contato", "lastmod": "2026-12-13", "priority": "0.7"},
+    {"path": "/sobre", "lastmod": "2026-12-15", "priority": "0.7"},
+    {"path": "/contato", "lastmod": "2026-12-15", "priority": "0.7"},
     {"path": "/politica-de-privacidade", "lastmod": "2026-12-14", "priority": "0.3"},
     {"path": "/portfolio/", "lastmod": "2026-12-13", "priority": "0.9"},
     {"path": "/portfolio/clientes", "lastmod": "2026-12-13", "priority": "0.9"},
