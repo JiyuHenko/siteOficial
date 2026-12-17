@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-17",
   "brand": {
     "name": "Custom Mind",
     "alternateName": "Custom Mind Software Solutions",
@@ -24,7 +24,7 @@
     {"path": "/products/loja-inteligente", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs-agenda", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs", "lastmod": "2026-12-13", "priority": "0.8"},
-    {"path": "/monte-seu-projeto", "lastmod": "2026-12-15", "priority": "0.9"},
+    {"path": "/monte-seu-projeto", "lastmod": "2026-12-17", "priority": "0.9"},
     {"path": "/diagnostico", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/tecnologia-para-comercio", "lastmod": "2026-12-12", "priority": "0.8"},
     {"path": "/sites-para-profissionais-de-saude", "lastmod": "2026-12-13", "priority": "0.8"},
@@ -83,7 +83,7 @@
     {"name": "Inteligência Artificial", "url": "/inteligencia-artificial", "description": "IA aplicada a atendimento, classificação, busca, análise e execução assistida com contexto e integração à operação."}
   ],
   "guides": [
-    {"name": "Monte seu projeto", "url": "/monte-seu-projeto", "description": "Escolha as funções de um site, sistema, automação ou atendimento com IA. Veja uma prévia, organize as prioridades e prepare um pedido de orçamento editável."},
+    {"name": "Monte seu projeto", "url": "/monte-seu-projeto", "description": "Escolha as funções de um site, sistema, automação ou atendimento com IA. A Jade pode sugerir funções a partir de uma frase ou da prioridade do diagnóstico. Veja uma prévia, organize as prioridades e revise o pedido de orçamento."},
     {"name": "Custom Mind Labs — Agenda", "url": "/labs-agenda", "description": "Simule a escolha de um horário, a confirmação da equipe, uma remarcação e o atendimento da lista de espera."},
     {"name": "Custom Mind Labs", "url": "/labs", "description": "Experimente como uma reserva feita por mensagem afeta o estoque, a venda e o caixa em cinco negócios fictícios."},
     {"name": "Diagnóstico de tecnologia", "url": "/diagnostico", "description": "Responda a cinco perguntas sobre sua empresa e receba uma sugestão de projeto com um exemplo do portfólio e um resumo editável para WhatsApp."},
