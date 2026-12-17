@@ -35,7 +35,7 @@
   const names = {
     site: /\b(site|website|pagina|landing page|loja virtual|e commerce)\b/,
     sistema: /\b(sistema|software|pdv|gestao|erp)\b/,
-    automacao: /\b(automatiz\w*|automacao|integrar|conectar|integracao|fluxo)\b/,
+    automacao: /\b(automatiz\w*|automacao|automacoes|integrar|conectar|integracao|fluxo)\b/,
     ia: /\b(ia|jade|assistente|chatbot|robo|inteligencia artificial|atendimento automatico)\b/,
   };
 
@@ -77,6 +77,52 @@
     const yes = positives.join(' ').replace(/\s+/g,' ').trim();
     const no = negatives.join(' ').replace(/\s+/g,' ').trim();
     return {yes, no};
+  }
+
+  // A pontuação sugere por onde começar. Para combinar, cada frente precisa
+  // de um indício próprio. Um canal isolado ou uma alternativa não bastam.
+  function combine(yes, no, hits) {
+    if (/\bou\b/.test(yes)) return [];
+    const site = names.site.test(yes) || hits.site.some(id => !['whats','agenda'].includes(id));
+    const support = hits.site.includes('whats') &&
+      /\batend(?:er|imento) (?:clientes? )?(?:pelo|por|via|no) (?:whats(?:app)?|zap|wpp)\b/.test(yes);
+    const respond = hits.ia.includes('respostas') && (!site || /\brespond\w*\b/.test(yes));
+    const ia = names.ia.test(yes) || support || respond || hits.ia.some(id => !['agenda','respostas'].includes(id)) ||
+      (!site && hits.ia.includes('agenda') && hits.site.includes('whats'));
+    const orders = hits.sistema.includes('pedidos') &&
+      /\b(?:controle de|controlar|gerenciar) (?:os |as )?(?:pedidos?|vendas?|entregas?)\b/.test(yes);
+    const sistema = names.sistema.test(yes) || orders || hits.sistema.some(id => id !== 'pedidos');
+    // Um formulário de contato pode ser apenas parte do site. A integração
+    // de duas frentes não cria por si só uma terceira frente de automação.
+    const automacao = /\b(?:automacao|automacoes|automatiz\w*|fluxo)\b/.test(yes) ||
+      hits.automacao.some(id => id !== 'formulario' || !site);
+    const requested = {site, sistema, automacao, ia};
+    const kinds = Object.keys(requested).filter(kind => requested[kind] && !names[kind].test(no));
+    return kinds.length > 1 ? kinds : [];
+  }
+
+  // Uma conversa com a IA não implica um botão no site. Uma agenda pode ser
+  // usada no site ou pelo atendimento. Separe os canais antes da revisão.
+  function separateChannels(yes, hits, conflicts) {
+    const parts = yes.split(/,|\be\b/);
+    const contact = parts.some(part => rules.site.whats.test(part) &&
+      (/\b(?:botao|link|contato)\b/.test(part) ||
+        (names.site.test(part) && !names.ia.test(part) && !/\b(?:atend\w*|respond\w*)\b/.test(part))));
+    if (!contact) hits.site = hits.site.filter(id => id !== 'whats');
+
+    if (!hits.site.includes('agenda') && !conflicts.site.includes('agenda')) return;
+    const channels = new Set();
+    let current;
+    for (const part of parts) {
+      if (names.site.test(part)) current = 'site';
+      if (names.ia.test(part) || (rules.site.whats.test(part) && !contact)) current = 'ia';
+      if (rules.ia.agenda.test(part)) channels.add(current || 'site');
+    }
+    for (const kind of ['site', 'ia']) {
+      if (channels.has(kind)) continue;
+      hits[kind] = hits[kind].filter(id => id !== 'agenda');
+      conflicts[kind] = conflicts[kind].filter(id => id !== 'agenda');
+    }
   }
 
   function interpret(value) {
@@ -121,8 +167,10 @@
     }
     const ranked = Object.keys(scores).filter(key => scores[key] > 0).sort((a,b) => scores[b] - scores[a]);
     const options = ranked.filter(key => scores[key] === scores[ranked[0]] || names[key].test(yes));
+    const combination = combine(yes, no, hits);
+    if (combination.includes('site') && combination.includes('ia')) separateChannels(yes, hits, conflicts);
     return {
-      options, hits, excluded, conflicts,
+      options, hits, excluded, conflicts, combination,
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };
   }
