@@ -50,19 +50,23 @@ Mudanças visuais exigem revisão em desktop e mobile, especialmente o perfil da
 
 ## Monte seu projeto
 
-Em `/monte-seu-projeto`, a pessoa escolhe um tipo de projeto, experimenta funções e separa a primeira entrega de possíveis etapas futuras. Pode informar necessidades extras, ferramentas, prazo e investimento. O resumo é editável e pode ser copiado, baixado ou aberto no WhatsApp. A equipe avalia preço e prazo. A contratação da Loja Inteligente continua em `/configurator/`.
+Em `/monte-seu-projeto`, a pessoa pode escolher uma solução ou combinar site, sistema, automação e atendimento com IA no mesmo orçamento. Cada solução tem sua própria prévia. As prioridades podem ser definidas por função ou por solução inteira. Pode informar necessidades extras, ferramentas, prazo e investimento. O resumo é editável e pode ser copiado, baixado ou aberto no WhatsApp. A equipe avalia preço e prazo. A contratação da Loja Inteligente continua em `/configurator/`.
 
 Os atalhos `#site`, `#sistema`, `#automacao`, `#ia` e `#agenda` abrem sugestões específicas. Sem atalho, o configurador usa a prioridade do diagnóstico quando a personalização está ativa. As funções de cada tipo ficam na memória da página. O rascunho e os campos livres não vão para o armazenamento da sessão nem para os eventos da Custom Mind.
+
+Em “Combinar soluções”, marque site e sistema. Selecione catálogo e estoque e avance para as prioridades. Teste os exemplos de integração, que só entram no resumo quando escolhidos. O texto é editável e fica na memória da página por combinação de soluções. Ao remover o sistema, a integração deve sair do novo resumo. Ao recolocá-lo, a descrição deve voltar. O botão de recomeçar apaga esse histórico. A equipe confirma a viabilidade de cada integração.
 
 Ao alterar `assets/js/projeto.js`, confira as funções em `assets/js/projeto-previa.js` e a geração do pedido. Teste a edição do texto seguida de mudança nas prioridades. A pessoa precisa poder comparar o novo resumo com o rascunho e escolher qual compartilhar. Confira também a redefinição, os atalhos da Jade e a navegação com teclado. A abertura em `assets/js/projeto-scene.js` usa `assets/img/projeto-camadas.webp` quando o canvas está indisponível.
 
 ### Sugestão local da Jade
 
-O atalho `/monte-seu-projeto#jade` abre a assistente no configurador. O texto é analisado por regras locais em `assets/js/jade-intencao.js`. Não há chamada a um modelo de linguagem. A página sugere um tipo e funções, pede esclarecimento quando necessário e mantém o modo manual. O texto de entrada não é anexado ao pedido, aos links ou aos eventos de medição.
+O atalho `/monte-seu-projeto#jade` abre a assistente no configurador. O texto é analisado por regras locais em `assets/js/jade-intencao.js`. Não há chamada a um modelo de linguagem. A página sugere soluções e funções, pede esclarecimentos quando necessário e mantém o modo manual. O texto de entrada não é anexado ao pedido, aos links ou aos eventos de medição.
 
 Com a personalização ativa, “Usar meu diagnóstico” usa apenas a prioridade da aba para fazer uma pergunta. Cada uma das cinco prioridades dá duas opções. O atalho não altera a frase digitada. Desativar a personalização remove o atalho. Para testar, escolha “Organizar a agenda” no diagnóstico, marque “Personalizar minha visita” e abra “Montar meu projeto”. Peça uma sugestão à Jade e compare os caminhos de consulta de horários e agendamento pelo site.
 
 As regras locais separam funções solicitadas e recusadas. Confira “Só quero estoque, caixa não” e “Não quero estoque, só caixa”. A primeira pergunta sobre funções deixa de fora as opções recusadas. Se uma mesma função aparece como desejada e recusada, a Jade pede confirmação antes da revisão. Teste “Quero um site sem fotos. Pensando melhor, quero fotos também”. A revisão permite mudar de ideia.
+
+Para testar as combinações, use “Site + estoque + IA”. Compare a sugestão conjunta com a escolha de uma solução. “Site e sistema” deve pedir uma função de cada vez. “Site ou sistema” oferece alternativas. Aplicar uma sugestão em um projeto já combinado preserva as soluções que ficaram fora dela. Confira se “Desfazer” recupera as prioridades anteriores, inclusive quando há agendamento no site e consulta de horários com IA.
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 

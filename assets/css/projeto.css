@@ -35,7 +35,7 @@
 .build-pair>* { flex:1; min-width:0 }
 #choose-features .build-pair { gap:7%; align-items:center }
 #choose-features .build-preview,#orcamento-projeto { flex:1.18 }
-#kind { display:flex; padding:0; flex-wrap:wrap; gap:10px; border:0; margin-top:34px; min-width:0 }
+#kind { display:flex; padding:0; flex-wrap:wrap; gap:10px; border:0; min-width:0 }
 #kind label { position:relative; display:flex; align-items:center; justify-content:center; border:1px solid #ffffff36; color:#dad7e5; padding:12px 22px; border-radius:99px; font-size:15px; font-weight:610; gap:10px; cursor:pointer }
 #kind label:has(input:checked) { color:#171022; background:var(--lilac); border-color:transparent }
 #kind input { position:absolute; width:1px; height:1px; opacity:0 }
@@ -72,13 +72,19 @@
 .build-controls .studio-btn:hover:enabled { background:white }
 .context-box,#orcamento-projeto,#clear-project { background:#111119; border:1px solid var(--line); border-radius:24px; padding:clamp(24px,2.7vw,48px) }
 .context-box label { display:block; font-weight:605; margin:23px 0 8px; font-size:15px }
-.context-box :is(input,select),#request-text { display:block; width:100%; padding:12px 14px; border:1px solid #ffffff3d; border-radius:10px; background:#09090e; font-size:16px }
+.context-box :is(input,select,textarea),#request-text { display:block; width:100%; padding:12px 14px; border:1px solid #ffffff3d; border-radius:10px; background:#09090e; font-size:16px }
 .context-box select { text-overflow:ellipsis }
-.context-box input::placeholder { color:#aaa7b9 }
+#connection-text { resize:vertical; line-height:1.48 }
+#connection-examples { margin-top:14px; color:var(--muted); font-size:13px }
+#connection-choices button { text-align:left; display:block; width:100%; position:relative; padding:10px 0 10px 22px; border-bottom:1px solid var(--line); color:var(--mint); font-size:14px; min-height:44px; line-height:1.45 }
+#connection-choices button::before { content:'+'; font-size:18px; line-height:1; position:absolute; left:0 }
+#connection-choices button:hover { color:white }
+#connection-summary dd { overflow-wrap:anywhere; white-space:pre-line; font-size:18px }
+.context-box :is(input,textarea)::placeholder { color:#aaa7b9 }
 .context-box select option { color:white; background:#18151e }
 .build-summary dl { margin-block:24px }
 .build-summary dl>div { border-top:1px solid var(--line); padding-block:20px }
-.build-summary dl>div:last-of-type,.build-summary dl:has([hidden])>div:first-child { border-bottom:1px solid var(--line) }
+.build-summary dl>div:nth-last-child(1 of :not([hidden])) { border-bottom:1px solid var(--line) }
 .build-summary dt,.tip-title { color:var(--lilac); font-size:14px; font-weight:670 }
 .build-summary dd { margin-top:8px; font-size:clamp(20px,1.8vw,32px); line-height:1.37; letter-spacing:-.035em }
 #case-link,.build-info .studio-link,#build-fallback a { margin-top:22px }
@@ -121,7 +127,8 @@
   #kind label svg { width:16px }
   .build-controls .studio-link { font-size:14px }
   #check-brief .build-pair { display:grid; grid-template-columns:100%; gap:28px }
-  .build-summary dl { display:flex; gap:18px }
+  .build-summary dl { display:flex; gap:18px; flex-wrap:wrap }
+  #connection-summary { flex:1 0 100% }
   .build-summary dl>div { flex:1; border-bottom:1px solid var(--line) }
 }
 @media(max-width:730px) {
@@ -142,7 +149,7 @@
   .build-progress li span { width:27px; height:27px }
   #build-reset { position:absolute; right:-8px; justify-content:center; width:44px; font-size:0; gap:0 }
   #build-reset svg { width:20px; height:20px }
-  #kind { display:grid; grid-template-columns:1fr 1.22fr; margin-top:23px }
+  #kind { display:grid; grid-template-columns:1fr 1.22fr }
   #kind label { min-height:44px; padding:8px 4px; gap:6px; font-size:14px; border-radius:12px }
   #kind label svg { width:16px }
   .build-copy { margin-top:8px; font-size:15px }
@@ -183,3 +190,69 @@
 #draft-proposal { white-space:pre-wrap; overflow-wrap:anywhere; padding-bottom:12px }
 #orcamento-projeto button:disabled { opacity:.5; cursor:default }
 #request-text:read-only { color:var(--muted) }
+
+/* O orçamento pode reunir várias soluções. Cada prévia continua independente. */
+.solution-picker { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:30px }
+#combine-project { color:var(--lilac); min-height:46px; padding:9px 17px; display:inline-flex; align-items:center; justify-content:center; gap:9px; font-size:15px; font-weight:640; border:1px dashed #d2bbff8c; border-radius:99px }
+#combine-project:hover { background:#d2bbff12; border-color:var(--lilac) }
+#solution-note { font-size:14px; margin-top:14px; color:var(--muted) }
+#solution-note:empty { margin:0 }
+.kind-count { display:grid; place-items:center; min-width:22px; height:22px; font-size:12px; background:#d2bbff20; color:var(--lilac); border-radius:50% }
+#kind label:has(input:checked) .kind-count { background:#21153121; color:inherit }
+#choose-features.combined .build-pair { margin-top:29px }
+#choose-features.combined #scope-note { color:var(--mint) }
+html:has(#combine-dialog[open]) { overflow:hidden }
+#combine-dialog { padding:0; width:min(540px,100% - 24px); max-width:none; max-height:calc(100dvh - 24px); overscroll-behavior:contain; color:var(--white); margin:auto; border-radius:24px; border:1px solid #d2bbff45; background:radial-gradient(ellipse at top right,#32224b,transparent 53%),#101017 }
+#combine-dialog::backdrop { background:#030409ce; backdrop-filter:blur(8px) }
+.combine-inner { padding:clamp(20px,4vw,34px) }
+#combine-title { margin-top:12px; font-size:clamp(28px,4vw,37px); line-height:1.08 }
+#combine-hint { font-size:15px }
+#combine-options { margin-block:20px 23px; border-top:1px solid var(--line) }
+#combine-options label { min-height:66px; display:flex; gap:15px; align-items:center; border-bottom:1px solid var(--line); cursor:pointer; padding:12px 0 }
+#combine-options label:has(:checked),#combine-options label:hover { color:var(--lilac) }
+#combine-options label strong { font-size:16px }
+#combine-options label small { font-size:13px; margin-top:1px }
+#combine-options label svg { width:22px; height:22px }
+#combine-options input { order:1; margin:0 3px 0 auto; width:22px; height:22px; accent-color:var(--lilac); flex:none; cursor:pointer }
+.combine-actions { display:flex; gap:14px; justify-content:space-between; align-items:center }
+#combine-apply { background:var(--lilac); min-height:48px }
+#combine-apply:hover:enabled { background:white }
+#combine-apply:disabled { opacity:.5; cursor:default }
+#combine-cancel { color:#d7cce7; min-height:44px; font-size:15px; font-weight:600 }
+#priorities fieldset { padding:0; min-width:0; border:0; display:flow-root }
+#priorities fieldset+fieldset { margin-top:24px }
+#priorities legend { float:left; display:flex; align-items:center; padding:0 12px 0 0; min-height:44px; color:var(--lilac); font-weight:670; font-size:17px; letter-spacing:-.02em }
+#priorities [data-move] { float:right; min-height:44px; font-size:13px; color:var(--mint); font-weight:590; text-decoration:underline; text-underline-offset:4px }
+#priorities fieldset label { clear:both; min-height:54px; padding:11px 0; gap:12px }
+#priorities fieldset label span { display:flex; flex:1; gap:5px 12px; align-items:baseline; justify-content:space-between; flex-wrap:wrap }
+#priorities fieldset label strong { font-size:16px }
+#priorities fieldset label small { font-size:13px; margin:0 }
+.build-summary dd>div { font-size:clamp(16px,1.2vw,21px); color:#d8d5e1; letter-spacing:-.01em; line-height:1.5 }
+.build-summary dd>div+div { margin-top:14px }
+.build-summary dd strong { display:block; color:var(--white); font-size:1.1em; font-weight:630; letter-spacing:-.025em }
+@media(max-width:1050px) {
+  .solution-picker { gap:10px 14px }
+  #kind label:has(.kind-count:not([hidden])) { padding-inline:12px; gap:6px }
+  #combine-project { font-size:14px; padding-inline:13px }
+}
+@media(max-width:730px) {
+  .solution-picker { display:block; margin-top:16px }
+  #combine-project { width:100%; border-radius:12px; min-height:44px; margin-top:8px }
+  #kind label:has(.kind-count:not([hidden])) { padding-inline:4px }
+  #kind label:has(.kind-count:not([hidden])) svg { display:none }
+  #kind .wide-choice { grid-column:1/-1 }
+  #solution-note { margin-top:12px }
+  #choose-features.combined .build-pair { margin-top:23px }
+  #priorities [data-move] { font-size:12px }
+  #priorities legend { font-size:16px }
+  #combine-apply { font-size:14px; padding-inline:16px }
+}
+@media(max-width:380px) {
+  #kind label:has(.kind-count:not([hidden])) { font-size:12px; gap:4px }
+  .kind-count { min-width:18px; height:18px; font-size:11px }
+  #combine-apply { font-size:13px; padding-inline:12px }
+  #combine-cancel { font-size:13px }
+  #combine-options label { gap:10px }
+  #combine-options label strong { font-size:15px }
+  #combine-options label small { font-size:12px }
+}

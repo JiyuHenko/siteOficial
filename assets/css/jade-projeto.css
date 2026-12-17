@@ -40,11 +40,21 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-options button::after { content:'→'; color:var(--mint) }
 #jp-options input { margin:0; width:21px; height:21px; accent-color:var(--mint); flex:none }
 #jp-options small { margin-top:1px; font-weight:500 }
+#jp-samples #jp-combo { grid-column:1/-1; color:var(--mint); background:#9aead90b }
+#jp-options #jp-combine { color:var(--mint) }
+#jp-options details { border-bottom:1px solid #9aead932 }
+#jp-options summary { list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; font-weight:650 }
+#jp-options summary::-webkit-details-marker { display:none }
+#jp-options summary::after { content:'+'; position:absolute; right:4px; top:10px; font-size:21px; color:var(--mint) }
+#jp-options details[open] summary::after { content:'−' }
+#jp-options summary small { margin-top:4px; color:var(--mint) }
+#jp-options summary .jp-missing { color:#ffce98 }
+#jp-options details label { border-bottom:0; border-top:1px solid #9aead91f }
 #jade :focus-visible:not(h3) { outline:2px solid var(--mint); outline-offset:3px }
 @media(max-width:730px) {
   .jp-line { flex-direction:column; align-items:start }
   .jp-open { font-size:14px }
-  .jp-line:has(.jp-open:not([hidden]))+#jp-change[hidden]~#build-steps #kind { margin-top:10px }
+  .jp-line:has(.jp-open:not([hidden]))+#jp-change[hidden]~#build-steps .solution-picker { margin-top:10px }
   .build-start { flex-direction:column; gap:4px }
   #jp-change { gap:0 10px }
 }

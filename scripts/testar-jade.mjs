@@ -59,6 +59,7 @@ const examples = [
 for (const [phrase, kind, ids, approval] of examples) {
   const result = interpret(phrase);
   assert.deepEqual([...result.options], [kind], phrase);
+  assert.deepEqual([...result.combination], [], phrase);
   assert.deepEqual([...result.hits[kind]], ids, phrase);
   assert.deepEqual([...result.conflicts[kind]], [], phrase);
   if (approval !== undefined) assert.equal(result.askApproval, approval, phrase);
@@ -107,5 +108,65 @@ for (const [phrase, kind, ids, pending] of conflicts) {
   assert.deepEqual([...result.conflicts[kind]], pending, phrase);
   assert.ok(pending.every(id => result.excluded[kind].includes(id)), phrase);
 }
+// Uma frente explícita pode ter menos pontos que outra ou ainda não ter funções.
+const combinations = [
+  ['Quero um site integrado com o estoque, atendimento no WhatsApp e automações.',
+    {site:[], sistema:['estoque'], automacao:[], ia:[]}],
+  ['Quero um site com fotos e uma IA com agenda, mas sem horários.', {site:['avaliacoes'], ia:[]}],
+  ['Agendamento pelo site e uma IA para consultar horários.', {site:['agenda'], ia:['agenda']}],
+  ['Site com catálogo e uma IA para WhatsApp.', {site:['catalogo'], ia:[]}],
+  ['Quero um site com catálogo e controle de estoque.', {site:['catalogo'], sistema:['estoque']}],
+  ['Quero um catálogo e controlar estoque.', {site:['catalogo'], sistema:['estoque']}],
+  ['Quero um site e um sistema.', {site:[], sistema:[]}],
+  ['Um site integrado ao estoque e atendimento pelo WhatsApp.', {site:[], sistema:['estoque'], ia:[]}],
+  ['Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
+    {site:['catalogo'], sistema:['estoque'], ia:['respostas']}],
+  ['Preciso de um site com fotos, um sistema de estoque e uma IA para responder dúvidas.',
+    {site:['avaliacoes'], sistema:['estoque'], ia:['respostas']}],
+  ['Quero um site com mapa, um sistema de estoque, automação com planilha e uma IA para triagem.',
+    {site:['mapa'], sistema:['estoque'], automacao:['planilha'], ia:['triagem']}],
+  ['Quero um site com catálogo, controlar o caixa e responder dúvidas pelo WhatsApp.',
+    {site:['catalogo'], sistema:['caixa'], ia:['respostas']}],
+  ['Quero uma IA para agendar consultas pelo WhatsApp e controlar estoque.', {sistema:['estoque'], ia:['agenda']}],
+  ['Quero um site com agendamento e um sistema de estoque.', {site:['agenda'], sistema:['estoque']}],
+  ['Quero agendar pelo site e responder dúvidas com IA.', {site:['agenda'], ia:['respostas']}],
+  ['Quero um site e uma IA para agendar pelo WhatsApp.', {site:[], ia:['agenda']}],
+  ['Site com botão do WhatsApp e uma IA para responder dúvidas.', {site:['whats'], ia:['respostas']}],
+  ['Quero estoque e caixa e avisar a equipe pelo formulário.', {sistema:['estoque','caixa'], automacao:['formulario','alerta']}],
+  ['Quero um site com fotos e estoque, sem caixa nem IA.', {site:['avaliacoes'], sistema:['estoque']}],
+  ['Quero um site com fotos, mas sem fotos. Também preciso de um sistema de estoque.', {site:[], sistema:['estoque']}],
+  ['Um site com catálogo e uma IA que responde pelo WhatsApp e agenda visitas.',
+    {site:['catalogo'], ia:['respostas','agenda']}],
+  ['Quero um site com IA para responder perguntas no WhatsApp.', {site:[], ia:['respostas']}],
+  ['Quero um site e controlar os pedidos, sem estoque.', {site:[], sistema:['pedidos']}],
+  ['Quero um site com catálogo e controlar as vendas.', {site:['catalogo'], sistema:['pedidos']}],
+  ['Preciso de um site com FAQ e fotos.', {}],
+  ['Quero um site com fotos e formulário de contato.', {}],
+  ['Quero um site com botão de WhatsApp e agendamento.', {}],
+  ['Quero um formulário para receber pedidos e avisar a equipe.', {}],
+  ['Um site ou um sistema?', {}],
+  ['Agendar horários', {}],
+  ['Quero WhatsApp.', {}],
+  ['Quero um site sem controle de estoque e sem IA.', {}],
+  ['Preciso de uma IA para responder dúvidas pelo WhatsApp.', {}],
+  ['Um sistema de estoque sem site nem automação.', {}],
+];
+for (const [phrase, expected] of combinations) {
+  const result = interpret(phrase);
+  assert.deepEqual([...result.combination], Object.keys(expected), phrase);
+  for (const [kind, ids] of Object.entries(expected)) {
+    assert.deepEqual([...result.hits[kind]], ids, phrase);
+    assert.ok(ids.every(id => !result.excluded[kind].includes(id)), phrase);
+  }
+}
+const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');
+assert.deepEqual([...schedule.conflicts.site], []);
+assert.deepEqual([...schedule.conflicts.ia], ['agenda']);
+const mixed = interpret('Site com fotos, mas sem galeria. Quero uma IA para responder dúvidas sem aprovação.');
+assert.deepEqual([...mixed.combination], ['site', 'ia']);
+assert.deepEqual([...mixed.conflicts.site], ['avaliacoes']);
+assert.deepEqual([...mixed.excluded.ia], ['aprovacao']);
+assert.equal(mixed.askApproval, false);
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
-console.log(`OK — ${examples.length + alternatives.length + conflicts.length} cenários da Jade e saída sem reprodução do texto digitado.`);
+assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, site com fotos e controle de estoque')).includes('XYZ17'));
+console.log(`OK — ${examples.length + alternatives.length + conflicts.length + combinations.length} cenários da Jade e saída sem reprodução do texto digitado.`);

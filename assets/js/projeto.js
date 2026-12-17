@@ -89,16 +89,36 @@
     signal(1);
   }
 
-  const active = () => Object.keys(kinds[kind].features).filter(id => current.chosen.has(id));
-  const first = () => active().filter(id => !current.later.has(id));
-  const later = () => active().filter(id => current.later.has(id));
-  const describe = ids => ids.map(id => kinds[kind].features[id][0]).join(', ');
+  // As prévias visitadas ficam em models. Só as soluções em scope vão para o pedido.
+  let scope = [];
+  const combined = () => scope.length > 1;
+  const active = key => Object.keys(kinds[key].features).filter(id => models.get(key).chosen.has(id));
+  const first = key => active(key).filter(id => !models.get(key).later.has(id));
+  const later = key => active(key).filter(id => models.get(key).later.has(id));
+  const describe = (key, ids) => ids.map(id => kinds[key].features[id][0]).join(', ');
+  const countAll = select => scope.reduce((total, key) => total + select(key).length, 0);
 
-  function setKind(id, preset) {
-    kind = id;
-    if (!models.has(id)) {
-      models.set(id, {chosen: new Set(preset || kinds[id].initial), later: new Set()});
+  function setScope(keys, selected, initial) {
+    scope = Object.keys(kinds).filter(key => keys.includes(key));
+    for (const key of keys) {
+      if (!models.has(key)) {
+        models.set(key, {chosen:new Set(initial || kinds[key].initial), later:new Set()});
+      }
     }
+    for (const input of byId('kind').querySelectorAll('input')) {
+      const hidden = combined() && !scope.includes(input.value);
+      input.closest('label').hidden = hidden;
+      input.closest('label').classList.toggle('wide-choice', scope.length === 3 && input.value === scope.at(-1));
+      input.disabled = hidden;
+    }
+    byId('kind').querySelector('legend').textContent = combined() ? 'Solução em edição' : 'Tipo de projeto';
+    byId('combine-project').querySelector('span').textContent = combined() ? 'Editar combinação' : 'Combinar soluções';
+    byId('choose-features').classList.toggle('combined', combined());
+    setKind(selected);
+  }
+
+  function setKind(id) {
+    kind = id;
     current = models.get(id);
     byId('kind').querySelector('input[value="' + id + '"]').checked = true;
     const item = kinds[id];
@@ -112,36 +132,69 @@
   function renderChoices(priorities) {
     const list = byId(priorities ? 'priorities' : 'features');
     list.replaceChildren();
-    for (const [id, [name, hint]] of Object.entries(kinds[kind].features)) {
-      if (priorities && !current.chosen.has(id)) continue;
-      const label = document.createElement('label');
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.value = id;
-      input.autocomplete = 'off';
-      input.checked = priorities ? !current.later.has(id) : current.chosen.has(id);
-      const text = document.createElement('span');
-      const title = document.createElement('strong');
-      title.textContent = name;
-      const sub = document.createElement('small');
-      sub.textContent = priorities ? (input.checked ? 'Primeira entrega' : 'Segunda etapa') : hint;
-      text.append(title, sub);
-      label.append(input, text);
-      list.append(label);
+    for (const key of priorities ? scope : [kind]) {
+      const item = kinds[key];
+      const model = models.get(key);
+      let group = list;
+      if (priorities && combined()) {
+        group = document.createElement('fieldset');
+        const legend = document.createElement('legend');
+        legend.textContent = item.name;
+        const move = document.createElement('button');
+        move.type = 'button';
+        move.dataset.move = key;
+        group.append(legend, move);
+        list.append(group);
+      }
+      for (const [id, [name, hint]] of Object.entries(item.features)) {
+        if (priorities && !model.chosen.has(id)) continue;
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = id;
+        input.dataset.kind = key;
+        input.autocomplete = 'off';
+        input.checked = priorities ? !model.later.has(id) : model.chosen.has(id);
+        const text = document.createElement('span');
+        const title = document.createElement('strong');
+        title.textContent = name;
+        const sub = document.createElement('small');
+        sub.textContent = priorities ? (input.checked ? 'Primeira entrega' : 'Segunda etapa') : hint;
+        text.append(title, sub);
+        label.append(input, text);
+        group.append(label);
+      }
     }
     if (priorities) updatePriorities();
   }
 
+  function updateScope() {
+    const missing = scope.filter(key => !models.get(key).chosen.size);
+    byId('choose-order').disabled = !!missing.length;
+    byId('solution-note').textContent = combined()
+      ? scope.length + ' soluções no pedido. Selecione uma para editar e testar.' : '';
+    byId('scope-note').textContent = !combined() ? 'Você pode trocar de solução e voltar às suas escolhas.'
+      : missing.length ? 'Escolha ao menos uma função em ' + missing.map(key => kinds[key].name).join(' e ') + '.'
+      : scope.length + ' soluções no pedido · ' + countAll(active) + ' funções selecionadas';
+    for (const input of byId('kind').querySelectorAll('input')) {
+      const count = models.get(input.value)?.chosen.size;
+      const badge = input.closest('label').querySelector('.kind-count');
+      badge.hidden = !combined() || input.disabled;
+      badge.textContent = badge.hidden ? '' : count;
+      if (!badge.hidden) badge.setAttribute('aria-label', count + (count === 1 ? ' função' : ' funções'));
+    }
+  }
+
   function updatePreview(highlight) {
-    const items = active();
+    const items = active(kind);
     const count = items.length;
-    byId('choose-order').disabled = count === 0;
+    updateScope();
     byId('feature-count').textContent = count === 0 ? 'Escolha pelo menos uma função para continuar.' :
       count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
     if (!count || !window.CMPrevia) {
       const note = document.createElement('p');
       note.className = 'empty-preview';
-      note.textContent = count ? describe(items) : 'Sua prévia aparece aqui quando você escolhe uma função.';
+      note.textContent = count ? describe(kind, items) : 'Sua prévia aparece aqui quando você escolhe uma função.';
       byId('preview-screen').replaceChildren(note);
     } else {
       window.CMPrevia(kind, items, highlight);
@@ -149,8 +202,13 @@
   }
 
   function updatePriorities() {
-    const essential = first().length;
-    const rest = later().length;
+    const essential = countAll(first);
+    const rest = countAll(later);
+    for (const button of byId('priorities').querySelectorAll('[data-move]')) {
+      const key = button.dataset.move;
+      button.textContent = first(key).length ? 'Deixar tudo para depois' : 'Trazer tudo para o início';
+      button.setAttribute('aria-label', button.textContent + ' · ' + kinds[key].name);
+    }
     byId('review-build').disabled = !essential;
     byId('priority-count').textContent = essential
       ? essential + (essential === 1 ? ' função na primeira entrega' : ' funções na primeira entrega') +
@@ -158,17 +216,85 @@
       : 'Mantenha pelo menos uma função na primeira entrega.';
   }
 
-  function generate() {
+  // Um texto sobre a integração de duas soluções não deve ir para outro pedido.
+  const connections = new Map();
+  const connection = byId('connection-text');
+  const examples = byId('connection-examples');
+  const choices = byId('connection-choices');
+  function editConnection() {
+    connections.set(scope.join('+'), connection.value);
+    examples.hidden = !choices.childElementCount || !!connection.value;
+  }
+  connection.addEventListener('input', editConnection);
+
+  function showConnection() {
+    byId('connection').hidden = !combined();
+    connection.value = combined() ? connections.get(scope.join('+')) || '' : '';
+    choices.replaceChildren();
+    if (!combined()) return;
+    const has = (key, id) => scope.includes(key) && models.get(key).chosen.has(id);
+    const options = [
+      [has('site','catalogo') && has('sistema','estoque'), 'Mostrar no catálogo apenas os itens disponíveis em estoque.'],
+      [has('site','agenda') && has('ia','agenda'), 'Usar a mesma agenda para o site e o atendimento com IA.'],
+      [has('sistema','pedidos') && has('automacao','alerta'), 'Avisar a equipe quando um pedido entrar no sistema.'],
+      [has('sistema','estoque') && has('ia','respostas'), 'Deixar a IA consultar o estoque para responder sobre disponibilidade.'],
+      [has('site','catalogo') && has('ia','respostas'), 'Usar o catálogo do site para responder a dúvidas sobre produtos.'],
+      [has('site','agenda') && has('automacao','lembrete'), 'Enviar um lembrete antes da visita agendada pelo site.'],
+      [has('site','catalogo') && has('automacao','formulario'), 'Levar o item escolhido no catálogo para o formulário de pedido.'],
+      [has('ia','humano') && has('automacao','alerta'), 'Avisar a equipe quando a IA transferir uma conversa.'],
+    ];
+    for (const [matches, example] of options) {
+      if (!matches) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = example;
+      button.addEventListener('click', () => {
+        connection.value = example;
+        editConnection();
+        connection.focus();
+      });
+      choices.append(button);
+      if (choices.childElementCount === 3) break;
+    }
+    examples.hidden = !choices.childElementCount || !!connection.value;
+  }
+
+  function delivery(select) {
+    return scope.filter(key => select(key).length).map(key => ({
+      name:kinds[key].name, features:describe(key, select(key)),
+    }));
+  }
+
+  function writeDelivery(container, groups) {
+    container.replaceChildren();
+    for (const {name, features} of groups) {
+      if (!combined()) {
+        container.textContent = features;
+        return;
+      }
+      const row = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = name;
+      row.append(heading, features);
+      container.append(row);
+    }
+  }
+
+  function generate(now, future, link) {
     const extra = byId('project-need').value.trim();
     const tools = byId('current-tools').value.trim();
     const timing = byId('timing').value;
     const budget = byId('investment').value.trim();
+    const section = (title, groups) => combined()
+      ? title + '\n' + groups.map(group => '• ' + group.name + ' — ' + group.features + '.').join('\n')
+      : title + ' — ' + groups[0].features + '.';
     return [
       'Olá, Custom Mind! Gostaria de pedir um orçamento.',
-      'Projeto — ' + kinds[kind].name + '.',
-      'Quero ' + kinds[kind].goal + '.',
-      'Primeira entrega — ' + describe(first()) + '.',
-      later().length ? 'Para depois — ' + describe(later()) + '.' : '',
+      combined() ? 'Quero combinar as soluções abaixo em um projeto.' : 'Projeto — ' + kinds[kind].name + '.',
+      !combined() && 'Quero ' + kinds[kind].goal + '.',
+      section('Primeira entrega', now),
+      future.length ? section('Para depois', future) : '',
+      link && 'Integração desejada — ' + link,
       extra && 'Outras necessidades — ' + extra,
       tools && 'Ferramentas atuais — ' + tools,
       timing && 'Prazo desejado — ' + timing,
@@ -200,15 +326,22 @@
     textChanged();
   }
   function review() {
-    const project = kinds[kind];
-    byId('summary-title').textContent = project.name;
-    byId('first-scope').textContent = describe(first());
-    byId('future-scope').hidden = !later().length;
-    byId('future-scope').querySelector('dd').textContent = describe(later());
-    byId('talk-point').textContent = project.tip;
+    const now = delivery(first);
+    const future = delivery(later);
+    const project = kinds[scope.find(key => first(key).length)];
+    byId('summary-title').textContent = combined() ? scope.length + ' soluções em um projeto' : project.name;
+    writeDelivery(byId('first-scope'), now);
+    byId('future-scope').hidden = !future.length;
+    writeDelivery(byId('future-scope').querySelector('dd'), future);
+    const link = combined() ? connection.value.trim() : '';
+    byId('connection-summary').hidden = !link;
+    byId('connection-summary').querySelector('dd').textContent = link;
+    byId('talk-point').textContent = !combined() ? project.tip : link
+      ? 'Em que momento os dados precisam ser atualizados? Quem pode consultar ou alterar essas informações?'
+      : 'Que informações precisam passar de uma solução para outra? Quem usa cada parte do projeto?';
     byId('case-link').href = project.example[1];
     byId('case-link').querySelector('span').textContent = 'Ver no portfólio · ' + project.example[0];
-    suggested = generate();
+    suggested = generate(now, future, link);
     if (!edited) useNewSummary();
     else {
       setConflict(previous !== suggested);
@@ -230,7 +363,10 @@
     const em = document.createElement('em');
     em.textContent = headings[step][1];
     title.replaceChildren(headings[step][0] + ' ', em);
-    if (step === 1) renderChoices(true);
+    if (step === 1) {
+      renderChoices(true);
+      showConnection();
+    }
     if (step === 2) review();
     if (scroll) {
       title.focus({preventScroll:true});
@@ -243,7 +379,8 @@
     const recommended = {atrair:'site', vendas:'sistema', atender:'ia', integrar:'automacao', agenda:'ia'}[profile?.prioridade];
     byId('prefill').hidden = preset || !recommended;
     profileKey = profile?.prioridade;
-    setKind(preset || recommended || 'sistema',
+    const start = preset || recommended || 'sistema';
+    setScope([start], start,
       agenda || (!preset && profileKey === 'agenda') ? ['agenda','aprovacao','humano'] : null);
   }
   window.addEventListener('cm:perfil', () => {
@@ -262,12 +399,61 @@
       root.scrollIntoView();
     }
   });
+  const picker = byId('combine-dialog');
+  const combine = byId('combine-project');
+  const confirm = byId('combine-apply');
+  const selection = () => [...picker.querySelectorAll('input:checked')].map(input => input.value);
+  for (const input of byId('kind').querySelectorAll('input')) {
+    const badge = document.createElement('span');
+    badge.className = 'kind-count';
+    input.closest('label').append(badge);
+    const key = input.value;
+    const row = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.autocomplete = 'off';
+    check.value = key;
+    const copy = document.createElement('span');
+    const title = document.createElement('strong');
+    const hint = document.createElement('small');
+    title.textContent = kinds[key].name;
+    hint.textContent = kinds[key].intro;
+    copy.append(title, hint);
+    row.append(check, input.nextElementSibling.cloneNode(true), copy);
+    byId('combine-options').append(row);
+  }
+  combine.hidden = !picker.showModal;
+  combine.addEventListener('click', () => {
+    for (const check of picker.querySelectorAll('input')) check.checked = scope.includes(check.value);
+    confirm.disabled = false;
+    picker.showModal();
+    picker.scrollTop = 0;
+  });
+  picker.addEventListener('change', () => { confirm.disabled = !selection().length; });
+  byId('combine-cancel').addEventListener('click', () => picker.close());
+  confirm.addEventListener('click', () => {
+    const keys = selection();
+    if (!keys.length) return;
+    picker.close();
+    if (keys.length === scope.length && keys.every(key => scope.includes(key))) return;
+    begin();
+    assistant?.clearUndo();
+    byId('prefill').hidden = true;
+    const focus = keys.find(key => !scope.includes(key)) || (keys.includes(kind) ? kind : keys[0]);
+    setScope(keys, focus);
+    byId('kind').querySelector('input:checked').focus({preventScroll:true});
+  });
+
   byId('kind').addEventListener('change', event => {
     if (event.target.checked) {
       begin();
       byId('prefill').hidden = true;
-      assistant?.clearUndo();
-      setKind(event.target.value);
+      const key = event.target.value;
+      if (combined()) setKind(key);
+      else {
+        assistant?.clearUndo();
+        setScope([key], key);
+      }
     }
   });
   byId('features').addEventListener('change', ({target}) => {
@@ -283,10 +469,22 @@
   byId('preview-screen').addEventListener('click', event => {
     if (event.target.closest('button')) begin();
   });
+  function setPriority(input, essential) {
+    const model = models.get(input.dataset.kind);
+    input.checked = essential;
+    if (essential) model.later.delete(input.value);
+    else model.later.add(input.value);
+    input.closest('label').querySelector('small').textContent = essential ? 'Primeira entrega' : 'Segunda etapa';
+  }
   byId('priorities').addEventListener('change', ({target}) => {
-    if (target.checked) current.later.delete(target.value);
-    else current.later.add(target.value);
-    target.closest('label').querySelector('small').textContent = target.checked ? 'Primeira entrega' : 'Segunda etapa';
+    setPriority(target, target.checked);
+    updatePriorities();
+  });
+  byId('priorities').addEventListener('click', ({target}) => {
+    const button = target.closest('[data-move]');
+    if (!button) return;
+    const essential = !first(button.dataset.move).length;
+    for (const input of button.closest('fieldset').querySelectorAll('input')) setPriority(input, essential);
     updatePriorities();
   });
   byId('choose-order').addEventListener('click', () => {
@@ -355,6 +553,9 @@
   const dialog = byId('clear-project');
   function reset() {
     models.clear();
+    connections.clear();
+    connection.value = '';
+    byId('connection-summary').querySelector('dd').textContent = '';
     assistant?.clear();
     started = edited = false;
     previous = suggested = '';
@@ -376,26 +577,32 @@
     reset();
   });
 
-  const assistant = window.CMJadeProjeto?.(kinds, (target, choices) => {
-    if (!Object.hasOwn(kinds, target) || !Array.isArray(choices) || !choices.length ||
-        !choices.every(id => Object.hasOwn(kinds[target].features, id))) return;
+  // A Jade apresenta a seleção completa antes de substituir as funções indicadas.
+  // Um novo Map evita que a ação Desfazer perca as prioridades de qualquer solução.
+  const assistant = window.CMJadeProjeto?.(kinds, selections => {
+    const keys = Object.keys(selections);
+    if (!keys.length || !keys.every(key => Object.hasOwn(kinds, key) &&
+        Array.isArray(selections[key]) && selections[key].length &&
+        selections[key].every(id => Object.hasOwn(kinds[key].features, id)))) return;
     begin();
-    const before = { kind, page, model:models.get(target), prefill:byId('prefill').hidden };
-    const chosen = new Set(choices);
-    // Mantenha prioridades anteriores das funções que continuaram no projeto.
-    const later = new Set([...(before.model?.later || [])].filter(id => chosen.has(id)));
-    models.set(target, {chosen, later});
+    const before = {kind, page, scope, models:new Map(models), prefill:byId('prefill').hidden};
+    for (const key of keys) {
+      const chosen = new Set(selections[key]);
+      const later = new Set([...(models.get(key)?.later || [])].filter(id => chosen.has(id)));
+      models.set(key, {chosen, later});
+    }
     byId('prefill').hidden = true;
-    setKind(target);
+    const included = combined() ? [...new Set([...scope, ...keys])] : keys;
+    setScope(included, keys[0]);
     show(0);
     return () => {
-      if (before.model) models.set(target, before.model);
-      else models.delete(target);
+      models.clear();
+      before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
-      setKind(before.kind);
+      setScope(before.scope, before.kind);
       show(before.page);
     };
-  });
+  }, () => combined() ? scope : []);
 
   byId('build-steps').hidden = false;
   initialize();
