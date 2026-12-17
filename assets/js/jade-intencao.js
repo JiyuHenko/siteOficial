@@ -90,13 +90,15 @@
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
       .replace(/horarios? de (?:funcionamento|abertura|atendimento)/g, 'funcionamento');
     const {yes, no} = splitRequest(text);
-    const hits = {}, excluded = {};
+    const hits = {}, excluded = {}, conflicts = {};
     const scores = {};
     for (const [kind, options] of Object.entries(rules)) {
       const explicit = names[kind].test(yes);
       const ids = Object.keys(options);
       excluded[kind] = ids.filter(key => options[key].test(no));
-      const matches = ids.filter(key => options[key].test(yes) && !excluded[kind].includes(key));
+      const requested = ids.filter(key => options[key].test(yes));
+      conflicts[kind] = requested.filter(key => excluded[kind].includes(key));
+      const matches = requested.filter(key => !excluded[kind].includes(key));
       hits[kind] = matches;
       scores[kind] = names[kind].test(no) ? -1 : matches.length + (explicit ? 6 : 0);
     }
@@ -111,10 +113,16 @@
     }
     if (scores.sistema === 1 && hits.sistema.includes('pedidos') && scores.automacao > 0) scores.sistema = 0;
     if (scores.site === 1 && hits.site.includes('agenda') && scores.ia > 1) scores.site = 0;
+    // Sem outra indicação, uma função em dúvida ainda identifica o tipo.
+    if (Object.values(scores).every(score => score <= 0)) {
+      for (const kind of Object.keys(scores)) {
+        if (scores[kind] === 0 && conflicts[kind].length) scores[kind] = 1;
+      }
+    }
     const ranked = Object.keys(scores).filter(key => scores[key] > 0).sort((a,b) => scores[b] - scores[a]);
     const options = ranked.filter(key => scores[key] === scores[ranked[0]] || names[key].test(yes));
     return {
-      options, hits, excluded,
+      options, hits, excluded, conflicts,
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };
   }

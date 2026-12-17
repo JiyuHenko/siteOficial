@@ -62,7 +62,7 @@ O atalho `/monte-seu-projeto#jade` abre a assistente no configurador. O texto é
 
 Com a personalização ativa, “Usar meu diagnóstico” usa apenas a prioridade da aba para fazer uma pergunta. Cada uma das cinco prioridades dá duas opções. O atalho não altera a frase digitada. Desativar a personalização remove o atalho. Para testar, escolha “Organizar a agenda” no diagnóstico, marque “Personalizar minha visita” e abra “Montar meu projeto”. Peça uma sugestão à Jade e compare os caminhos de consulta de horários e agendamento pelo site.
 
-As regras locais separam funções solicitadas e recusadas. Confira “Só quero estoque, caixa não” e “Não quero estoque, só caixa”. A primeira pergunta sobre funções deixa de fora as opções recusadas. A revisão permite mudar de ideia.
+As regras locais separam funções solicitadas e recusadas. Confira “Só quero estoque, caixa não” e “Não quero estoque, só caixa”. A primeira pergunta sobre funções deixa de fora as opções recusadas. Se uma mesma função aparece como desejada e recusada, a Jade pede confirmação antes da revisão. Teste “Quero um site sem fotos. Pensando melhor, quero fotos também”. A revisão permite mudar de ideia.
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 

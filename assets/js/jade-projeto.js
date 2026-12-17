@@ -136,8 +136,16 @@
     function updateSubmit() {
       submit.disabled = !panel.querySelector('input:checked');
     }
-    function clarify(kind, result) {
-      const ids = result.hits[kind];
+    function clarify(kind, result, ids = result.hits[kind], pending = result.conflicts?.[kind] || []) {
+      if (pending.length) {
+        const [id, ...rest] = pending;
+        const [label, detail] = kinds[kind].features[id];
+        answer('Incluir “' + label + '”?', 'Fiquei em dúvida sobre essa função. Ela permite ' +
+          detail[0].toLowerCase() + detail.slice(1) + '.');
+        action('Sim, incluir', () => clarify(kind, result, [...ids, id], rest));
+        action('Não, deixar de fora', () => clarify(kind, result, ids, rest));
+        return;
+      }
       if (ids.length) return recommend(kind, ids, result.askApproval);
       const available = Object.entries(kinds[kind].features)
         .filter(([id]) => !result.excluded[kind].includes(id));
