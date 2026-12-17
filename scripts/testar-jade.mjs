@@ -6,6 +6,38 @@ const window = {};
 vm.runInNewContext(readFileSync('assets/js/jade-intencao.js','utf8'), {window});
 const interpret = window.CMJadeInterpretar;
 const examples = [
+  ['Quero estoque e não é para ter caixa.', 'sistema', ['estoque']],
+  ['Quero estoque e não quero, por enquanto, caixa.', 'sistema', ['estoque']],
+  ['Quero um site com fotos e não é pra ter WhatsApp.', 'site', ['avaliacoes']],
+  ['Meu site não é para vendas, quero uma galeria.', 'site', ['avaliacoes']],
+  ['Quero uma IA para responder dúvidas e passar para o gerente.', 'ia', ['respostas','humano'], true],
+  ['Quando a IA não souber responder, quero passar a conversa para a minha equipe.', 'ia', ['humano'], true],
+  ['Quero passar para um atendente quando o robô não souber responder uma dúvida.', 'ia', ['humano'], true],
+  ['Só quero estoque, caixa não.', 'sistema', ['estoque']],
+  ['Quero estoque e caixa não.', 'sistema', ['estoque']],
+  ['Só caixa, estoque não e sem relatórios.', 'sistema', ['caixa']],
+  ['WhatsApp sem IA.', 'site', ['whats']],
+  ['Quero WhatsApp, mas não quero um site.', 'ia', [], true],
+  ['Quero estoque e caixa.', 'sistema', ['estoque','caixa']],
+  ['Não quero estoque, só caixa.', 'sistema', ['caixa']],
+  ['Estoque não, apenas o caixa.', 'sistema', ['caixa']],
+  ['Quero estoque, mas caixa não quero.', 'sistema', ['estoque']],
+  ['Não só estoque, mas também caixa.', 'sistema', ['estoque','caixa']],
+  ['Quero estoque e caixa, relatórios não.', 'sistema', ['estoque','caixa']],
+  ['Quero um site com fotos, WhatsApp não.', 'site', ['avaliacoes']],
+  ['Site sem mapa, apenas catálogo.', 'site', ['catalogo']],
+  ['Quero um site com agenda, não preciso de WhatsApp.', 'site', ['agenda']],
+  ['Quando alguém preencher o formulário, quero que minha equipe fique sabendo.', 'automacao', ['formulario','alerta']],
+  ['Quero que o time fique sabendo de cada formulário novo.', 'automacao', ['formulario','alerta']],
+  ['Quero um formulário sem que a equipe fique sabendo.', 'automacao', ['formulario']],
+  ['Preciso que o robô passe a conversa para uma pessoa quando não souber responder.', 'ia', ['humano'], true],
+  ['Quero um robô que responda dúvidas e passe a conversa para uma pessoa quando não souber responder.', 'ia', ['respostas','humano'], true],
+  ['Quero responder dúvidas e passar a conversa para um atendente se a Jade não souber responder.', 'ia', ['respostas','humano'], true],
+  ['Uma IA para responder dúvidas sem passar a conversa para outra pessoa.', 'ia', ['respostas'], true],
+  ['Quero passar o atendimento pra alguém da equipe.', 'ia', ['humano'], true],
+  ['Quero uma IA para encaminhar conversas, aprovação não.', 'ia', ['humano'], false],
+  ['Uma IA sem aprovação.', 'ia', [], false],
+  ['A Jade só deve chamar um atendente se não conseguir responder.', 'ia', ['humano'], true],
   ['Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção.', 'ia', ['agenda','humano'], true],
   ['A Jade pode consultar horários sem pedir aprovação.', 'ia', ['agenda'], false],
   ['Qualificar por triagem e revisar respostas com a Jade', 'ia', ['triagem','aprovacao'], false],
@@ -35,11 +67,25 @@ const alternatives = [
   ['Quero WhatsApp', ['site','ia']],
   ['Site e sistema', ['sistema','site']],
   ['Não quero IA nem agendamento', []],
+  ['Caixa não.', []],
+  ['Fiquei sabendo do trabalho de vocês.', []],
   ['Bom dia, tudo bem?', []],
   [' ', []],
 ];
 for (const [phrase, options] of alternatives) {
   assert.deepEqual([...interpret(phrase).options].sort(), options.sort(), phrase);
+}
+const exclusions = [
+  ['IA sem aprovação', 'ia', ['aprovacao']],
+  ['Site sem catálogo e sem WhatsApp', 'site', ['catalogo','whats']],
+  ['Agendar horários sem WhatsApp', 'site', ['whats']],
+  ['Só quero estoque, caixa não.', 'sistema', ['caixa']],
+  ['Não quero estoque, só caixa.', 'sistema', ['estoque']],
+];
+for (const [phrase, kind, ids] of exclusions) {
+  const result = interpret(phrase);
+  assert.deepEqual([...result.excluded[kind]], ids, phrase);
+  assert.ok(ids.every(id => !result.hits[kind].includes(id)), phrase);
 }
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
 console.log(`OK — ${examples.length + alternatives.length} cenários da Jade e saída sem reprodução do texto digitado.`);

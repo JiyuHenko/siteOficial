@@ -19,8 +19,12 @@ html:has(#jade[open]) { overflow:hidden }
 .jp-body p { color:#c3d2cf; font-size:15px; line-height:1.54; margin:14px 0 }
 #jp-text { width:100%; display:block; border-radius:13px; border:1px solid #9aead965; background:#050b0d; color:white; font-size:16px; padding:14px; line-height:1.45; resize:vertical }
 #jp-text::placeholder { color:#a2b4b0 }
-.jp-body small { display:block; color:#adc1bb; margin-top:5px; font-size:13px }
+.jp-body small { display:block; color:#adc1bb; margin-top:8px; font-size:13px }
 .jp-body .jp-label { margin:20px 0 8px; font-weight:640; font-size:14px }
+#jp-profile { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:16px; padding:10px 15px; text-align:left; border:1px solid #9aead944; border-radius:13px; background:#9aead90b; color:#c3d2cf; font-size:13px }
+#jp-profile strong { display:block; font-size:16px; color:var(--mint); font-weight:650 }
+#jp-profile svg { width:21px; flex:none; fill:none; stroke:var(--mint); stroke-width:1.6 }
+#jp-profile:hover { border-color:var(--mint) }
 #jp-samples { flex-wrap:wrap; gap:7px }
 #jp-samples button { font-size:14px; border:1px solid #9aead94d; border-radius:22px; padding:8px 14px; min-height:40px }
 #jade :is(button,a):not(.studio-btn):hover { color:var(--mint); background:#9aead90b }
@@ -55,4 +59,10 @@ html:has(#jade[open]) { overflow:hidden }
   #jp-samples button { padding:8px 10px }
   #jp-options :is(button,a,label) { font-size:15px; padding:9px 0 }
   #jade .studio-btn { margin-top:14px }
+}
+@media(max-height:700px) {
+  #jp-text { height:80px; padding:10px 12px }
+  #jp-profile { margin-top:10px; padding-block:7px }
+  .jp-body .jp-label { margin:10px 0 6px }
+  #jade .studio-btn { margin-top:10px }
 }

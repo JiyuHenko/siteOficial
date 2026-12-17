@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="/assets/css/studio.css">
 <link rel="stylesheet" href="/assets/css/projeto.css">
 <link rel="stylesheet" href="/assets/css/projeto-previa.css">
-<link rel="stylesheet" href="/assets/css/jade-projeto.css">
+<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=2">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Monte seu projeto e peça um orçamento | Custom Mind","url":"https://www.custommind.com.br/monte-seu-projeto","description":"Escolha as funções do seu site, sistema, automação ou atendimento com IA. Veja uma prévia, defina prioridades e prepare um pedido de orçamento com a Custom Mind.","isPartOf":{"@type":"WebSite","name":"Custom Mind","url":"https://www.custommind.com.br/"}}</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -194,9 +194,13 @@
       <div class="jp-body">
         <div id="jp-write">
           <h3><label for="jp-text">O que você quer <em>resolver?</em></label></h3>
-          <p id="jp-disclosure">A Jade reconhece palavras-chave no navegador. Sua frase fica aqui e não entra no pedido.</p>
-          <textarea id="jp-text" rows="4" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="jp-note" placeholder="Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção."></textarea>
+          <p id="jp-disclosure">A Jade usa palavras-chave. Sua frase fica no navegador e não entra no pedido.</p>
+          <textarea id="jp-text" rows="4" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="jp-note" placeholder="Quero confirmar consultas pelo WhatsApp."></textarea>
           <small id="jp-note">Evite nomes, telefones e dados de clientes.</small>
+          <button type="button" id="jp-profile" hidden>
+            <span>Usar meu diagnóstico<strong></strong></span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
           <p class="jp-label">Usar um exemplo</p>
           <div id="jp-samples">
             <button type="button">Consultas</button><button type="button">Loja</button><button type="button">Site</button><button type="button">Pedidos</button>
@@ -205,7 +209,7 @@
         </div>
         <div id="jp-answer" hidden>
           <button type="button" id="jp-revise">← Editar minha frase</button>
-          <h3 id="jp-title" tabindex="-1"></h3>
+          <h3 id="jp-title" tabindex="-1" aria-describedby="jp-explanation"></h3>
           <p id="jp-explanation"></p>
           <div id="jp-options"></div>
           <button type="button" id="jp-apply" class="studio-btn" hidden>Aplicar ao projeto</button>
@@ -245,8 +249,8 @@
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
 <script src="/assets/js/projeto-previa.js" defer></script>
-<script src="/assets/js/jade-intencao.js?v=2" defer></script>
-<script src="/assets/js/jade-projeto.js" defer></script>
+<script src="/assets/js/jade-intencao.js?v=3" defer></script>
+<script src="/assets/js/jade-projeto.js?v=2" defer></script>
 <script src="/assets/js/projeto.js?v=2" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>
