@@ -60,12 +60,15 @@ for (const [phrase, kind, ids, approval] of examples) {
   const result = interpret(phrase);
   assert.deepEqual([...result.options], [kind], phrase);
   assert.deepEqual([...result.hits[kind]], ids, phrase);
+  assert.deepEqual([...result.conflicts[kind]], [], phrase);
   if (approval !== undefined) assert.equal(result.askApproval, approval, phrase);
 }
 const alternatives = [
   ['Quero agendar horários', ['site','ia']],
   ['Quero WhatsApp', ['site','ia']],
   ['Site e sistema', ['sistema','site']],
+  ['Quero um site e um sistema para estoque.', ['sistema','site']],
+  ['Quero um catálogo e controlar estoque.', ['sistema','site']],
   ['Não quero IA nem agendamento', []],
   ['Caixa não.', []],
   ['Fiquei sabendo do trabalho de vocês.', []],
@@ -87,5 +90,22 @@ for (const [phrase, kind, ids] of exclusions) {
   assert.deepEqual([...result.excluded[kind]], ids, phrase);
   assert.ok(ids.every(id => !result.hits[kind].includes(id)), phrase);
 }
+// Uma mudança de ideia não deve virar uma escolha sem confirmação.
+const conflicts = [
+  ['Quero um site sem fotos. Pensando melhor, quero fotos também.', 'site', [], ['avaliacoes']],
+  ['Não quero mais caixa. Mudei de ideia, preciso de caixa.', 'sistema', [], ['caixa']],
+  ['Quero estoque e caixa. Pensando bem, sem caixa.', 'sistema', ['estoque'], ['caixa']],
+  ['Um site com fotos e mapa, mas sem galeria nem localização.', 'site', [], ['avaliacoes','mapa']],
+  ['Quero formulário e aviso para a equipe. Sem avisos, por favor.', 'automacao', ['formulario'], ['alerta']],
+  ['A Jade deve responder dúvidas com aprovação, mas sem revisar as respostas.', 'ia', ['respostas'], ['aprovacao']],
+  ['Quero estoque, mas sem caixa.', 'sistema', ['estoque'], []],
+];
+for (const [phrase, kind, ids, pending] of conflicts) {
+  const result = interpret(phrase);
+  assert.ok(result.options.includes(kind), phrase);
+  assert.deepEqual([...result.hits[kind]], ids, phrase);
+  assert.deepEqual([...result.conflicts[kind]], pending, phrase);
+  assert.ok(pending.every(id => result.excluded[kind].includes(id)), phrase);
+}
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
-console.log(`OK — ${examples.length + alternatives.length} cenários da Jade e saída sem reprodução do texto digitado.`);
+console.log(`OK — ${examples.length + alternatives.length + conflicts.length} cenários da Jade e saída sem reprodução do texto digitado.`);
