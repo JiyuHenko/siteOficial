@@ -6,6 +6,14 @@ const window = {};
 vm.runInNewContext(readFileSync('assets/js/jade-intencao.js','utf8'), {window});
 const interpret = window.CMJadeInterpretar;
 const examples = [
+  ['Só preciso controlar o caixa e o estoque. Não quero um site nem um robô.', 'sistema', ['estoque','caixa']],
+  ['Quero um site sem fotos, com endereço e link para o WhatsApp. Não quero IA.', 'site', ['whats','mapa']],
+  ['Quero uma página para mostrar os produtos, mas dispenso chatbot.', 'site', ['catalogo']],
+  ['Quero exibir os meus serviços. Não dispenso o WhatsApp.', 'site', ['catalogo','whats']],
+  ['Quero controle de estoque, dispenso caixa e relatórios.', 'sistema', ['estoque']],
+  ['Preciso de uma IA para responder perguntas e, se ela não souber, passar para uma pessoa.', 'ia', ['respostas','humano'], true],
+  ['Quando a Jade não conseguir, chamar a equipe.', 'ia', ['humano'], true],
+  ['Se ela não souber, não encaminhar para a equipe. A IA deve responder dúvidas.', 'ia', ['respostas'], true],
   ['Quero estoque e não é para ter caixa.', 'sistema', ['estoque']],
   ['Quero estoque e não quero, por enquanto, caixa.', 'sistema', ['estoque']],
   ['Quero um site com fotos e não é pra ter WhatsApp.', 'site', ['avaliacoes']],
@@ -79,7 +87,25 @@ const alternatives = [
 for (const [phrase, options] of alternatives) {
   assert.deepEqual([...interpret(phrase).options].sort(), options.sort(), phrase);
 }
+// Uma alternativa pode estar escrita como uma função em vez do nome da solução.
+const decisions = [
+  ['Não sei se vale mais a pena fazer um site ou investir num chatbot.', {site:[], ia:[]}],
+  ['Não sei se preciso de controle de estoque ou de um site.', {site:[], sistema:['estoque']}],
+  ['Tenho dúvida entre um site e um chatbot.', {site:[], ia:[]}],
+  ['Estou em dúvida entre um catálogo e uma IA para responder pelo WhatsApp.', {site:['catalogo'], ia:['respostas']}],
+  ['Responder pelo WhatsApp ou mostrar meu catálogo?', {site:['catalogo'], ia:['respostas']}],
+  ['Quero um site com fotos ou um robô para agendar consultas pelo WhatsApp.', {site:['avaliacoes'], ia:['agenda']}],
+  ['Ou crio um sistema para pedidos ou automatizo o envio de uma planilha.', {sistema:['pedidos'], automacao:['planilha']}],
+];
+for (const [phrase, choices] of decisions) {
+  const result = interpret(phrase);
+  assert.deepEqual([...result.combination], [], phrase);
+  assert.deepEqual([...result.options].sort(), Object.keys(choices).sort(), phrase);
+  for (const [kind, ids] of Object.entries(choices)) assert.deepEqual([...result.hits[kind]], ids, phrase);
+}
 const exclusions = [
+  ['Quero controle de estoque, dispenso caixa e relatórios.', 'sistema', ['caixa','relatorios']],
+  ['Se ela não souber, não encaminhar para a equipe. A IA deve responder dúvidas.', 'ia', ['humano']],
   ['IA sem aprovação', 'ia', ['aprovacao']],
   ['Site sem catálogo e sem WhatsApp', 'site', ['catalogo','whats']],
   ['Agendar horários sem WhatsApp', 'site', ['whats']],
@@ -110,6 +136,18 @@ for (const [phrase, kind, ids, pending] of conflicts) {
 }
 // Uma frente explícita pode ter menos pontos que outra ou ainda não ter funções.
 const combinations = [
+  ['Tenho uma ótica. Quero montar uma vitrine online e dar baixa no estoque quando vender.',
+    {site:['catalogo'], sistema:['estoque']}],
+  ['Quero uma página com mapa e fotos e uma assistente que responda pelo WhatsApp.',
+    {site:['avaliacoes','mapa'], ia:['respostas']}],
+  ['Preciso controlar as vendas e receber um aviso sempre que chegar um pedido.',
+    {sistema:['pedidos'], automacao:['alerta']}],
+  ['Quero um site com catálogo, estoque em tempo real e robô para tirar dúvidas.',
+    {site:['catalogo'], sistema:['estoque'], ia:['respostas']}],
+  ['Se o cliente preencher o formulário no site, quero salvar na planilha e avisar o vendedor.',
+    {site:[], automacao:['formulario','planilha','alerta']}],
+  ['Quando o estoque ficar baixo, avisar a equipe por WhatsApp. Não quero um robô atendendo clientes.',
+    {sistema:['estoque'], automacao:['alerta']}],
   ['Quero um site integrado com o estoque, atendimento no WhatsApp e automações.',
     {site:[], sistema:['estoque'], automacao:[], ia:[]}],
   ['Quero um site com fotos e uma IA com agenda, mas sem horários.', {site:['avaliacoes'], ia:[]}],
@@ -169,4 +207,4 @@ assert.deepEqual([...mixed.excluded.ia], ['aprovacao']);
 assert.equal(mixed.askApproval, false);
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, site com fotos e controle de estoque')).includes('XYZ17'));
-console.log(`OK — ${examples.length + alternatives.length + conflicts.length + combinations.length} cenários da Jade e saída sem reprodução do texto digitado.`);
+console.log(`OK — ${examples.length + alternatives.length + decisions.length + conflicts.length + combinations.length} cenários da Jade e saída sem reprodução do texto digitado.`);
