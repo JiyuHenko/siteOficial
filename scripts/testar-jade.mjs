@@ -197,6 +197,111 @@ for (const [phrase, expected] of combinations) {
     assert.ok(ids.every(id => !result.excluded[kind].includes(id)), phrase);
   }
 }
+// A fase pode qualificar uma função ou a solução inteira (*). Um valor
+// nulo significa que não há indicação de prioridade para esse item.
+const stages = [
+  ['Quero lançar meu site agora, integrar o estoque depois e colocar uma IA futuramente.',
+    {site:{'*':'first'},sistema:{estoque:'later'},ia:{'*':'later'}}],
+  ['Preciso começar com o catálogo agora e as fotos depois.',
+    {site:{catalogo:'first',avaliacoes:'later'}}],
+  ['No sistema, estoque na primeira entrega, caixa só depois.',
+    {sistema:{estoque:'first',caixa:'later'}}],
+  ['Primeiro quero o sistema. Depois quero o site.',
+    {sistema:{'*':'first'},site:{'*':'later'}}],
+  ['O chatbot fica para depois. Quero o site agora.',
+    {ia:{'*':'later'},site:{'*':'first'}}],
+  ['Quero estoque e caixa agora, relatórios na segunda etapa.',
+    {sistema:{estoque:'first',caixa:'first',relatorios:'later'}}],
+  ['Agora quero o formulário e a planilha. Mais tarde, o CRM.',
+    {automacao:{formulario:'first',planilha:'first',crm:'later'}}],
+  ['Na primeira etapa quero fotos e mapa no site. Na segunda etapa, um sistema de estoque.',
+    {site:{avaliacoes:'first',mapa:'first'},sistema:{estoque:'later'}}],
+  ['Quero uma IA para responder dúvidas agora e fazer triagem depois.',
+    {ia:{respostas:'first',triagem:'later'}}],
+  ['Agendamento pelo site agora e consulta de horários com a Jade depois.',
+    {site:{agenda:'first'},ia:{agenda:'later'}}],
+  ['Site com catálogo agora, sistema de estoque depois e automação com planilha no futuro.',
+    {site:{catalogo:'first'},sistema:{estoque:'later'},automacao:{planilha:'later'}}],
+  ['Estoque agora. Não quero caixa nem relatórios.',
+    {sistema:{estoque:'first'}}, {sistema:['caixa','relatorios']}],
+  ['O site é para agora. Não quero uma IA.',
+    {site:{'*':'first'}}],
+  ['Preciso do estoque agora, mas sem caixa. Relatórios só depois.',
+    {sistema:{estoque:'first',relatorios:'later'}}, {sistema:['caixa']}],
+  ['Quero estoque, mas não quero caixa agora. Deixe o caixa para depois.',
+    {sistema:{estoque:null,caixa:'later'}}],
+  ['Quero o caixa agora e o caixa depois.',
+    {sistema:{caixa:'ask'}}],
+  ['Quero um site agora. Pensando melhor, o site fica para depois.',
+    {site:{'*':'ask'}}],
+  ['Ainda não sei se quero um sistema ou um site.',
+    {sistema:{'*':null},site:{'*':null}}, {}, true],
+  ['Estou em dúvida entre criar uma página com catálogo e contratar um chatbot.',
+    {site:{catalogo:null},ia:{'*':null}}, {}, true],
+  ['Preciso que o sistema dê baixa no estoque depois de uma venda.',
+    {sistema:{estoque:null,pedidos:null}}],
+  ['Quero enviar um aviso para a equipe depois que preencherem o formulário.',
+    {automacao:{alerta:null,formulario:null}}],
+  ['Quero uma IA que chame um atendente depois de responder às perguntas.',
+    {ia:{respostas:null,humano:null}}],
+  ['Quero automatizar o formulário e salvar os dados em uma planilha.',
+    {automacao:{formulario:null,planilha:null}}],
+  ['Quero um site com catálogo e controle de estoque.',
+    {site:{catalogo:null},sistema:{estoque:null}}],
+  ['No meu site, primeiro o catálogo e depois o mapa. Não preciso de fotos.',
+    {site:{catalogo:'first',mapa:'later'}}, {site:['avaliacoes']}],
+  ['Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
+    {site:{catalogo:'first'},sistema:{estoque:'later'},ia:{respostas:'later'}}],
+  ['Quero começar com um site e deixar o estoque para depois.',
+    {site:{'*':'first'},sistema:{estoque:'later'}}],
+  ['Quero o catálogo na primeira entrega e o estoque na segunda.',
+    {site:{catalogo:'first'},sistema:{estoque:'later'}}],
+  ['Quero estoque na 1ª etapa e caixa na 2ª fase.',
+    {sistema:{estoque:'first',caixa:'later'}}],
+  ['Quero um site agora, sem fotos, e um sistema com estoque depois.',
+    {site:{'*':'first'},sistema:{estoque:'later'}}, {site:['avaliacoes']}],
+  ['Não quero caixa agora, depois quero relatórios.',
+    {sistema:{relatorios:'later'}}, {sistema:['caixa']}],
+  ['Preciso de estoque agora. Não quero caixa agora, só depois.',
+    {sistema:{estoque:'first',caixa:'later'}}],
+  ['Quero estoque agora sem caixa.',
+    {sistema:{estoque:'first'}}, {sistema:['caixa']}],
+  ['Estoque agora, sem caixa, e depois relatórios.',
+    {sistema:{estoque:'first',relatorios:'later'}}, {sistema:['caixa']}],
+  ['Site agora, IA depois de três meses.',
+    {site:{'*':'first'},ia:{'*':'later'}}],
+  ['Quero criar meu primeiro site.',
+    {site:{'*':null}}],
+  ['Quero o caixa agora ou mais tarde.',
+    {sistema:{caixa:'ask'}}],
+  ['Quero um site agora ou uma IA depois.',
+    {site:{'*':null},ia:{'*':null}}, {}, true],
+  ['Quando o pedido chegar, primeiro preencher a planilha e depois avisar a equipe.',
+    {automacao:{planilha:null,alerta:null}}],
+  ['Uma IA para responder dúvidas agora e só depois encaminhar para uma pessoa.',
+    {ia:{respostas:'first',humano:'later'}}],
+];
+for (const [phrase, expected, refused = {}, alternative = false] of stages) {
+  const {timing, options, combination, hits, excluded} = interpret(phrase);
+  const keys = Object.keys(expected);
+  const combined = !alternative && keys.length > 1;
+  assert.deepEqual([...(combined ? combination : options)].sort(), keys.sort(), phrase);
+  if (!combined) assert.equal(combination.length, 0, phrase);
+  for (const [kind, items] of Object.entries(expected)) {
+    assert.deepEqual([...hits[kind]].sort(), Object.keys(items).filter(id => id !== '*').sort(), phrase);
+    for (const [id, phase] of Object.entries(items)) {
+      assert.equal(timing[kind]?.[id] ?? timing[kind]?.['*'] ?? null, phase, phrase);
+    }
+    for (const id of refused[kind] || []) assert.ok(excluded[kind].includes(id), phrase);
+  }
+  for (const [kind, hints] of Object.entries(timing)) {
+    for (const [id, phase] of Object.entries(hints)) {
+      assert.ok(id === '*' ? Object.values(expected[kind]).includes(phase) : expected[kind][id] === phase, phrase);
+    }
+  }
+}
+assert.ok(!JSON.stringify(interpret('Texto confidencial ABC35. Estoque agora, caixa depois.')).includes('ABC35'));
+
 const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');
 assert.deepEqual([...schedule.conflicts.site], []);
 assert.deepEqual([...schedule.conflicts.ia], ['agenda']);
@@ -207,4 +312,4 @@ assert.deepEqual([...mixed.excluded.ia], ['aprovacao']);
 assert.equal(mixed.askApproval, false);
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, site com fotos e controle de estoque')).includes('XYZ17'));
-console.log(`OK — ${examples.length + alternatives.length + decisions.length + conflicts.length + combinations.length} cenários da Jade e saída sem reprodução do texto digitado.`);
+console.log(`OK — ${examples.length + alternatives.length + decisions.length + conflicts.length + combinations.length + stages.length} cenários da Jade e saída sem reprodução do texto digitado.`);

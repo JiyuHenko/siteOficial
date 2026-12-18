@@ -40,7 +40,7 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-options button::after { content:'→'; color:var(--mint) }
 #jp-options input { margin:0; width:21px; height:21px; accent-color:var(--mint); flex:none }
 #jp-options small { margin-top:1px; font-weight:500 }
-#jp-samples #jp-combo { grid-column:1/-1; color:var(--mint); background:#9aead90b }
+#jp-samples :is(#jp-combo,#jp-phases) { color:var(--mint); background:#9aead90b }
 #jp-options #jp-combine { color:var(--mint) }
 #jp-options details { border-bottom:1px solid #9aead932 }
 #jp-options summary { list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; font-weight:650 }
@@ -50,6 +50,15 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-options summary small { margin-top:4px; color:var(--mint) }
 #jp-options summary .jp-missing { color:#ffce98 }
 #jp-options details label { border-bottom:0; border-top:1px solid #9aead91f }
+#jp-options:has(.jp-stages) { border-top:0 }
+.jp-stages { min-width:0; margin:20px 0 0; padding:0; border:0 }
+.jp-stages legend { color:var(--mint); font-size:14px; font-weight:670; width:100%; padding:0 0 7px; border-bottom:1px solid #9aead932 }
+#jp-options .jp-stages label { justify-content:space-between; padding-block:8px; font-weight:550 }
+.jp-stages select { width:164px; flex:none; height:44px; border:1px solid #9aead957; border-radius:10px; padding:0 8px; background:#102522; color:var(--mint); font:600 14px Manrope,sans-serif; cursor:pointer }
+.jp-stages select:has([value=later]:checked) { color:#d5c6ff; background:#201c2b; border-color:#c8aaff59 }
+.jp-stages select:has([value=""]:checked) { color:#ffdaa7; background:#251d16; border-color:#ffdaa798 }
+#jp-status { color:var(--mint); font-size:14px; margin:16px 0 0 }
+#jp-status.jp-warning { color:#ffdaa7 }
 #jade :focus-visible:not(h3) { outline:2px solid var(--mint); outline-offset:3px }
 @media(max-width:730px) {
   .jp-line { flex-direction:column; align-items:start }
@@ -66,7 +75,9 @@ html:has(#jade[open]) { overflow:hidden }
   .jp-body { padding-block:18px 10px }
   .jp-body p { font-size:14px; margin:12px 0 }
   #jp-samples { display:grid; grid-template-columns:1fr 1fr }
-  #jp-samples button { padding:8px 10px }
+  #jp-samples button { padding:8px 5px; font-size:13px }
+  #jp-options .jp-stages label { font-size:14px; gap:8px }
+  .jp-stages select { width:149px; font-size:13px; padding-inline:6px }
   #jp-options :is(button,a,label) { font-size:15px; padding:9px 0 }
   #jade .studio-btn { margin-top:14px }
 }
@@ -75,4 +86,8 @@ html:has(#jade[open]) { overflow:hidden }
   #jp-profile { margin-top:10px; padding-block:7px }
   .jp-body .jp-label { margin:10px 0 6px }
   #jade .studio-btn { margin-top:10px }
+}
+@media(max-width:359px) {
+  #jp-options .jp-stages label { flex-direction:column; align-items:stretch; gap:5px }
+  .jp-stages select { width:100%; font-size:16px }
 }

@@ -577,18 +577,26 @@
     reset();
   });
 
-  // A Jade apresenta a seleção completa antes de substituir as funções indicadas.
-  // Um novo Map evita que a ação Desfazer perca as prioridades de qualquer solução.
-  const assistant = window.CMJadeProjeto?.(kinds, selections => {
+  function currentPhase(key, id) {
+    const model = models.get(key);
+    if (!model?.chosen.has(id)) return null;
+    return model.later.has(id) ? 'later' : 'first';
+  }
+
+  // A revisão só modifica a seleção ao confirmar. Guarde os modelos anteriores
+  // para restaurar as prioridades de todas as soluções ao desfazer.
+  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases) => {
     const keys = Object.keys(selections);
     if (!keys.length || !keys.every(key => Object.hasOwn(kinds, key) &&
         Array.isArray(selections[key]) && selections[key].length &&
-        selections[key].every(id => Object.hasOwn(kinds[key].features, id)))) return;
+        selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
+          (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
     const before = {kind, page, scope, models:new Map(models), prefill:byId('prefill').hidden};
     for (const key of keys) {
       const chosen = new Set(selections[key]);
-      const later = new Set([...(models.get(key)?.later || [])].filter(id => chosen.has(id)));
+      const later = new Set(selections[key].filter(id =>
+        (phases?.[key][id] ?? currentPhase(key, id)) === 'later'));
       models.set(key, {chosen, later});
     }
     byId('prefill').hidden = true;
@@ -602,7 +610,7 @@
       setScope(before.scope, before.kind);
       show(before.page);
     };
-  }, () => combined() ? scope : []);
+  }, () => combined() ? scope : [], currentPhase);
 
   byId('build-steps').hidden = false;
   initialize();
