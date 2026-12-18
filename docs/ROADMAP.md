@@ -1,12 +1,14 @@
 # Custom Mind · Site oficial e roadmap
 
-**Atualizado em 17 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #32](https://github.com/JiyuHenko/siteOficial/commit/809ceb351fac806a19ee9d648c28c30667db245a)
+**Atualizado em 18 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #34](https://github.com/JiyuHenko/siteOficial/commit/b7772c3a8f84259eca06c405fb940f579b2d87ea)
 
 ## Onde paramos
 
-A [Jade no configurador](https://www.custommind.com.br/monte-seu-projeto#jade) sugere funções a partir de uma frase ou, se a pessoa preferir, da prioridade do diagnóstico. A [PR #31](https://github.com/JiyuHenko/siteOficial/pull/31) corrigiu as três falhas registradas abaixo. A [PR #32](https://github.com/JiyuHenko/siteOficial/pull/32) acrescentou uma pergunta de confirmação quando o visitante pede e recusa a mesma função. A interpretação continua no navegador, com regras locais em português. O próximo passo é medir onde ainda há dúvidas antes de escolher um serviço externo.
+A [PR #33](https://github.com/JiyuHenko/siteOficial/pull/33) permitiu reunir site, sistema, automação e atendimento com IA em um só orçamento. Dá para montar o pedido manualmente ou pedir uma sugestão à [Jade](https://www.custommind.com.br/monte-seu-projeto#jade). A [PR #34](https://github.com/JiyuHenko/siteOficial/pull/34) corrigiu dúvidas entre alternativas, recusas e pedidos de transferência para uma pessoa. A interpretação continua no navegador, com regras em português.
 
-**Para retomar em cinco minutos**, abra o [diagnóstico](https://www.custommind.com.br/diagnostico), escolha “Organizar a agenda” e ative “Personalizar minha visita”. Siga para “Montar meu projeto” e “Descrever para a Jade”. Escolha “Usar meu diagnóstico” e compare os dois caminhos. A consulta com a Jade permite decidir sobre aprovação. O pedido de horário pelo site sugere agendamento. Aplique a sugestão e teste “Desfazer”. Ao desativar a personalização, o atalho deve desaparecer.
+**Para retomar em cinco minutos**, abra a Jade e escolha “Site + estoque + IA”. Selecione “Ver sugestão” e “Combinar as 3 soluções”. Responda à pergunta sobre aprovação, abra os grupos para revisar as funções e aplique. Em “Definir prioridades”, deixe o atendimento para depois. Use o exemplo de integração do catálogo com o estoque. Edite o pedido, volte e remova o sistema. Confira se é possível comparar o rascunho com o novo resumo e se a integração saiu desse novo texto.
+
+**Próximo teste sugerido.** Simular o que uma pessoa quer dizer com “um site agora, estoque depois”. A Jade já identifica as duas soluções. Hoje o visitante precisa separar as etapas manualmente. A proposta é sugerir a divisão, mostrar o que vai mudar e permitir que a pessoa confirme ou corrija.
 
 ## As seis prioridades originais
 
@@ -17,12 +19,14 @@ A [Jade no configurador](https://www.custommind.com.br/monte-seu-projeto#jade) s
 | Portfólio cinematográfico | Carrossel infinito com roda do mouse, trackpad e toque. Nove projetos com recortes para computador e celular. [Exemplo da Joias Leopoldina](https://www.custommind.com.br/portfolio/joias-leopoldina#telas). | Contar a história de projetos selecionados com problema, decisões, telas e evidências aprovadas. |
 | Analytics e conversão | Eventos do diagnóstico, demonstrações, portfólio, guia, Labs, orçamento e contato na fila local de medição. Rascunho do GTM com oito tags pausadas. | Confirmar consentimento, destino e recebimento no GA4 antes de interpretar conversões. |
 | Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, venda, estoque, caixa e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
-| Jade no site | Guia, quatro exemplos, interpretação de frases e dez caminhos de diagnóstico. O visitante revisa, aplica e pode desfazer. | Avaliar pedidos com mais de um objetivo e comparar o desempenho das regras locais com o de uma eventual API. |
+| Jade no site | Guia, cinco exemplos, dez caminhos de diagnóstico e pedidos com várias soluções. O visitante revisa, aplica e pode desfazer. | Avaliar expressões de prazo e prioridade. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
 
 ### O que o configurador acrescentou
 
 - **Quatro prévias interativas** — [site](https://www.custommind.com.br/monte-seu-projeto#site), [sistema](https://www.custommind.com.br/monte-seu-projeto#sistema), [automação](https://www.custommind.com.br/monte-seu-projeto#automacao) e [atendimento com IA](https://www.custommind.com.br/monte-seu-projeto#ia). A pessoa pode alternar entre os tipos e recuperar suas escolhas durante a visita.
-- **Prioridades** — o visitante separa a primeira entrega do que pode esperar. Necessidades adicionais, ferramentas, prazo desejado e investimento são opcionais.
+- **Um só pedido** — “Combinar soluções” define o que vai para o pedido. Uma sugestão da Jade pode atualizar uma parte sem remover as demais de um pedido já combinado.
+- **Como as partes trabalham juntas** — os exemplos de integração dependem das funções selecionadas. A descrição é opcional e fica em memória por combinação até a página ser recarregada ou o visitante recomeçar. As prévias são independentes. A equipe avalia a viabilidade da integração.
+- **Prioridades** — o visitante pode deixar uma função ou uma solução inteira para a segunda etapa. Uma função, no mínimo, precisa ficar na primeira entrega. Necessidades adicionais, ferramentas, prazo desejado e investimento são opcionais.
 - **Pedido editável** — copiar, baixar em TXT ou abrir o WhatsApp. A pessoa escolhe a versão do texto e confirma o envio. A equipe avalia preço, prazo e viabilidade.
 - **Atalhos contextuais** — o caminho de agendamento da Jade usa [#agenda](https://www.custommind.com.br/monte-seu-projeto#agenda), que já seleciona a consulta de horários. Um atalho explícito tem precedência sobre o diagnóstico.
 
@@ -40,6 +44,9 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 - [x] Oferecer “Usar meu diagnóstico” apenas com perfil ativo. A pergunta usa a prioridade da aba. A frase já escrita permanece disponível e as escolhas só mudam após confirmação.
 - [x] Fazer o primeiro protótipo com exemplos locais. Separar a interpretação da frase da aplicação das escolhas, para testar o configurador sem consumir uma API.
 - [x] Usar os tipos e identificadores existentes em `assets/js/projeto.js`. Validar os valores, mostrar o que vai mudar e aplicar somente após confirmação. Preservar o rascunho e oferecer a volta ao modo manual.
+- [x] Distinguir alternativas de pedidos conjuntos. “Site ou sistema” oferece caminhos separados. “Site e sistema” sugere combinar e pede detalhes das funções antes de aplicar.
+- [x] Testar uma nova amostra de 12 frases fictícias e corrigir as três falhas reproduzidas. As 12 frases agora fazem parte da suíte de regressão.
+- [ ] Testar prioridades explícitas por solução e por função, por exemplo “site agora, estoque depois” e “estoque na primeira entrega, caixa só depois”. Distinguir adiamento de recusa e perguntar em caso de dúvida. Preservar a revisão e a opção de desfazer.
 - [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
 - [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
 
@@ -47,7 +54,7 @@ A lógica está em `assets/js/jade-intencao.js`, a interface em `assets/js/jade-
 
 #### Como comparar as sugestões da Jade
 
-A PR #29 cobria 17 cenários. A [PR #30](https://github.com/JiyuHenko/siteOficial/pull/30) ampliou a suíte para 23, inclusive listas de exclusões. A PR #31 chegou a 57 e a PR #32 a 66 cenários. O comando `node scripts/testar-jade.mjs` verifica também os códigos de funções recusadas. Os três exemplos abaixo fazem parte da suíte.
+A PR #29 cobria 17 cenários. A [PR #30](https://github.com/JiyuHenko/siteOficial/pull/30) ampliou a suíte para 23, inclusive listas de exclusões. A PR #31 chegou a 57, a PR #32 a 66, a PR #33 a 100 e a PR #34 a 121 cenários. O comando `node scripts/testar-jade.mjs` verifica também os códigos de funções recusadas. Os três exemplos abaixo fazem parte da suíte.
 
 | Frase | Resultado local em `c04ea44` | Resultado verificado na PR #31 |
 | --- | --- | --- |
@@ -55,7 +62,15 @@ A PR #29 cobria 17 cenários. A [PR #30](https://github.com/JiyuHenko/siteOficia
 | Quando alguém preencher o formulário, quero que minha equipe fique sabendo. | Formulário | Formulário e aviso à equipe |
 | Preciso que o robô passe a conversa para uma pessoa quando não souber responder. | IA sem função selecionada | IA com encaminhamento humano |
 
-1. Manter as frases de referência e preparar uma segunda amostra fictícia antes de ajustar as regras. Incluir pedidos com duas prioridades, mudanças de ideia e condições. Definir de antemão os casos em que a Jade deve fazer outra pergunta.
+A avaliação adicional usou 12 frases fictícias com o resultado esperado registrado antes do teste. Na versão da PR #33, nove atenderam ao conjunto de critérios de solução, escolha entre caminhos e funções. Na PR #34, as 12 passaram. Isso confirma as correções na amostra conhecida. Ainda não há uma medida de acerto com visitantes reais.
+
+| Trecho testado | Antes | Depois |
+| --- | --- | --- |
+| Não sei se vale mais a pena fazer um site ou investir num chatbot. | Nenhuma opção | Escolha entre site e atendimento com IA |
+| Quero uma página para mostrar os produtos, mas dispenso chatbot. | Site e IA, sem catálogo | Site com catálogo |
+| Preciso de uma IA para responder perguntas e, se ela não souber, passar para uma pessoa. | Apenas respostas | Respostas e atendimento humano |
+
+1. Preparar uma amostra inédita antes de ajustar novas regras. Incluir adiamentos, recusas e condições, definindo quando a Jade deve pedir esclarecimentos.
 2. Se houver um serviço candidato, comparar as duas versões com as mesmas frases fictícias, incluindo casos ambíguos e fora do escopo. Contar acertos de tipo, funções e perguntas de esclarecimento. Registrar separadamente cada função sugerida apesar de uma recusa explícita.
 3. Medir o tempo de resposta no percentil 95 e o custo por sugestão. Só propor um piloto se houver ganho de precisão sem regressões nos cenários anteriores e se o modo manual continuar funcionando durante falhas.
 
@@ -114,6 +129,10 @@ Abrir o WhatsApp indica intenção. Confirmar mensagem recebida, orçamento fech
 
 **Validação da PR #32.** A suíte passou nos 66 cenários. Em cinco larguras, testamos a inclusão e a recusa de funções, duas dúvidas na mesma frase e a confirmação de aprovação pela equipe. Na versão `809ceb3`, os seis arquivos públicos modificados pelas duas PRs conferiram com os do domínio oficial. Repetimos em produção os percursos da Jade e do diagnóstico em 390 e 1440 px, incluindo a comparação com o rascunho e o modo manual. Bloqueamos requisições externas nos testes de navegador.
 
+**Validação da PR #33.** Conferimos os sete arquivos públicos modificados na versão `7efa9c3`. Em 390 e 1440 px no domínio oficial, os testes cobriram o modo manual, a Jade, edição, desfazer, prioridades, exemplos de integração, proteção de rascunho, cópia, download e redefinição. Os testes locais também incluíram 320, 768 e 1024 px. Com as 20 funções, duas etapas e campos opcionais no limite, o resumo ocupou 1.361 dos 1.400 caracteres.
+
+**Validação da PR #34.** A suíte passou nos 121 cenários e as verificações do GitHub passaram na PR e na `main`. Os arquivos da versão `b7772c3` conferiram no domínio oficial. Validamos as alternativas, as recusas e o pedido de transferência em 320, 390, 1024 e 1440 px localmente. Em produção, repetimos os novos casos, as combinações e as confirmações de conflitos em 390 e 1440 px. As requisições a terceiros foram bloqueadas nos testes de navegador. Não enviamos mensagens nem verificamos o recebimento no GA4.
+
 Para conferir uma nova alteração, execute na raiz do repositório com Node.js 22 ou superior.
 
 ```sh
@@ -123,12 +142,14 @@ node scripts/audit-unused-assets.mjs
 node .harness/harness.mjs check
 node .harness/sync-seo.mjs --check
 node scripts/testar-medicao.mjs
+node --check assets/js/projeto.js
+node --check assets/js/jade-projeto.js
 node scripts/testar-jade.mjs
 git diff --check
 ```
 
-Ao retomar, confira a versão atual da `main` e as PRs posteriores à #32. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
+Ao retomar, confira a versão atual da `main` e as PRs posteriores à #34. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. As PRs #31 e #32 corrigiram os três casos da Jade, ligaram o diagnóstico ao configurador e acrescentaram confirmação de escolhas contraditórias. Rode os testes de intenção e medição. O próximo trabalho independente é avaliar pedidos que combinam duas ou mais frentes. Use frases fictícias e defina quando perguntar por qual parte começar. Registre quais necessidades se perdem ao escolher uma única frente e como oferecer uma segunda etapa para elas, sem anexar o texto livre. Preserve o modo manual, a identidade das páginas dos clientes e os rascunhos. Confirme se existe uma API da Jade e avalie privacidade, infraestrutura e custo antes de ativar qualquer serviço externo com texto real.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. As PRs #33 e #34 já permitem combinar soluções e diferenciar alternativas. Rode os testes de intenção e medição. Avalie como a Jade pode oferecer uma divisão revisável entre a primeira entrega e o que fica para depois. Comece por frases fictícias com prazos, adiamentos, recusas e mudanças de ideia. Preserve o controle manual, os rascunhos, a privacidade e a identidade das páginas dos clientes. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custo e disponibilidade de uma API da Jade.
