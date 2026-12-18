@@ -46,6 +46,9 @@
     // “Caixa não, só estoque” e “sem caixa, só estoque” têm a mesma intenção.
     // Uma lista como “sem caixa, estoque nem relatórios” continua negativa.
     const request = text.replace(/\b(?:mas|porem)\b/g, '.')
+      .replace(/, e (?=(?:um|uma) (?:site|sistema|ia|automacao|chatbot)\b)/g, '. ')
+      // Uma etapa nova pode encerrar uma lista de funções recusadas.
+      .replace(/(?:, *(?:e )?|\be )(?=(?:depois(?! (?:d[aeo]s?|que)\b)|futuramente|na segunda etapa) )/g, '. ')
       .replace(/([^,.;!?\n]+?) nao(?: (?:quero|preciso|uso))?(?= *(?:[,.;!?\n]|e sem\b|$))/g, (match, phrase) => {
         // “Estoque e não quero, por enquanto, caixa” inicia uma nova recusa.
         if (/\be$/.test(phrase)) return match;
@@ -103,7 +106,7 @@
   // Uma conversa com a IA não implica um botão no site. Uma agenda pode ser
   // usada no site ou pelo atendimento. Separe os canais antes da revisão.
   function separateChannels(yes, hits, conflicts) {
-    const parts = yes.split(/,|\b(?:e|ou)\b/);
+    const parts = yes.split(/,|\b(?:e|ou|depois|futuramente)\b/);
     const contact = parts.some(part => rules.site.whats.test(part) &&
       (/\b(?:botao|link|contato)\b/.test(part) ||
         (names.site.test(part) && !names.ia.test(part) && !/\b(?:atend\w*|respond\w*)\b/.test(part))));
@@ -124,8 +127,103 @@
     }
   }
 
+  // Os prazos de entrega são diferentes dos eventos no fluxo do cliente.
+  // “Avisar depois da venda” e “depois que preencherem” não adiam funções.
+  const stage = /\b(?:(agora|para ja|pra ja|inicialmente|primeiro(?! (?:contato|pedido|cliente|atendimento)\b)|primeira (?:etapa|fase|versao)|no (?:inicio|lancamento)|de inicio|comecar (?:com|pelo|pela))|(?:segunda|proxima) (?:etapa|fase|versao)|segundo momento|depois(?! (?:d[aeo]s?|que|disso|disto|em)\b)|futuramente|no futuro|mais (?:tarde|pra frente|para frente|adiante)|pode esperar)\b/g;
+
+  function normalizeStages(text) {
+    const phases = text
+      .replace(/\b(meu|nosso) primeiro (site|sistema|chatbot)\b/g, '$1 $2')
+      .replace(/\b(primeira|segunda|proxima) entrega\b/g, '$1 etapa')
+      .replace(/\b([12])(?:a|ª)? (?:entrega|fase|etapa)\b/g, (_, number) => number === '1' ? 'primeira etapa' : 'segunda etapa')
+      .replace(/\b(?:fase|etapa) ([12])\b/g, (_, number) => number === '1' ? 'primeira etapa' : 'segunda etapa')
+      .replace(/\bdepois de (?:\d+|um|uma|dois|duas|tres) (?:mes(?:es)?|semanas?|anos?)\b/g, 'futuramente')
+      .replace(/\bnao agora,? (?:so |apenas )?(depois|futuramente|mais tarde)(?=\s*(?:[.;!?\n]|$))/g, '$1')
+      .replace(/\bagora (?:e|ou) depois(?=\s*(?:[.;!?\n]|$))/g, 'agora depois')
+      .replace(/\b(sem|nao quero) ([^,.;!?\n]+?) agora e (?=[^,.;!?\n]*\b(?:depois|futuramente|mais tarde)\b)/g, '$1 $2 agora. ');
+    const normalized = phases.includes('primeira etapa') || /\bprimeira (?:fase|versao)\b/.test(phases)
+      ? phases.replace(/\bna segunda(?=\s*(?:[,.;!?\n]|$))/g, 'na segunda etapa') : phases;
+
+    // “Não quero caixa agora. Deixe o caixa para depois” limita a recusa ao
+    // presente. Não aplique a exceção se a segunda frase falar de outro item.
+    return normalized.replace(/\bnao quero (?:[oa] )?([a-z ]+?) agora\b/g, (match, item, offset) => {
+      const next = normalized.slice(offset + match.length).trim()
+        .replace(/^[,.;!?]\s*/, '').replace(/^(?:mas |e )?(?:so |apenas )?/, '');
+      if (/^(?:depois|futuramente|mais tarde)(?=\s*(?:[.,;!?\n]|$))/.test(next)) return '. quero ' + item + ' depois';
+      const target = next.split(/[,.;!?\n]|\be\b/, 1)[0];
+      if (!target || /\b(?:nao|nem|sem)\b/.test(target)) return match;
+      const cues = [...target.matchAll(stage)];
+      if (cues.length === 1 && !cues[0][1] && (' ' + target + ' ').includes(' ' + item + ' ')) return '.';
+      return match;
+    });
+  }
+
+  function readTiming(text, keys, hits) {
+    const timing = {};
+    if (!keys.length || !text.match(stage)) return timing;
+    function assign(kind, id, when) {
+      const group = timing[kind] ??= {};
+      group[id] = group[id] && group[id] !== when ? 'ask' : when;
+    }
+    function targets(phrase) {
+      const found = [];
+      for (const kind of keys) {
+        const ids = hits[kind].filter(id => rules[kind][id].test(phrase));
+        // Agendar no site e consultar a agenda pela Jade são funções distintas.
+        const other = kind === 'ia' ? 'site' : 'ia';
+        for (const id of ids) {
+          if (id === 'agenda' && names[other].test(phrase) && !names[kind].test(phrase)) continue;
+          found.push([kind, id]);
+        }
+        if (!ids.length && names[kind].test(phrase)) found.push([kind, '*']);
+      }
+      return found;
+    }
+
+    for (const sentence of text.split(/[.;!?\n]|\b(?:mas|porem)\b/)) {
+      if (/\b(?:quando|assim que|sempre que)\b/.test(sentence) && !/\b(?:etapa|fase|versao|agora|futuramente)\b/.test(sentence)) continue;
+      let pending = [], prefix;
+      for (const part of sentence.split(/(?=,)|\be\b|(?=\b(?:sem|exceto)\b)/)) {
+        if (/\b(?:sem|nao|nem|exceto)\b/.test(part)) {
+          pending = [];
+          prefix = null;
+          continue;
+        }
+        const cues = [...part.matchAll(stage)];
+        const items = targets(part);
+        if (!cues.length) {
+          if (prefix) items.forEach(([kind, id]) => assign(kind, id, prefix));
+          else pending.push(...items);
+          continue;
+        }
+        const when = cues[0][1] ? 'first' : 'later';
+        const before = targets(part.slice(0, cues[0].index));
+        if (before.length || (!items.length && pending.length && /\b(?:para|pra|so|apenas)\b/.test(part))) {
+          // “Estoque e caixa agora” associa o prazo ao fim da lista.
+          if (items.length && ((/^,/.test(part) && when === 'later') ||
+              /\b(?:so|apenas|deixar|fica|pode esperar)\b/.test(part))) pending = [];
+          // Em “site depois com fotos”, o prazo veio junto do nome da solução.
+          for (const [kind, id] of before) {
+            if (id === '*') assign(kind, id, when);
+          }
+          for (const [kind, id] of [...pending, ...items]) assign(kind, id, when);
+          prefix = null;
+        } else {
+          // “Agora, formulário e planilha” vale até a próxima indicação.
+          prefix = when;
+          for (const [kind, id] of items) assign(kind, id, when);
+        }
+        if (cues.some(cue => !!cue[1] !== !!cues[0][1])) {
+          for (const [kind, id] of items) assign(kind, id, 'ask');
+        }
+        pending = [];
+      }
+    }
+    return timing;
+  }
+
   function interpret(value) {
-    const text = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+    const normalized = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
       .replace(/[^\S\n]+/g, ' ')
       .replace(handoff, 'encaminhar')
       // Uma dúvida entre soluções não é uma recusa nem uma pergunta para a IA.
@@ -139,6 +237,7 @@
       .replace(/\b(graficos?|relatorios?) de vendas\b/g, '$1')
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
       .replace(/horarios? de (?:funcionamento|abertura|atendimento)/g, 'funcionamento');
+    const text = normalizeStages(normalized);
     const {yes, no} = splitRequest(text);
     const hits = {}, excluded = {}, conflicts = {};
     const scores = {};
@@ -178,8 +277,11 @@
       ranked.filter(key => scores[key] === scores[ranked[0]] || names[key].test(yes));
     const combination = alternatives ? [] : choices;
     if (choices.includes('site') && choices.includes('ia')) separateChannels(yes, hits, conflicts);
+    // Para comparar alternativas, espere a escolha da pessoa. Não transfira
+    // o prazo de uma alternativa à outra.
+    const timing = alternatives ? {} : readTiming(text, combination.length ? combination : options, hits);
     return {
-      options, hits, excluded, conflicts, combination,
+      timing, options, hits, excluded, conflicts, combination,
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };
   }

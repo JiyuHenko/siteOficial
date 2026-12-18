@@ -7,6 +7,7 @@
     'Quero um site com fotos, catálogo e um botão de WhatsApp.',
     'Quero receber pedidos por formulário, salvar em planilha e avisar a equipe.',
     'Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
+    'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -49,7 +50,7 @@
     },
   };
 
-  window.CMJadeProjeto = (kinds, apply, getCombined) => {
+  window.CMJadeProjeto = (kinds, apply, getCombined, currentPhase) => {
     const get = id => document.getElementById(id);
     const dialog = get('jade');
     if (!dialog?.showModal || !window.CMJadeInterpretar || !get('jp-profile')) return;
@@ -57,12 +58,15 @@
     const panel = get('jp-options');
     const title = get('jp-title');
     const submit = get('jp-apply');
+    const plan = get('jp-plan');
+    const status = get('jp-status');
     const notice = get('jp-change');
     const suggest = get('jp-suggest');
     const profileButton = get('jp-profile');
     const revise = get('jp-revise');
     let undo, manual = false;
     let profileStep = null;
+    let timing = {}, edits = {}, staged = null;
 
     function updateProfile() {
       const profile = window.CMJornada?.perfil();
@@ -88,6 +92,9 @@
 
     function write(focus = true) {
       profileStep = null;
+      timing = {};
+      edits = {};
+      staged = null;
       revise.textContent = '← Editar minha frase';
       updateProfile();
       get('jp-write').hidden = false;
@@ -103,6 +110,8 @@
       get('jp-explanation').textContent = hint;
       panel.replaceChildren();
       submit.hidden = true;
+      plan.hidden = true;
+      status.hidden = true;
       dialog.scrollTop = 0;
       title.focus({preventScroll:true});
     }
@@ -121,10 +130,12 @@
       const keys = Object.keys(selections);
       const multiple = keys.length > 1;
       const keep = getCombined().filter(key => !keys.includes(key));
+      const timed = keys.some(key => timing[key]);
       const hint = multiple ? 'Abra cada solução para ajustar as funções.' : 'Confira as funções.';
       const retained = keep.length ? ' As outras soluções do pedido serão mantidas.' : '';
       answer(multiple ? 'Confira as ' + keys.length + ' soluções' : kinds[keys[0]].name,
-        hint + ' Ao aplicar, você troca a seleção atual pela sugestão e mantém seu rascunho.' + retained);
+        hint + (timed ? ' A seguir, revise o que entra em cada etapa.' :
+          ' Ao aplicar, você troca a seleção atual pela sugestão e mantém seu rascunho.') + retained);
       for (const kind of keys) {
         const project = kinds[kind];
         let group = panel;
@@ -153,18 +164,91 @@
           group.append(row);
         }
       }
-      submit.hidden = false;
+      submit.hidden = timed;
+      plan.hidden = !timed;
       updateSubmit();
     }
+    function readSelections() {
+      const selections = {};
+      for (const input of panel.querySelectorAll('input:checked')) {
+        (selections[input.dataset.kind] ??= []).push(input.value);
+      }
+      return selections;
+    }
+    function suggestedPhase(kind, id) {
+      const cues = timing[kind] || {};
+      const hint = cues[id] ?? cues['*'];
+      if (hint) return hint === 'ask' ? '' : hint;
+      const previous = currentPhase(kind, id);
+      if (previous) return previous;
+      // Ao escolher aprovação na pergunta da Jade, acompanhe o início do atendimento.
+      if (kind === 'ia' && id === 'aprovacao' &&
+          staged.ia.some(key => key !== id) &&
+          staged.ia.every(key => key === id || cues[key] === 'later')) return 'later';
+      return 'first';
+    }
+    function reviewPlan() {
+      staged = readSelections();
+      revise.textContent = '← Voltar às funções';
+      const retained = getCombined().some(key => !staged[key]);
+      answer('O que vem primeiro?', 'Confira as etapas antes de substituir a seleção atual. Seu rascunho será mantido.' +
+        (retained ? ' As demais soluções continuam no pedido.' : ''));
+      for (const [kind, ids] of Object.entries(staged)) {
+        const group = document.createElement('fieldset');
+        group.className = 'jp-stages';
+        const legend = document.createElement('legend');
+        legend.textContent = kinds[kind].name;
+        group.append(legend);
+        for (const id of ids) {
+          const label = document.createElement('label');
+          const select = document.createElement('select');
+          select.dataset.kind = kind;
+          select.dataset.id = id;
+          select.autocomplete = 'off';
+          select.setAttribute('aria-describedby', 'jp-status');
+          const phase = edits[kind]?.[id] ?? suggestedPhase(kind, id);
+          if (!phase) select.add(new Option('Escolher etapa', ''));
+          select.add(new Option('Primeira entrega', 'first'));
+          select.add(new Option('Para depois', 'later'));
+          select.value = phase;
+          label.append(kinds[kind].features[id][0], select);
+          group.append(label);
+        }
+        panel.append(group);
+      }
+      submit.hidden = false;
+      status.hidden = false;
+      updatePlan();
+    }
+    function updatePlan() {
+      const selects = [...panel.querySelectorAll('select')];
+      const unresolved = selects.some(select => !select.value);
+      // O total inclui soluções já confirmadas que a sugestão não substitui.
+      const phases = selects.map(select => select.value);
+      for (const kind of getCombined()) {
+        if (staged[kind]) continue;
+        for (const id of Object.keys(kinds[kind].features)) {
+          const phase = currentPhase(kind, id);
+          if (phase) phases.push(phase);
+        }
+      }
+      const first = phases.filter(phase => phase === 'first').length;
+      submit.disabled = unresolved || !first;
+      status.classList.toggle('jp-warning', submit.disabled);
+      status.textContent = unresolved ? 'Encontrei prazos diferentes para a mesma escolha. Selecione a etapa.' :
+        !first ? 'Escolha pelo menos uma função para a primeira entrega ou volte e adicione outra função.' :
+        first + ' na primeira entrega · ' + (phases.length - first) + ' para depois';
+    }
     function updateSubmit() {
-      submit.disabled = !panel.querySelector('input:checked');
+      const button = plan.hidden ? submit : plan;
+      button.disabled = !panel.querySelector('input:checked');
       for (const group of panel.querySelectorAll('details')) {
         const labels = [...group.querySelectorAll('input:checked')].map(input =>
           kinds[input.dataset.kind].features[input.value][0]);
         const description = group.querySelector('summary small');
         description.textContent = labels.join(' · ') || 'Selecione pelo menos uma função';
         description.classList.toggle('jp-missing', !labels.length);
-        if (!labels.length) submit.disabled = true;
+        if (!labels.length) button.disabled = true;
       }
     }
     function clarify(kind, result, done = review, ids = result.hits[kind], pending = result.conflicts?.[kind] || []) {
@@ -211,6 +295,7 @@
     }
     function interpret() {
       const result = window.CMJadeInterpretar(text.value);
+      timing = result.timing || {};
       if (result.combination?.length > 1) {
         answer('Vamos juntar as soluções?', 'Você pode montar um único pedido ou começar por uma das opções abaixo.');
         action('Combinar as ' + result.combination.length + ' soluções', () => combine(result)).id = 'jp-combine';
@@ -279,7 +364,12 @@
       else updateProfile();
     });
     revise.addEventListener('click', () => {
-      if (profileStep === 'review') useProfile();
+      if (staged) {
+        const previous = staged;
+        staged = null;
+        revise.textContent = '← Editar minha frase';
+        reviewSelection(previous);
+      } else if (profileStep === 'review') useProfile();
       else write();
     });
     text.addEventListener('input', () => { suggest.disabled = !text.value.trim(); });
@@ -290,21 +380,31 @@
       });
     });
     suggest.addEventListener('click', interpret);
-    panel.addEventListener('change', updateSubmit);
+    plan.addEventListener('click', reviewPlan);
+    panel.addEventListener('change', ({target}) => {
+      if (!staged) return updateSubmit();
+      const {kind, id} = target.dataset;
+      (edits[kind] ??= {})[id] = target.value;
+      updatePlan();
+    });
     submit.addEventListener('click', () => {
-      const selections = {};
-      for (const input of panel.querySelectorAll('input:checked')) {
-        (selections[input.dataset.kind] ??= []).push(input.value);
+      const selections = staged || readSelections();
+      const phases = staged ? {} : null;
+      if (staged) {
+        for (const select of panel.querySelectorAll('select')) {
+          const {kind, id} = select.dataset;
+          (phases[kind] ??= {})[id] = select.value;
+        }
       }
       const keys = Object.keys(selections);
       if (submit.disabled || !keys.length) return;
       dialog.close();
-      undo = apply(selections);
+      undo = apply(selections, phases);
       if (!undo) return;
       if (!profileStep) text.value = '';
       notice.hidden = false;
       const label = keys.length > 1 ? keys.length + ' soluções' : kinds[keys[0]].name;
-      notice.querySelector('span').textContent = 'Sugestão aplicada · ' + label;
+      notice.querySelector('span').textContent = phases ? 'Funções e etapas aplicadas' : 'Sugestão aplicada · ' + label;
     });
     get('jp-undo').addEventListener('click', () => undo?.());
     if (location.hash === '#jade') requestAnimationFrame(open);

@@ -68,6 +68,10 @@ As regras locais separam funções solicitadas e recusadas. Confira “Só quero
 
 Para testar as combinações, use “Site + estoque + IA”. Compare a sugestão conjunta com a escolha de uma solução. “Site e sistema” deve pedir uma função de cada vez. “Site ou sistema” oferece alternativas. Compare com “Não sei se preciso de controle de estoque ou de um site”, que também deve oferecer os dois caminhos. “Quero uma página para mostrar os produtos, mas dispenso chatbot” deve sugerir o catálogo sem incluir a IA. Aplicar uma sugestão em um projeto já combinado preserva as soluções que ficaram fora dela. Confira se “Desfazer” recupera as prioridades anteriores, inclusive quando há agendamento no site e consulta de horários com IA.
 
+Use “Por etapas” para testar o catálogo na primeira entrega, com o estoque e o atendimento para depois. A pessoa revisa as funções e pode mudar cada etapa antes de aplicar a sugestão. Confira “estoque na primeira entrega, caixa só depois” e “estoque agora e estoque depois”. Se houver conflito de prazo, é preciso escolher a etapa. O projeto precisa ter ao menos uma função na primeira entrega. Uma frase sem prioridades mantém a confirmação direta e as prioridades das funções já escolhidas.
+
+A Jade sugere duas etapas, sem estimar datas. As indicações aparecem em `timing` por solução e código de função. A chave `*` serve como padrão quando a pessoa cita a solução sem especificar as funções. Os valores são `first`, `later` e `ask`. Teste o exemplo de uma venda para conferir se “avisar depois que o pagamento cair” continua sendo uma condição da automação. Confirme que a frase original fica fora do pedido e que voltar às funções e desfazer preservam as escolhas.
+
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 
 ## Custom Mind Labs
