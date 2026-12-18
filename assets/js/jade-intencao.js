@@ -4,7 +4,7 @@
 
   const rules = {
     site: {
-      catalogo: /\b(catalogo|vitrine|cardapio|portfolio|mostrar (?:meus )?(produtos|servicos)|exibir produtos)\b/,
+      catalogo: /\b(catalogo|vitrine|cardapio|portfolio|(?:mostrar|exibir) (?:os )?(?:meus )?(?:produtos|servicos))\b/,
       whats: /\b(whats(?:app)?|zap|wpp)\b/,
       agenda: /\b(agend\w*|remarc\w*|consultas?|horarios?|marcar visita|reservas?)\b/,
       avaliacoes: /\b(galeria|fotos?|imagens|fotografias?)\b/,
@@ -80,9 +80,8 @@
   }
 
   // A pontuação sugere por onde começar. Para combinar, cada frente precisa
-  // de um indício próprio. Um canal isolado ou uma alternativa não bastam.
-  function combine(yes, no, hits) {
-    if (/\bou\b/.test(yes)) return [];
+  // de um indício próprio. Um canal isolado não basta.
+  function candidates(yes, no, hits) {
     const site = names.site.test(yes) || hits.site.some(id => !['whats','agenda'].includes(id));
     const support = hits.site.includes('whats') &&
       /\batend(?:er|imento) (?:clientes? )?(?:pelo|por|via|no) (?:whats(?:app)?|zap|wpp)\b/.test(yes);
@@ -104,7 +103,7 @@
   // Uma conversa com a IA não implica um botão no site. Uma agenda pode ser
   // usada no site ou pelo atendimento. Separe os canais antes da revisão.
   function separateChannels(yes, hits, conflicts) {
-    const parts = yes.split(/,|\be\b/);
+    const parts = yes.split(/,|\b(?:e|ou)\b/);
     const contact = parts.some(part => rules.site.whats.test(part) &&
       (/\b(?:botao|link|contato)\b/.test(part) ||
         (names.site.test(part) && !names.ia.test(part) && !/\b(?:atend\w*|respond\w*)\b/.test(part))));
@@ -129,8 +128,13 @@
     const text = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
       .replace(/[^\S\n]+/g, ' ')
       .replace(handoff, 'encaminhar')
+      // Uma dúvida entre soluções não é uma recusa nem uma pergunta para a IA.
+      .replace(/\bnao sei se\b/g, '')
+      .replace(/\b(?:duvida|indecis[oa]|escolher|decidir) entre\b/g, 'ou')
+      .replace(/\bnao dispenso\b/g, 'quero')
+      .replace(/\bdispenso\b/g, 'sem')
       // A dificuldade da assistente é uma condição para a transferência.
-      .replace(/\b(?:quando|se|caso) ((?:ela |a jade |o robo |a ia )?)nao (?:souber|conseguir|puder) responder(?: (?:uma |as? )?(?:duvidas?|perguntas?))?\b/g, '$1.')
+      .replace(/\b(?:quando|se|caso) ((?:ela |a jade |o robo |a ia )?)nao (?:souber|conseguir|puder)(?: responder(?: (?:uma |as? )?(?:duvidas?|perguntas?))?\b|(?=\s*(?:[,.;!?]|$|encaminhar\b|chamar\b)))/g, '$1.')
       .replace(/\bnao (?:so|apenas)\b/g, '').replace(/\bsem resposta\b/g, 'pendente')
       .replace(/\b(graficos?|relatorios?) de vendas\b/g, '$1')
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
@@ -166,9 +170,14 @@
       }
     }
     const ranked = Object.keys(scores).filter(key => scores[key] > 0).sort((a,b) => scores[b] - scores[a]);
-    const options = ranked.filter(key => scores[key] === scores[ranked[0]] || names[key].test(yes));
-    const combination = combine(yes, no, hits);
-    if (combination.includes('site') && combination.includes('ia')) separateChannels(yes, hits, conflicts);
+    const choices = candidates(yes, no, hits);
+    // Em “site ou controle de estoque”, o nome explícito do site tem mais
+    // pontos. Ainda assim a pessoa deve poder escolher o sistema.
+    const alternatives = choices.length > 1 && /\bou\b/.test(yes);
+    const options = alternatives ? choices :
+      ranked.filter(key => scores[key] === scores[ranked[0]] || names[key].test(yes));
+    const combination = alternatives ? [] : choices;
+    if (choices.includes('site') && choices.includes('ia')) separateChannels(yes, hits, conflicts);
     return {
       options, hits, excluded, conflicts, combination,
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
