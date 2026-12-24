@@ -36,11 +36,121 @@
     site: /\b(site|website|pagina|landing page|loja virtual|e commerce)\b/,
     sistema: /\b(sistema|software|pdv|gestao|erp)\b/,
     automacao: /\b(automatiz\w*|automacao|automacoes|integrar|conectar|integracao|fluxo)\b/,
-    ia: /\b(ia|jade|assistente|chatbot|robo|inteligencia artificial|atendimento automatico)\b/,
+    ia: /\b(ia|jade|assistente|chatbot|bot|robo|inteligencia artificial|atendimento automatico)\b/,
   };
 
   const handoff = /\bpass(?:ar|e|a|em) (?:(?:a |o )?(?:conversa|atendimento|cliente|chat) )?(?:para|pra) (?:(?:a|o|um|uma|outra) )?(?:(?:minha|meu) )?(?:pessoa|alguem|equipe|suporte|time|gerente|vendedor\w*)\b/g;
   const featureRules = Object.values(rules).flatMap(group => Object.values(group));
+
+  // Só reconhecer a posse de ferramentas conhecidas. “Tenho uma loja”,
+  // “tenho dúvidas” e “quero criar meu site” não descrevem a infraestrutura.
+  const toolNames = {
+    site: 'site|website|pagina|landing page|loja virtual|e commerce',
+    sistema: 'sistema|software|pdv|erp',
+    automacao: 'automacao',
+    ia: 'ia|jade|assistente virtual|chatbot|bot|robo|inteligencia artificial',
+    planilha: 'planilhas?|excel|(?:google )?sheets',
+    crm: 'crm',
+    whats: 'whats(?:app)?|zap|wpp',
+  };
+  const tool = '(' + Object.values(toolNames).join('|') + ')\\b';
+  const determiner = '(?:(?:um|uma|o|a|esse|essa|este|esta) )?(?:(?:meu|minha|nosso|nossa) )?';
+  const possession = '(?:tenho|temos|possuo|possuimos|uso|usamos|utilizo|utilizamos|trabalh(?:o|amos) com|(?:minha empresa|minha equipe|a gente) (?:tem|usa)|manter|continuar (?:com|usando))';
+  const change = '(?:refazer|reformular|modernizar|melhorar|atualizar|alterar|trocar|substituir|mudar)';
+  const connect = /\b(?:integrar|integracao|integrad[oa]|conectar|conectad[oa])\b/;
+  const toolCodes = Object.entries(toolNames).map(([key, pattern]) => [key, new RegExp('^(?:' + pattern + ')$')]);
+  const codeFor = word => toolCodes.find(([, pattern]) => pattern.test(word))[0];
+
+  function separateTools(value) {
+    const existing = {};
+    // “Não tenho um site” não significa “não quero um site”.
+    const absent = new RegExp('\\bnao (?:tenho|temos|possuo|possuimos) (?:ainda )?' +
+      determiner + tool + '(?: (?:e )?nem ' + determiner + tool + ')*', 'g');
+    const owns = new RegExp('\\b(?:ja )?' + possession + ' (?:hoje |atualmente |ja )?' + determiner + tool, 'g');
+    const stop = /[.;!?\n]|\b(?:tenho|temos|uso|usamos|utilizo|utilizamos|possuo|possuimos|quero|queremos|queria|preciso|precisamos|gostaria|gostariamos|busco|buscamos|procuro|procuramos|procurando|objetivo|desejo|pretendo|mas|porem|nao|agora|depois|falta|contratar|integrar|conectar|trocar|substituir|refazer|atualizar|melhorar|adicionar|incluir|automatizar|criar|colocar)\b/;
+    const listed = new RegExp('(?:, *(?:e )?|\\be |\\bcom )' + determiner + tool, 'g');
+    const original = value.replace(absent, '.')
+      .replace(/\bligar (?=(?:meu|minha|nosso|nossa|ele|ela)\b[^.;!?\n]*?\b(?:ao?|com)\b)/g, 'integrar ');
+    let text = '', start = 0;
+    for (const match of original.matchAll(owns)) {
+      const prefix = original.slice(start, match.index);
+      if (match.index < start || /\b(?:nao(?: quero)?|sem|que(?: eu| nos)?|para|pra) $/.test(prefix)) continue;
+      text += prefix + '. ';
+      existing[codeFor(match[1])] = 'keep';
+      start = match.index + match[0].length;
+      // As funções do que existe ficam na descrição até começar outro pedido.
+      const end = original.slice(start).search(stop);
+      const description = original.slice(start, end < 0 ? undefined : start + end);
+      for (const item of description.matchAll(listed)) existing[codeFor(item[1])] = 'keep';
+      start += description.length;
+    }
+    text += original.slice(start);
+
+    // Uma alteração pede funções. Numa troca por outro produto, só o
+    // destino é candidato. “Trocar a planilha por um sistema” pede sistema.
+    const owned = Object.keys(existing);
+    if (owned.length === 1) {
+      const word = owned[0];
+      text = text.replace(/\b(refaze|reformula|melhora|atualiza|troca|substitui|integra|conecta)-l[oa]\b/g, '$1r o ' + word)
+        .replace(new RegExp('\\b(' + change + '|integrar|conectar) el[ea]\\b', 'g'), '$1 o ' + word)
+        .replace(/\b(refazer|reformular|modernizar|melhorar)(?= com |$|[.!?])/g, '$1 o ' + word);
+    }
+    const edit = new RegExp('\\b' + change + ' ' + determiner + tool + '(?: atual)?', 'g');
+    text = text.replace(edit, (match, word, index, source) => {
+      const key = codeFor(word);
+      if (/\b(?:nao(?: quero| preciso)?|sem) $/.test(source.slice(0,index))) {
+        existing[key] = 'keep';
+        return '';
+      }
+      existing[key] = 'change';
+      const replacement = /^ (?:por|pelo|pela) /.test(source.slice(index + match.length));
+      return replacement || !Object.hasOwn(names, key) ? '' : word;
+    });
+
+    // A referência também pode vir depois da tarefa, sem um “já tenho”.
+    const detail = '(?: de (?:estoque|vendas|pedidos|gestao|atendimento|agendamento|clientes|caixa))?';
+    const reference = new RegExp('\\b' + tool + detail + ' (?:atual|existente|da (?:minha|nossa) empresa|que (?:eu |nos )?(?:ja )?' + possession + ')\\b', 'g');
+    const destination = new RegExp('\\b(?:ao?|no|na|com|do|da|pelo|pela|para|pra|integrar|conectar) (?:o |a )?(?:meu|minha|nosso|nossa) ' + tool + detail, 'g');
+    const linked = connect.test(text) && !/\b(?:nao(?: quero| preciso)?|sem|nem) (?:integrar|integracao|conectar)\b/.test(text);
+    const onSite = names.ia.test(text) &&
+      (/\b(?:no|ao|pelo|para o|para|pra) (?:meu |nosso )?(?:site|website|pagina)\b/.test(text) ||
+        (owned.length === 1 && existing.site && /\bnele\b/.test(text))) &&
+      !/\b(?:sem|nao(?: quero)?) (?:mexer|alterar|integrar|conectar)\b/.test(text);
+    function referenceTo(match, word) {
+      const key = codeFor(word);
+      if (existing[key] === 'change') return word;
+      existing[key] = linked || (key === 'site' && onSite) ? 'connect' : 'keep';
+      // Quando só há ferramentas atuais, o próprio pedido de integração
+      // ainda identifica a automação. Preserve o verbo até o fim da leitura.
+      return /^(integrar|conectar) /.test(match) ? 'integrar' : '';
+    }
+    text = text.replace(reference, referenceTo);
+    if (linked || onSite || /\bsem mexer\b/.test(text)) text = text.replace(destination, referenceTo);
+    if (Object.keys(existing).length) {
+      const channel = new RegExp('\\b(?:no|na|ao|com o|com a|pelo|pela|integrar o|conectar o|integrar a|conectar a) ' + tool + detail, 'g');
+      text = text.replace(channel, (match, word) => existing[codeFor(word)] === 'keep' ? referenceTo(match, word) : match);
+      if (onSite && existing.site === 'keep') existing.site = 'connect';
+      const keys = Object.keys(existing);
+      if (linked && (keys.length === 1 || /\b(?:os dois|as duas|ambos|ambas|tudo)\b/.test(text))) {
+        for (const key of keys) if (existing[key] === 'keep') existing[key] = 'connect';
+      }
+      if (Object.values(existing).includes('connect') && (names.ia.test(text) || names.site.test(text) || names.sistema.test(text))) {
+        text = text.replace(/\b(?:integrar|integracao|conectar)\b/g, '');
+      }
+    }
+    // Uma inclusão explícita em algo que a pessoa usa é uma alteração.
+    for (const key of owned) {
+      if (existing[key] !== 'keep' || !Object.hasOwn(rules, key)) continue;
+      if (/\b(?:incluir|adicionar|acrescentar|colocar)\b/.test(text) &&
+          !/\b(?:nao|sem|novo|nova|outr[oa])\b/.test(text) &&
+          Object.values(rules[key]).some(rule => rule.test(text)) &&
+          !Object.keys(names).some(other => other !== key && names[other].test(text))) {
+        existing[key] = 'change';
+        if (!names[key].test(text)) text = key + ' ' + text;
+      }
+    }
+    return {text, existing};
+  }
 
   function splitRequest(text) {
     // “Caixa não, só estoque” e “sem caixa, só estoque” têm a mesma intenção.
@@ -237,7 +347,7 @@
       .replace(/\b(graficos?|relatorios?) de vendas\b/g, '$1')
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
       .replace(/horarios? de (?:funcionamento|abertura|atendimento)/g, 'funcionamento');
-    const text = normalizeStages(normalized);
+    const {text, existing} = separateTools(normalizeStages(normalized));
     const {yes, no} = splitRequest(text);
     const hits = {}, excluded = {}, conflicts = {};
     const scores = {};
@@ -281,7 +391,8 @@
     // o prazo de uma alternativa à outra.
     const timing = alternatives ? {} : readTiming(text, combination.length ? combination : options, hits);
     return {
-      timing, options, hits, excluded, conflicts, combination,
+      existing, timing, options, hits, excluded, conflicts, combination,
+      refused: Object.keys(scores).filter(key => scores[key] < 0),
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };
   }

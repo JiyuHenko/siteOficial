@@ -72,6 +72,10 @@ Use “Por etapas” para testar o catálogo na primeira entrega, com o estoque 
 
 A Jade sugere duas etapas, sem estimar datas. As indicações aparecem em `timing` por solução e código de função. A chave `*` serve como padrão quando a pessoa cita a solução sem especificar as funções. Os valores são `first`, `later` e `ask`. Teste o exemplo de uma venda para conferir se “avisar depois que o pagamento cair” continua sendo uma condição da automação. Confirme que a frase original fica fora do pedido e que voltar às funções e desfazer preservam as escolhas.
 
+O exemplo “Já tenho um site” deve sugerir apenas atendimento com IA e perguntar como aproveitar o site atual. Compare com “Quero um site com IA” e “Quero refazer meu site com fotos”. A chave `existing` distingue ferramentas a manter, integrar ou alterar. As opções são confirmadas antes da revisão e podem ser editadas em Prioridades. “Deixar de fora” omite a ferramenta do resumo. A equipe avalia se a integração é viável.
+
+Teste o campo livre de ferramentas com 110 caracteres antes de aplicar uma sugestão. Ele deve permanecer intacto ao aplicar e desfazer. Confira também uma frase só com contexto, como “Uso uma planilha”, uma recusa e a troca de uma planilha por um sistema de estoque. O pedido editável comporta 1.600 caracteres para incluir as ferramentas mesmo com quatro soluções e todos os campos opcionais preenchidos.
+
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 
 ## Custom Mind Labs

@@ -79,7 +79,10 @@
 #connection-choices button { text-align:left; display:block; width:100%; position:relative; padding:10px 0 10px 22px; border-bottom:1px solid var(--line); color:var(--mint); font-size:14px; min-height:44px; line-height:1.45 }
 #connection-choices button::before { content:'+'; font-size:18px; line-height:1; position:absolute; left:0 }
 #connection-choices button:hover { color:white }
-#connection-summary dd { overflow-wrap:anywhere; white-space:pre-line; font-size:18px }
+#existing-tools { margin-top:22px; border-block:1px solid var(--line) }
+#existing-tools label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 }
+#existing-tools select { width:min(100%,208px); color:var(--lilac); font-size:15px; padding-inline:9px }
+:is(#connection-summary,#tools-summary) dd { overflow-wrap:anywhere; white-space:pre-line; font-size:18px }
 .context-box :is(input,textarea)::placeholder { color:#aaa7b9 }
 .context-box select option { color:white; background:#18151e }
 .build-summary dl { margin-block:24px }
@@ -128,7 +131,7 @@
   .build-controls .studio-link { font-size:14px }
   #check-brief .build-pair { display:grid; grid-template-columns:100%; gap:28px }
   .build-summary dl { display:flex; gap:18px; flex-wrap:wrap }
-  #connection-summary { flex:1 0 100% }
+  #connection-summary,#tools-summary { flex:1 0 100% }
   .build-summary dl>div { flex:1; border-bottom:1px solid var(--line) }
 }
 @media(max-width:730px) {
@@ -255,4 +258,9 @@ html:has(#combine-dialog[open]) { overflow:hidden }
   #combine-options label { gap:10px }
   #combine-options label strong { font-size:15px }
   #combine-options label small { font-size:12px }
+}
+
+@media(max-width:420px), (min-width:731px) and (max-width:900px) {
+  #existing-tools label { flex-direction:column; align-items:stretch; gap:6px }
+  #existing-tools select { width:100%; font-size:16px }
 }

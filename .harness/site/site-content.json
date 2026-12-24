@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-24",
   "brand": {
     "name": "Custom Mind",
     "alternateName": "Custom Mind Software Solutions",
@@ -24,7 +24,7 @@
     {"path": "/products/loja-inteligente", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs-agenda", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/labs", "lastmod": "2026-12-13", "priority": "0.8"},
-    {"path": "/monte-seu-projeto", "lastmod": "2026-12-18", "priority": "0.9"},
+    {"path": "/monte-seu-projeto", "lastmod": "2026-12-24", "priority": "0.9"},
     {"path": "/diagnostico", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/tecnologia-para-comercio", "lastmod": "2026-12-12", "priority": "0.8"},
     {"path": "/sites-para-profissionais-de-saude", "lastmod": "2026-12-13", "priority": "0.8"},
@@ -83,7 +83,7 @@
     {"name": "Inteligência Artificial", "url": "/inteligencia-artificial", "description": "IA aplicada a atendimento, classificação, busca, análise e execução assistida com contexto e integração à operação."}
   ],
   "guides": [
-    {"name": "Monte seu projeto", "url": "/monte-seu-projeto", "description": "Combine site, sistema, automação e atendimento com IA em um só pedido de orçamento. A Jade pode sugerir funções a partir da prioridade do diagnóstico ou de uma frase. Se você indicar o que quer agora e o que pode esperar, revise as etapas sugeridas. Teste cada solução e explique como elas devem se conectar."},
+    {"name": "Monte seu projeto", "url": "/monte-seu-projeto", "description": "Combine site, sistema, automação e atendimento com IA em um só pedido de orçamento. A Jade pode sugerir funções a partir da prioridade do diagnóstico ou de uma frase. Indique quais ferramentas sua equipe já usa e o que deseja manter, integrar ou alterar. Teste cada solução e revise o que entra na primeira entrega e o que fica para depois."},
     {"name": "Custom Mind Labs — Agenda", "url": "/labs-agenda", "description": "Simule a escolha de um horário, a confirmação da equipe, uma remarcação e o atendimento da lista de espera."},
     {"name": "Custom Mind Labs", "url": "/labs", "description": "Experimente como uma reserva feita por mensagem afeta o estoque, a venda e o caixa em cinco negócios fictícios."},
     {"name": "Diagnóstico de tecnologia", "url": "/diagnostico", "description": "Responda a cinco perguntas sobre sua empresa e receba uma sugestão de projeto com um exemplo do portfólio e um resumo editável para WhatsApp."},

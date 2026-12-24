@@ -8,6 +8,7 @@
     'Quero receber pedidos por formulário, salvar em planilha e avisar a equipe.',
     'Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
     'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
+    'Já tenho um site e quero uma IA para responder dúvidas.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -50,7 +51,7 @@
     },
   };
 
-  window.CMJadeProjeto = (kinds, apply, getCombined, currentPhase) => {
+  window.CMJadeProjeto = (kinds, apply, getCombined, currentPhase, tools) => {
     const get = id => document.getElementById(id);
     const dialog = get('jade');
     if (!dialog?.showModal || !window.CMJadeInterpretar || !get('jp-profile')) return;
@@ -60,6 +61,9 @@
     const submit = get('jp-apply');
     const plan = get('jp-plan');
     const status = get('jp-status');
+    const next = get('jp-next');
+    const context = get('jp-context');
+    let changes = {};
     const notice = get('jp-change');
     const suggest = get('jp-suggest');
     const profileButton = get('jp-profile');
@@ -93,6 +97,7 @@
     function write(focus = true) {
       profileStep = null;
       timing = {};
+      changes = {};
       edits = {};
       staged = null;
       revise.textContent = '← Editar minha frase';
@@ -109,6 +114,9 @@
       title.textContent = question;
       get('jp-explanation').textContent = hint;
       panel.replaceChildren();
+      next.hidden = true;
+      next.onclick = null;
+      context.hidden = true;
       submit.hidden = true;
       plan.hidden = true;
       status.hidden = true;
@@ -123,6 +131,11 @@
       panel.append(button);
       return button;
     }
+    function showContext() {
+      const description = tools.describe({...tools.read(), ...changes});
+      context.textContent = description;
+      context.hidden = !description;
+    }
     function review(kind, selected) {
       reviewSelection({[kind]:selected});
     }
@@ -136,6 +149,7 @@
       answer(multiple ? 'Confira as ' + keys.length + ' soluções' : kinds[keys[0]].name,
         hint + (timed ? ' A seguir, revise o que entra em cada etapa.' :
           ' Ao aplicar, você troca a seleção atual pela sugestão e mantém seu rascunho.') + retained);
+      showContext();
       for (const kind of keys) {
         const project = kinds[kind];
         let group = panel;
@@ -193,6 +207,7 @@
       const retained = getCombined().some(key => !staged[key]);
       answer('O que vem primeiro?', 'Confira as etapas antes de substituir a seleção atual. Seu rascunho será mantido.' +
         (retained ? ' As demais soluções continuam no pedido.' : ''));
+      showContext();
       for (const [kind, ids] of Object.entries(staged)) {
         const group = document.createElement('fieldset');
         group.className = 'jp-stages';
@@ -296,6 +311,35 @@
     function interpret() {
       const result = window.CMJadeInterpretar(text.value);
       timing = result.timing || {};
+      const keys = Object.keys(result.existing || {});
+      if (!keys.length) return propose(result);
+      const question = keys.length === 1 ? 'Como ' + tools.names[keys[0]] + ' entra no projeto?' :
+        'Como usar as ferramentas atuais?';
+      const siteWithAI = keys.length === 1 && keys[0] === 'site' && result.options.includes('ia');
+      answer(question, siteWithAI
+        ? 'Se a IA for atender pelo seu site, escolha “Integrar ao projeto”. Você pode rever essa escolha antes de enviar.'
+        : 'Escolha o que fazer com cada ferramenta. Só as opções que você confirmar entram no pedido.');
+      const group = document.createElement('div');
+      group.className = 'jp-tools';
+      tools.render(group, result.existing);
+      panel.append(group);
+      next.hidden = false;
+      next.onclick = () => {
+        changes = tools.read(group);
+        // Corrigir “alterar” também corrige as soluções que serão oferecidas.
+        const combined = result.combination.length > 1;
+        const wanted = new Set(combined ? result.combination : result.options);
+        const alternatives = !combined && wanted.size > 1;
+        for (const key of keys) {
+          if (!Object.hasOwn(kinds, key)) continue;
+          if (result.existing[key] === 'change' && changes[key] !== 'change') wanted.delete(key);
+          if (result.existing[key] !== 'change' && changes[key] === 'change') wanted.add(key);
+        }
+        const options = [...wanted];
+        propose({...result, options, combination:alternatives ? [] : options});
+      };
+    }
+    function propose(result) {
       if (result.combination?.length > 1) {
         answer('Vamos juntar as soluções?', 'Você pode montar um único pedido ou começar por uma das opções abaixo.');
         action('Combinar as ' + result.combination.length + ' soluções', () => combine(result)).id = 'jp-combine';
@@ -304,6 +348,15 @@
       }
       if (result.options.length === 1) return clarify(result.options[0], result);
       if (!result.options.length) {
+        if (Object.keys(changes).length) {
+          answer('O que você quer acrescentar?', 'Escolha uma solução para ver as funções ou edite sua frase para contar o que precisa.');
+          showContext();
+          for (const [key, project] of Object.entries(kinds)) {
+            if (!result.refused?.includes(key)) action(project.name, () => clarify(key, result));
+          }
+          if (!panel.childElementCount) action('Tentar outra frase', () => write());
+          return;
+        }
         answer('Pode dar um exemplo?', 'Ainda não identifiquei uma função. Tente explicar uma tarefa, como registrar vendas ou responder dúvidas. Para outros assuntos, fale com a equipe.');
         action('Tentar outra frase', () => write());
         const contact = document.createElement('a');
@@ -382,6 +435,7 @@
     suggest.addEventListener('click', interpret);
     plan.addEventListener('click', reviewPlan);
     panel.addEventListener('change', ({target}) => {
+      if (target.dataset.tool) return;
       if (!staged) return updateSubmit();
       const {kind, id} = target.dataset;
       (edits[kind] ??= {})[id] = target.value;
@@ -399,7 +453,7 @@
       const keys = Object.keys(selections);
       if (submit.disabled || !keys.length) return;
       dialog.close();
-      undo = apply(selections, phases);
+      undo = apply(selections, phases, changes);
       if (!undo) return;
       if (!profileStep) text.value = '';
       notice.hidden = false;
