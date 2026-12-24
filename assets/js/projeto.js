@@ -288,49 +288,98 @@
   // para discutir a viabilidade com a equipe.
   const integrations = {
     crm: {
-      question:'O que a IA deve fazer no CRM?',
+      where:'No CRM',
+      tip:'Quando a IA pode consultar ou atualizar um registro? O que precisa de aprovação da equipe?',
       options:{
-        history:['Consultar o histórico', 'consultar o histórico no CRM', 'Que informações do histórico a IA pode consultar? Como identificar o cliente certo?'],
-        log:['Registrar a conversa', 'registrar a conversa no CRM', 'O que deve ficar no CRM depois do atendimento? Quem pode consultar esse registro?'],
-        lead:['Criar uma oportunidade', 'criar uma oportunidade no CRM', 'Quando uma conversa vira uma oportunidade? Quem da equipe deve recebê-la?'],
+        history:['Consultar o histórico', 'consultar o histórico', 'Que informações do histórico a IA pode consultar? Como identificar o cliente certo?'],
+        log:['Registrar a conversa', 'registrar a conversa', 'O que deve ficar no CRM depois do atendimento? Quem pode consultar esse registro?'],
+        lead:['Criar uma oportunidade', 'criar uma oportunidade', 'Quando uma conversa vira uma oportunidade? Quem da equipe deve recebê-la?'],
       },
     },
     site: {
-      question:'Como a IA deve usar o site?',
+      where:'No site',
+      tip:'Quais informações do site a IA pode usar? Quando a equipe deve assumir o atendimento?',
       options:{
-        chat:['Atender pelo chat', 'atender visitantes no chat do site', 'Em quais páginas o chat deve aparecer? Quando a equipe precisa assumir a conversa?'],
-        catalog:['Consultar o catálogo', 'consultar o catálogo do site', 'Quais dados do catálogo a IA pode consultar? Como manter preços e disponibilidade em dia?'],
-        capture:['Ler contatos do formulário', 'receber contatos do formulário do site', 'Quais dados do formulário a IA pode usar? O que deve acontecer após o primeiro contato?'],
+        chat:['Atender pelo chat', 'atender pelo chat', 'Em quais páginas o chat deve aparecer? Quando a equipe precisa assumir a conversa?'],
+        catalog:['Consultar o catálogo', 'consultar o catálogo', 'Quais dados do catálogo a IA pode consultar? Como manter preços e disponibilidade em dia?'],
+        capture:['Ler contatos do formulário', 'receber contatos do formulário', 'Quais dados do formulário a IA pode usar? O que deve acontecer após o primeiro contato?'],
       },
     },
   };
   let goals = {};
   const goalKeys = (roles, keys) => keys.includes('ia')
     ? Object.keys(roles).filter(key => roles[key] === 'connect' && Object.hasOwn(integrations, key)) : [];
+  const list = new Intl.ListFormat('pt-BR');
+  function validGoals(key, ids) {
+    const options = integrations[key].options;
+    return Array.isArray(ids) ? [...new Set(ids)].filter(id => Object.hasOwn(options, id)) : [];
+  }
   function goalLines(roles, keys, selection) {
     const lines = [];
     for (const key of goalKeys(roles, keys)) {
-      const options = integrations[key].options;
-      if (Object.hasOwn(options, selection[key])) lines.push('A IA deve ' + options[selection[key]][1] + '.');
+      const {where, options} = integrations[key];
+      const tasks = validGoals(key, selection[key]).map(id => options[id][1]);
+      if (tasks.length) lines.push(where + ', a IA deve ' + list.format(tasks) + '.');
     }
     return lines;
+  }
+  function readGoal(field) {
+    return [...field.querySelectorAll('input:checked')].map(input => input.value).filter(Boolean);
+  }
+  // A Jade e a tela de Prioridades compartilham os mesmos controles.
+  // Somente as alternativas explícitas começam em modo de escolha única.
+  function goalField(key, selected = [], alternatives = []) {
+    const {where, options} = integrations[key];
+    const single = alternatives.length > 1;
+    const field = document.createElement('fieldset');
+    field.dataset.for = key;
+    field.className = 'jp-goal';
+    const legend = document.createElement('legend');
+    legend.textContent = single ? where + ', qual tarefa você prefere?' : where + ', o que a IA deve fazer?';
+    field.append(legend);
+    const ids = single ? alternatives : Object.keys(options);
+    for (const id of [...ids, '']) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = single ? 'radio' : 'checkbox';
+      if (single) input.name = 'jp-goal-' + key;
+      input.dataset.goal = key;
+      input.autocomplete = 'off';
+      input.value = id;
+      input.checked = id ? selected.includes(id) : !selected.length;
+      label.append(input, id ? options[id][0] : 'Ainda não sei');
+      field.append(label);
+    }
+    if (single) {
+      const expand = document.createElement('button');
+      expand.type = 'button';
+      expand.textContent = 'Ver todas as tarefas';
+      expand.title = 'Escolher mais de uma tarefa';
+      expand.addEventListener('click', () => {
+        const all = goalField(key, readGoal(field));
+        field.replaceWith(all);
+        all.querySelector('input').focus();
+      });
+      field.append(expand);
+    } else {
+      field.addEventListener('change', ({target}) => {
+        if (!target.value) {
+          for (const input of field.querySelectorAll('input')) input.checked = !input.value;
+        } else {
+          field.querySelector('input[value=""]').checked = !readGoal(field).length;
+        }
+      });
+    }
+    return field;
   }
   function showGoals() {
     const keys = goalKeys(tools.read(), scope);
     goalPanel.replaceChildren();
     goalPanel.hidden = !keys.length;
     for (const key of keys) {
-      const {question, options} = integrations[key];
-      const label = document.createElement('label');
-      const select = document.createElement('select');
-      select.dataset.goal = key;
-      select.autocomplete = 'off';
-      select.add(new Option('Ainda não sei', ''));
-      for (const [id, [text]] of Object.entries(options)) select.add(new Option(text, id));
-      select.value = goals[key] || '';
-      select.addEventListener('change', () => { goals[key] = select.value; });
-      label.append(question, select);
-      goalPanel.append(label);
+      const field = goalField(key, goals[key]);
+      field.addEventListener('change', () => { goals[key] = readGoal(field); });
+      goalPanel.append(field);
     }
   }
   existingTools.addEventListener('change', ({target}) => {
@@ -339,7 +388,7 @@
   });
 
   const tools = {
-    integrations, goalKeys,
+    integrations, goalKeys, goalField, readGoal,
     previewGoals(roles, keys, edits) {
       return goalLines(roles, keys, {...goals, ...edits});
     },
@@ -369,7 +418,6 @@
     describe(selection) {
       if (!Object.keys(selection).length) return '';
       const actions = {keep:'Manter', connect:'Integrar', change:'Alterar ou trocar'};
-      const list = new Intl.ListFormat('pt-BR');
       const lines = [];
       for (const [role, verb] of Object.entries(actions)) {
         const names = Object.keys(this.names).filter(key => selection[key] === role).map(key => this.names[key]);
@@ -395,9 +443,8 @@
     const section = (title, groups) => combined()
       ? title + '\n' + groups.map(group => '• ' + group.name + ' — ' + group.features + '.').join('\n')
       : title + ' — ' + groups[0].features + '.';
-    return [
-      'Olá, Custom Mind! Gostaria de pedir um orçamento.',
-      combined() ? 'Quero combinar as soluções abaixo em um projeto.' : 'Projeto — ' + kinds[kind].name + '.',
+    const details = [
+      !combined() && 'Projeto — ' + kinds[kind].name + '.',
       !combined() && 'Quero ' + kinds[kind].goal + '.',
       section('Primeira entrega', now),
       future.length ? section('Para depois', future) : '',
@@ -407,8 +454,17 @@
       manualTools && (context ? 'Outras ferramentas' : 'Ferramentas atuais') + ' — ' + manualTools,
       timing && 'Prazo desejado — ' + timing,
       budget && 'Investimento em mente — ' + budget,
+    ].filter(Boolean);
+    const full = [
+      'Olá, Custom Mind! Gostaria de pedir um orçamento.',
+      combined() && 'Quero combinar as soluções abaixo em um projeto.',
+      ...details,
       'Podemos conversar sobre o que é viável, os valores e o prazo?',
     ].filter(Boolean).join('\n');
+    if (full.length <= message.maxLength) return full;
+    // Com todas as funções e campos preenchidos, encurte apenas a saudação
+    // e o convite final. Preserve as escolhas e o texto livre na íntegra.
+    return ['Olá! Gostaria de um orçamento para este projeto.', ...details].join('\n');
   }
 
   function textChanged() {
@@ -460,7 +516,11 @@
     if (confirmed.site === 'connect' && scope.includes('ia')) {
       tip = 'Em quais páginas a IA deve atender? Quando uma pessoa da equipe precisa assumir a conversa?';
     }
-    const prompts = goalKeys(confirmed, scope).map(key => integrations[key].options[goals[key]]?.[2]).filter(Boolean);
+    const prompts = goalKeys(confirmed, scope).map(key => {
+      const selected = goals[key] || [];
+      const {options, tip} = integrations[key];
+      return selected.length > 1 ? tip : options[selected[0]]?.[2];
+    }).filter(Boolean);
     byId('talk-point').textContent = prompts.length > 1
       ? 'Em que momento o atendimento no site deve consultar ou atualizar o CRM? Quem pode acessar esses dados?'
       : prompts[0] || tip;
@@ -731,11 +791,10 @@
     }
     const included = combined() ? [...new Set([...scope, ...keys])] : keys;
     goals = {...before.goals};
-    for (const [key, {options}] of Object.entries(integrations)) {
+    for (const key of Object.keys(integrations)) {
       if (confirmed[key] !== 'connect') delete goals[key];
       else if (included.includes('ia') && Object.hasOwn(goalEdits, key)) {
-        const id = goalEdits[key];
-        goals[key] = Object.hasOwn(options, id) ? id : '';
+        goals[key] = validGoals(key, goalEdits[key]);
       }
     }
     setTools(confirmed);

@@ -72,15 +72,20 @@
 .build-controls .studio-btn:hover:enabled { background:white }
 .context-box,#orcamento-projeto,#clear-project { background:#111119; border:1px solid var(--line); border-radius:24px; padding:clamp(24px,2.7vw,48px) }
 .context-box label { display:block; font-weight:605; margin:23px 0 8px; font-size:15px }
-.context-box :is(input,select,textarea),#request-text { display:block; width:100%; padding:12px 14px; border:1px solid #ffffff3d; border-radius:10px; background:#09090e; font-size:16px }
+.context-box :is(input:not([type=checkbox]),select,textarea),#request-text { display:block; width:100%; padding:12px 14px; border:1px solid #ffffff3d; border-radius:10px; background:#09090e; font-size:16px }
 .context-box select { text-overflow:ellipsis }
 #connection-text { resize:vertical; line-height:1.48 }
 #connection-examples { margin-top:14px; color:var(--muted); font-size:13px }
 #connection-choices button { text-align:left; display:block; width:100%; position:relative; padding:10px 0 10px 22px; border-bottom:1px solid var(--line); color:var(--mint); font-size:14px; min-height:44px; line-height:1.45 }
 #connection-choices button::before { content:'+'; font-size:18px; line-height:1; position:absolute; left:0 }
 #connection-choices button:hover { color:white }
-#integration-goals label { color:var(--lilac); margin-top:16px }
-#integration-goals select { margin-top:8px; color:white; font-size:16px }
+#integration-goals { --goal-accent:var(--lilac); --goal-tint:#b59aff10; --goal-line:#b59aff58 }
+.jp-goal { min-width:0; margin:18px 0 4px; padding:0; border:0 }
+.jp-goal legend { color:var(--goal-accent); padding:0 0 8px; font-size:16px; font-weight:680 }
+:is(#integration-goals,#jp-options) .jp-goal label { display:flex; align-items:center; justify-content:start; gap:10px; margin:0 0 2px; border:1px solid transparent; padding:9px 11px; font-size:15px; border-radius:12px; min-height:44px; font-weight:550; flex-wrap:nowrap; cursor:pointer }
+:is(#integration-goals,#jp-options) .jp-goal label:has(:checked) { border-color:var(--goal-line); background:var(--goal-tint); color:var(--goal-accent) }
+:is(#integration-goals,#jp-options) .jp-goal label:hover { background:var(--goal-tint) }
+:is(#integration-goals,#jp-options) .jp-goal input { margin:0; width:18px; height:18px; flex:none; accent-color:var(--goal-accent); cursor:pointer }
 #existing-tools { margin-top:22px; border-block:1px solid var(--line) }
 #existing-tools label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 }
 #existing-tools select { width:min(100%,208px); color:var(--lilac); font-size:15px; padding-inline:9px }
