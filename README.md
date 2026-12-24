@@ -74,6 +74,10 @@ A Jade sugere duas etapas, sem estimar datas. As indicações aparecem em `timin
 
 O exemplo “Já tenho um site” deve sugerir apenas atendimento com IA e perguntar como aproveitar o site atual. Compare com “Quero um site com IA” e “Quero refazer meu site com fotos”. A chave `existing` distingue ferramentas a manter, integrar ou alterar. As opções são confirmadas antes da revisão e podem ser editadas em Prioridades. “Deixar de fora” omite a ferramenta do resumo. A equipe avalia se a integração é viável.
 
+No exemplo “IA no CRM”, selecione a tarefa principal da IA e confira a descrição em “Integração desejada”. O objetivo pode ser consultar o histórico, registrar uma conversa ou criar uma oportunidade. Em “Já tenho um site”, escolha “Integrar ao projeto” para ver as opções de chat, catálogo e formulário. Cada ferramenta admite uma escolha. “Ainda não sei” mantém a integração em aberto, sem acrescentar uma tarefa ao orçamento.
+
+O interpretador retorna sugestões em `goals` com códigos locais. Uma frase com duas finalidades para a mesma ferramenta pede uma escolha. A tela de Prioridades permite corrigir os objetivos e preserva o campo livre das soluções combinadas. Confira o retorno às etapas, a retirada da IA do pedido e a opção de desfazer. A página não acessa o site nem o CRM do visitante.
+
 Teste o campo livre de ferramentas com 110 caracteres antes de aplicar uma sugestão. Ele deve permanecer intacto ao aplicar e desfazer. Confira também uma frase só com contexto, como “Uso uma planilha”, uma recusa e a troca de uma planilha por um sistema de estoque. O pedido editável comporta 1.600 caracteres para incluir as ferramentas mesmo com quatro soluções e todos os campos opcionais preenchidos.
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.

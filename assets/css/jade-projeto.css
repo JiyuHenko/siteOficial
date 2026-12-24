@@ -26,7 +26,7 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-profile svg { width:21px; flex:none; fill:none; stroke:var(--mint); stroke-width:1.6 }
 #jp-profile:hover { border-color:var(--mint) }
 #jp-samples { flex-wrap:wrap; gap:7px }
-#jp-samples button { font-size:14px; border:1px solid #9aead94d; border-radius:22px; padding:8px 14px; min-height:40px }
+#jp-samples button { font-size:14px; border:1px solid #9aead94d; border-radius:22px; padding:8px 10px; min-height:40px }
 #jade :is(button,a):not(.studio-btn):hover { color:var(--mint); background:#9aead90b }
 #jade .studio-btn { min-height:48px; margin-top:20px; background:var(--mint); width:100% }
 #jade .studio-btn:hover:enabled { background:#ccfff0 }
@@ -40,7 +40,7 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-options button::after { content:'→'; color:var(--mint) }
 #jp-options input { margin:0; width:21px; height:21px; accent-color:var(--mint); flex:none }
 #jp-options small { margin-top:1px; font-weight:500 }
-#jp-samples :is(#jp-combo,#jp-phases,#jp-existing) { color:var(--mint); background:#9aead90b }
+#jp-samples :is(#jp-combo,#jp-phases,#jp-existing,#jp-integrate) { color:var(--mint); background:#9aead90b }
 #jp-options #jp-combine { color:var(--mint) }
 #jp-options details { border-bottom:1px solid #9aead932 }
 #jp-options summary { list-style:none; cursor:pointer; padding:13px 30px 13px 0; position:relative; font-weight:650 }
@@ -57,10 +57,16 @@ html:has(#jade[open]) { overflow:hidden }
 .jp-stages select { width:164px; flex:none; height:44px; border:1px solid #9aead957; border-radius:10px; padding:0 8px; background:#102522; color:var(--mint); font:600 14px Manrope,sans-serif; cursor:pointer }
 .jp-stages select:has([value=later]:checked) { color:#d5c6ff; background:#201c2b; border-color:#c8aaff59 }
 .jp-stages select:has([value=""]:checked) { color:#ffdaa7; background:#251d16; border-color:#ffdaa798 }
-#jp-context { color:var(--mint); font-size:15px; font-weight:650; border-left:2px solid; padding-left:12px }
+#jp-context { white-space:pre-line; color:var(--mint); font-size:15px; font-weight:650; border-left:2px solid; padding-left:12px }
 #jp-options .jp-tools label { justify-content:space-between; flex-wrap:wrap; gap:7px; padding-block:10px }
 .jp-tools select { color:var(--mint); background:#102522; border:1px solid #9aead957; border-radius:10px; padding:0 10px; font:600 16px Manrope,sans-serif; height:46px; width:min(100%,218px); cursor:pointer }
 .jp-tools select:has([value=ignore]:checked) { color:#c3d2cf; background:#090f12 }
+.jp-goal { min-width:0; margin:18px 0 4px; padding:0; border:0 }
+.jp-goal legend { color:var(--mint); padding:0 0 8px; font-size:16px; font-weight:680 }
+#jp-options .jp-goal label { justify-content:start; gap:10px; border:1px solid transparent; padding:9px 11px; font-size:15px; border-radius:12px; min-height:44px; font-weight:550; flex-wrap:nowrap }
+#jp-options .jp-goal label:has(:checked) { border-color:#9aead952; background:#9aead910; color:var(--mint) }
+#jp-options .jp-goal input { width:18px; height:18px }
+#jp-options .jp-goal label:hover { background:#9aead910 }
 #jp-status { color:var(--mint); font-size:14px; margin:16px 0 0 }
 #jp-status.jp-warning { color:#ffdaa7 }
 #jade :focus-visible:not(h3) { outline:2px solid var(--mint); outline-offset:3px }
@@ -71,7 +77,7 @@ html:has(#jade[open]) { overflow:hidden }
   .build-start { flex-direction:column; gap:4px }
   #jp-change { gap:0 10px }
 }
-@media(max-width:430px), (max-height:700px) {
+@media(max-width:540px), (max-height:700px) {
   #jade { border-radius:18px; max-height:calc(100dvh - 18px) }
   .jp-heading { padding-block:10px }
   .jp-heading img { width:45px; height:44px }
@@ -79,7 +85,6 @@ html:has(#jade[open]) { overflow:hidden }
   .jp-body { padding-block:18px 10px }
   .jp-body p { font-size:14px; margin:12px 0 }
   #jp-samples { display:grid; grid-template-columns:1fr 1fr }
-  #jp-existing { grid-column:1/-1 }
   .jp-tools select { width:100% }
   #jp-samples button { padding:8px 5px; font-size:13px }
   #jp-options .jp-stages label { font-size:14px; gap:8px }
@@ -88,6 +93,11 @@ html:has(#jade[open]) { overflow:hidden }
   #jade .studio-btn { margin-top:14px }
 }
 @media(max-height:700px) {
+  .jp-body:has(.jp-goal) { padding-top:10px }
+  #jp-answer:has(.jp-goal) #jp-revise { margin-block:0 2px }
+  #jp-answer:has(.jp-goal) #jp-explanation { margin-block:8px }
+  .jp-goal { margin-top:10px }
+  #jp-options .jp-goal label { font-size:14px; padding:7px 8px }
   #jp-text { height:80px; padding:10px 12px }
   #jp-profile { margin-top:10px; padding-block:7px }
   .jp-body .jp-label { margin:10px 0 6px }

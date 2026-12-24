@@ -61,6 +61,50 @@
   const toolCodes = Object.entries(toolNames).map(([key, pattern]) => [key, new RegExp('^(?:' + pattern + ')$')]);
   const codeFor = word => toolCodes.find(([, pattern]) => pattern.test(word))[0];
 
+  // Uma tarefa da IA pode citar uma função de outra solução. Consultar um
+  // catálogo existente, por exemplo, não pede a criação de um novo catálogo.
+  const goalRules = {
+    crm: {
+      history: /\b(?:consult\w*|ver|vej\w*|ler|leia|acess\w*|busc\w*|usar|use|olhar|checar) (?:o |ao )?historico(?: (?:de|dos?|das?) (?:compras|clientes?|conversas?|atendimentos?|pedidos?))?\b/g,
+      log: /\b(?:registr\w*|salv\w*|grav\w*|anot\w*|guard\w*|envi\w*|arquiv\w*) (?:(?:[oa]s?|um|uma|cada) )?(?:resumo (?:d[ae]s? |do )?|historico (?:d[ae]s? |do ))?(?:conversas?|atendimentos?|chats?|mensagens?)\b/g,
+      lead: /\b(?:cri\w*|abrir|abra|cadastr\w*|registr\w*|ger\w*|encaminh\w*|envi\w*) (?:(?:[oa]s?|um|uma|cada) )?(?:nov[oa]s? )?(?:oportunidades?|leads?)\b/g,
+    },
+    site: {
+      chat: /\b(?:atend\w*|convers\w* com|fal\w* com|receb\w*|ajud\w*) (?:os? |aos? )?(?:visitantes?|quem (?:visita|acessa|entra n[oa]) (?:[ao] )?(?:site|pagina))\b|\b(?:chat (?:no|do|pelo) (?:meu |nosso )?site|(?:atend\w*|convers\w*) (?:via|por|no|pelo) chat)\b/g,
+      catalog: /\b(?:consult\w*|ver|veja|ler|leia|acess\w*|busc\w*|pesquis\w*|usar|use|chec\w*) (?:(?:os? )?(?:produtos?|itens|precos?) )?(?:(?:o|no|do|ao) )?(?:meu |nosso )?(?:catalogo|cardapio|vitrine)\b|\bsobre (?:(?:os? )?(?:produtos?|itens|precos?) d[eo] |o )?catalogo\b/g,
+      capture: /\b(?:receb\w*|capt\w*|ler|leia|colet\w*|import\w*|peg\w*) (?:[oa]s? )?(?:contatos?|leads?|dados|mensagens?|pedidos?) (?:que (?:chegam|vem) )?(?:d[eo]|pelo|via|no) (?:o |um )?formularios?\b/g,
+    },
+  };
+  function readGoals(text, existing, canConnect) {
+    const goals = {};
+    if (!canConnect || !names.ia.test(text) || (!existing.site && !existing.crm)) return {text, goals};
+    const {yes, no} = splitRequest(text);
+    if (!names.ia.test(yes) || names.ia.test(no)) return {text, goals};
+    // Em pedidos combinados, delimite a tarefa da IA para não remover
+    // “consultar o histórico” de um sistema solicitado antes ou depois dela.
+    const ai = text.search(names.ia);
+    const before = text.slice(0, ai);
+    const start = /\b(?:sistema|automacao|software|site)\b/.test(before) ? ai : 0;
+    const boundary = text.slice(ai).search(/\b(?:e |quero |preciso de |tambem )(?:um |uma )?(?:sistema|automacao|site|software)\b/);
+    const end = boundary < 0 ? text.length : ai + boundary;
+    let request = text.slice(start, end);
+    const tasks = request === text ? yes : splitRequest(request).yes;
+    for (const [key, rules] of Object.entries(goalRules)) {
+      if (!['keep','connect'].includes(existing[key])) continue;
+      const matches = [];
+      for (const [id, pattern] of Object.entries(rules)) {
+        if (!tasks.match(pattern)) continue;
+        if (!no.match(pattern)) matches.push(id);
+        // Retire apenas o trecho reconhecido, preservando as demais funções.
+        request = request.replace(pattern, ' ');
+      }
+      if (matches.length && existing[key] === 'keep') existing[key] = 'connect';
+      // Duas finalidades possíveis pedem uma escolha, mesmo ligadas por “e”.
+      if (existing[key] === 'connect' && matches.length === 1) goals[key] = matches[0];
+    }
+    return {text:text.slice(0, start) + request + text.slice(end), goals};
+  }
+
   function separateTools(value) {
     const existing = {};
     // “Não tenho um site” não significa “não quero um site”.
@@ -70,7 +114,7 @@
     const stop = /[.;!?\n]|\b(?:tenho|temos|uso|usamos|utilizo|utilizamos|possuo|possuimos|quero|queremos|queria|preciso|precisamos|gostaria|gostariamos|busco|buscamos|procuro|procuramos|procurando|objetivo|desejo|pretendo|mas|porem|nao|agora|depois|falta|contratar|integrar|conectar|trocar|substituir|refazer|atualizar|melhorar|adicionar|incluir|automatizar|criar|colocar)\b/;
     const listed = new RegExp('(?:, *(?:e )?|\\be |\\bcom )' + determiner + tool, 'g');
     const original = value.replace(absent, '.')
-      .replace(/\bligar (?=(?:meu|minha|nosso|nossa|ele|ela)\b[^.;!?\n]*?\b(?:ao?|com)\b)/g, 'integrar ');
+      .replace(/\bligar (?=(?:meu|minha|nosso|nossa|ele|ela|a ia|o chatbot|a jade)\b[^.;!?\n]*?\b(?:ao?|com)\b)/g, 'integrar ');
     let text = '', start = 0;
     for (const match of original.matchAll(owns)) {
       const prefix = original.slice(start, match.index);
@@ -110,22 +154,46 @@
     // A referência também pode vir depois da tarefa, sem um “já tenho”.
     const detail = '(?: de (?:estoque|vendas|pedidos|gestao|atendimento|agendamento|clientes|caixa))?';
     const reference = new RegExp('\\b' + tool + detail + ' (?:atual|existente|da (?:minha|nossa) empresa|que (?:eu |nos )?(?:ja )?' + possession + ')\\b', 'g');
-    const destination = new RegExp('\\b(?:ao?|no|na|com|do|da|pelo|pela|para|pra|integrar|conectar) (?:o |a )?(?:meu|minha|nosso|nossa) ' + tool + detail, 'g');
-    const linked = connect.test(text) && !/\b(?:nao(?: quero| preciso)?|sem|nem) (?:integrar|integracao|conectar)\b/.test(text);
-    const onSite = names.ia.test(text) &&
+    const destination = new RegExp('\\b(?:ao?|no|na|em|com|do|da|pelo|pela|para|pra|integrar|conectar) (?:o |a )?(?:meu|minha|nosso|nossa) ' + tool + detail, 'g');
+    // Uma recusa com destino explícito vale só para aquela ferramenta.
+    const skipped = new Set();
+    if (names.ia.test(text)) {
+      text = text.replace(/\b(?:nao(?: quero| preciso(?: de)?)?|sem|nem) (?:integrar|integracao|conectar) (?:(?:ao|o|com o|com) )?(?:(meu|nosso) )?(site|crm)\b/g,
+        (_, owner, key) => {
+          skipped.add(key);
+          if (owner || existing[key]) existing[key] = 'keep';
+          return '.';
+        });
+    }
+    const canConnect = !/\b(?:nao(?: quero| preciso(?: de)?)?|sem|nem) (?:integrar|integracao|conectar|mexer)\b/.test(text);
+    const linked = connect.test(text) && canConnect;
+    const aiTool = names.ia.test(text) && /\b(?:do|no|em|ao|com|pelo|para) (?:o )?(?:meu|nosso) (?:crm|site)\b/.test(text);
+    const inCRM = names.ia.test(text) && canConnect &&
+      /\b(?:no|em|ao|para o) (?:meu |nosso )?crm\b/.test(text) &&
+      !/\b(?:automatiz\w*|automacao|fluxo)\b/.test(text);
+    const onSite = names.ia.test(text) && canConnect &&
       (/\b(?:no|ao|pelo|para o|para|pra) (?:meu |nosso )?(?:site|website|pagina)\b/.test(text) ||
         (owned.length === 1 && existing.site && /\bnele\b/.test(text))) &&
       !/\b(?:sem|nao(?: quero)?) (?:mexer|alterar|integrar|conectar)\b/.test(text);
     function referenceTo(match, word) {
       const key = codeFor(word);
       if (existing[key] === 'change') return word;
-      existing[key] = linked || (key === 'site' && onSite) ? 'connect' : 'keep';
+      existing[key] = linked || (key === 'site' && onSite) || (key === 'crm' && inCRM) ? 'connect' : 'keep';
       // Quando só há ferramentas atuais, o próprio pedido de integração
       // ainda identifica a automação. Preserve o verbo até o fim da leitura.
       return /^(integrar|conectar) /.test(match) ? 'integrar' : '';
     }
     text = text.replace(reference, referenceTo);
-    if (linked || onSite || /\bsem mexer\b/.test(text)) text = text.replace(destination, referenceTo);
+    if (linked || onSite || aiTool || /\bsem mexer\b/.test(text)) text = text.replace(destination, referenceTo);
+    if (inCRM) text = text.replace(/\b(?:no|ao|para o) (crm)\b/g, referenceTo);
+    if (names.ia.test(text) && !/\b(?:um|novo|criar o) site\b/.test(text)) {
+      if (onSite) text = text.replace(/\bno (site)\b/g, referenceTo);
+      text = text.replace(/\b(?:catalogo|formulario) do (site)\b/g, (match, word) =>
+        match.split(' ')[0] + referenceTo(match, word));
+    }
+    if (linked && names.ia.test(text)) {
+      text = text.replace(/\b(?:ao|com o|com|no|e o|e|integrar (?:so |apenas )?o|conectar o) (crm|site)\b/g, referenceTo);
+    }
     if (Object.keys(existing).length) {
       const channel = new RegExp('\\b(?:no|na|ao|com o|com a|pelo|pela|integrar o|conectar o|integrar a|conectar a) ' + tool + detail, 'g');
       text = text.replace(channel, (match, word) => existing[codeFor(word)] === 'keep' ? referenceTo(match, word) : match);
@@ -134,9 +202,19 @@
       if (linked && (keys.length === 1 || /\b(?:os dois|as duas|ambos|ambas|tudo)\b/.test(text))) {
         for (const key of keys) if (existing[key] === 'keep') existing[key] = 'connect';
       }
-      if (Object.values(existing).includes('connect') && (names.ia.test(text) || names.site.test(text) || names.sistema.test(text))) {
-        text = text.replace(/\b(?:integrar|integracao|conectar)\b/g, '');
-      }
+    }
+    const integration = readGoals(text, existing, canConnect);
+    for (const key of skipped) {
+      if (existing[key] === 'connect') existing[key] = 'keep';
+      delete integration.goals[key];
+    }
+    text = integration.text;
+    // Havendo mais de um destino possível para a IA, deixe o visitante
+    // indicar quais quer conectar, sem sugerir uma automação adicional.
+    const chooseTools = linked && names.ia.test(text) && (existing.site || existing.crm);
+    if (chooseTools || (Object.values(existing).includes('connect') &&
+        (names.ia.test(text) || names.site.test(text) || names.sistema.test(text)))) {
+      text = text.replace(/\b(?:integrar|integracao|conectar)\b/g, '');
     }
     // Uma inclusão explícita em algo que a pessoa usa é uma alteração.
     for (const key of owned) {
@@ -149,7 +227,7 @@
         if (!names[key].test(text)) text = key + ' ' + text;
       }
     }
-    return {text, existing};
+    return {text, existing, goals:integration.goals};
   }
 
   function splitRequest(text) {
@@ -333,10 +411,12 @@
   }
 
   function interpret(value) {
-    const normalized = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
-      .replace(/[^\S\n]+/g, ' ')
+    const phrase = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+      .replace(/[^\S\n]+/g, ' ');
+    const normalized = phrase
       .replace(handoff, 'encaminhar')
       // Uma dúvida entre soluções não é uma recusa nem uma pergunta para a IA.
+      .replace(/\bnao sei se (?:vou |quero |devo )?(?:integrar|conectar)\b/g, 'sem integracao')
       .replace(/\bnao sei se\b/g, '')
       .replace(/\b(?:duvida|indecis[oa]|escolher|decidir) entre\b/g, 'ou')
       .replace(/\bnao dispenso\b/g, 'quero')
@@ -347,7 +427,12 @@
       .replace(/\b(graficos?|relatorios?) de vendas\b/g, '$1')
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
       .replace(/horarios? de (?:funcionamento|abertura|atendimento)/g, 'funcionamento');
-    const {text, existing} = separateTools(normalizeStages(normalized));
+    const {text, existing, goals} = separateTools(normalizeStages(normalized));
+    // Uma hipótese sobre a tarefa não deve ser pré-selecionada.
+    const uncertain = phrase.match(/\b(?:nao sei se|talvez|nao decidi se|estou em duvida se)\b[^.;!?\n]*/g);
+    for (const [key, id] of Object.entries(goals)) {
+      if (uncertain?.some(part => part.match(goalRules[key][id]))) delete goals[key];
+    }
     const {yes, no} = splitRequest(text);
     const hits = {}, excluded = {}, conflicts = {};
     const scores = {};
@@ -391,7 +476,7 @@
     // o prazo de uma alternativa à outra.
     const timing = alternatives ? {} : readTiming(text, combination.length ? combination : options, hits);
     return {
-      existing, timing, options, hits, excluded, conflicts, combination,
+      existing, goals, timing, options, hits, excluded, conflicts, combination,
       refused: Object.keys(scores).filter(key => scores[key] < 0),
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };

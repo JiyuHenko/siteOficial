@@ -283,7 +283,66 @@
   // Os códigos confirmados ficam separados do campo livre, inclusive ao
   // desfazer. O resumo é montado só com rótulos conhecidos do configurador.
   const existingTools = byId('existing-tools');
+  const goalPanel = byId('integration-goals');
+  // Cada opção reúne o rótulo, a tarefa incluída no pedido e uma pergunta
+  // para discutir a viabilidade com a equipe.
+  const integrations = {
+    crm: {
+      question:'O que a IA deve fazer no CRM?',
+      options:{
+        history:['Consultar o histórico', 'consultar o histórico no CRM', 'Que informações do histórico a IA pode consultar? Como identificar o cliente certo?'],
+        log:['Registrar a conversa', 'registrar a conversa no CRM', 'O que deve ficar no CRM depois do atendimento? Quem pode consultar esse registro?'],
+        lead:['Criar uma oportunidade', 'criar uma oportunidade no CRM', 'Quando uma conversa vira uma oportunidade? Quem da equipe deve recebê-la?'],
+      },
+    },
+    site: {
+      question:'Como a IA deve usar o site?',
+      options:{
+        chat:['Atender pelo chat', 'atender visitantes no chat do site', 'Em quais páginas o chat deve aparecer? Quando a equipe precisa assumir a conversa?'],
+        catalog:['Consultar o catálogo', 'consultar o catálogo do site', 'Quais dados do catálogo a IA pode consultar? Como manter preços e disponibilidade em dia?'],
+        capture:['Ler contatos do formulário', 'receber contatos do formulário do site', 'Quais dados do formulário a IA pode usar? O que deve acontecer após o primeiro contato?'],
+      },
+    },
+  };
+  let goals = {};
+  const goalKeys = (roles, keys) => keys.includes('ia')
+    ? Object.keys(roles).filter(key => roles[key] === 'connect' && Object.hasOwn(integrations, key)) : [];
+  function goalLines(roles, keys, selection) {
+    const lines = [];
+    for (const key of goalKeys(roles, keys)) {
+      const options = integrations[key].options;
+      if (Object.hasOwn(options, selection[key])) lines.push('A IA deve ' + options[selection[key]][1] + '.');
+    }
+    return lines;
+  }
+  function showGoals() {
+    const keys = goalKeys(tools.read(), scope);
+    goalPanel.replaceChildren();
+    goalPanel.hidden = !keys.length;
+    for (const key of keys) {
+      const {question, options} = integrations[key];
+      const label = document.createElement('label');
+      const select = document.createElement('select');
+      select.dataset.goal = key;
+      select.autocomplete = 'off';
+      select.add(new Option('Ainda não sei', ''));
+      for (const [id, [text]] of Object.entries(options)) select.add(new Option(text, id));
+      select.value = goals[key] || '';
+      select.addEventListener('change', () => { goals[key] = select.value; });
+      label.append(question, select);
+      goalPanel.append(label);
+    }
+  }
+  existingTools.addEventListener('change', ({target}) => {
+    if (target.value !== 'connect') delete goals[target.dataset.tool];
+    showGoals();
+  });
+
   const tools = {
+    integrations, goalKeys,
+    previewGoals(roles, keys, edits) {
+      return goalLines(roles, keys, {...goals, ...edits});
+    },
     names: {
       site:'o site', sistema:'o sistema', automacao:'a automação', ia:'a IA',
       planilha:'a planilha', crm:'o CRM', whats:'o WhatsApp',
@@ -382,10 +441,12 @@
     writeDelivery(byId('first-scope'), now);
     byId('future-scope').hidden = !future.length;
     writeDelivery(byId('future-scope').querySelector('dd'), future);
-    const link = combined() ? connection.value.trim() : '';
+    const confirmed = tools.read();
+    const lines = goalLines(confirmed, scope, goals);
+    const manual = combined() ? connection.value.trim() : '';
+    const link = [manual, ...lines.filter(line => !manual.includes(line))].filter(Boolean).join('\n');
     byId('connection-summary').hidden = !link;
     byId('connection-summary').querySelector('dd').textContent = link;
-    const confirmed = tools.read();
     const context = tools.describe(confirmed);
     byId('tools-summary').hidden = !context;
     byId('tools-summary').querySelector('dd').textContent = context;
@@ -399,7 +460,10 @@
     if (confirmed.site === 'connect' && scope.includes('ia')) {
       tip = 'Em quais páginas a IA deve atender? Quando uma pessoa da equipe precisa assumir a conversa?';
     }
-    byId('talk-point').textContent = tip;
+    const prompts = goalKeys(confirmed, scope).map(key => integrations[key].options[goals[key]]?.[2]).filter(Boolean);
+    byId('talk-point').textContent = prompts.length > 1
+      ? 'Em que momento o atendimento no site deve consultar ou atualizar o CRM? Quem pode acessar esses dados?'
+      : prompts[0] || tip;
     byId('case-link').href = project.example[1];
     byId('case-link').querySelector('span').textContent = 'Ver no portfólio · ' + project.example[0];
     suggested = generate(now, future, link, context);
@@ -427,6 +491,7 @@
     if (step === 1) {
       renderChoices(true);
       showConnection();
+      showGoals();
     }
     if (step === 2) review();
     if (scroll) {
@@ -616,8 +681,11 @@
     models.clear();
     connections.clear();
     connection.value = '';
+    byId('connection-summary').hidden = true;
     byId('connection-summary').querySelector('dd').textContent = '';
+    goals = {};
     setTools({});
+    showGoals();
     byId('tools-summary').hidden = true;
     byId('tools-summary').querySelector('dd').textContent = '';
     assistant?.clear();
@@ -649,17 +717,26 @@
 
   // A revisão só modifica a seleção ao confirmar. Guarde os modelos anteriores
   // para restaurar as prioridades de todas as soluções ao desfazer.
-  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases, changes) => {
+  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases, changes, goalEdits) => {
     const keys = Object.keys(selections);
     if (!keys.length || !keys.every(key => Object.hasOwn(kinds, key) &&
         Array.isArray(selections[key]) && selections[key].length &&
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, models:new Map(models), tools:tools.read(), prefill:byId('prefill').hidden};
+    const before = {kind, page, scope, models:new Map(models), tools:tools.read(), goals, prefill:byId('prefill').hidden};
     const confirmed = {...before.tools, ...changes};
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
+    }
+    const included = combined() ? [...new Set([...scope, ...keys])] : keys;
+    goals = {...before.goals};
+    for (const [key, {options}] of Object.entries(integrations)) {
+      if (confirmed[key] !== 'connect') delete goals[key];
+      else if (included.includes('ia') && Object.hasOwn(goalEdits, key)) {
+        const id = goalEdits[key];
+        goals[key] = Object.hasOwn(options, id) ? id : '';
+      }
     }
     setTools(confirmed);
     for (const key of keys) {
@@ -669,11 +746,11 @@
       models.set(key, {chosen, later});
     }
     byId('prefill').hidden = true;
-    const included = combined() ? [...new Set([...scope, ...keys])] : keys;
     setScope(included, keys[0]);
     show(0);
     return () => {
       models.clear();
+      goals = before.goals;
       setTools(before.tools);
       before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
