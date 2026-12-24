@@ -9,6 +9,7 @@
     'Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
     'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
     'Já tenho um site e quero uma IA para responder dúvidas.',
+    'Já uso um CRM e quero integrar uma IA para responder dúvidas.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -63,7 +64,7 @@
     const status = get('jp-status');
     const next = get('jp-next');
     const context = get('jp-context');
-    let changes = {};
+    let changes = {}, goalEdits = {};
     const notice = get('jp-change');
     const suggest = get('jp-suggest');
     const profileButton = get('jp-profile');
@@ -98,6 +99,7 @@
       profileStep = null;
       timing = {};
       changes = {};
+      goalEdits = {};
       edits = {};
       staged = null;
       revise.textContent = '← Editar minha frase';
@@ -131,10 +133,11 @@
       panel.append(button);
       return button;
     }
-    function showContext() {
-      const description = tools.describe({...tools.read(), ...changes});
-      context.textContent = description;
-      context.hidden = !description;
+    function showContext(keys = []) {
+      const roles = {...tools.read(), ...changes};
+      const lines = tools.previewGoals(roles, keys.concat(getCombined()), goalEdits);
+      context.textContent = [tools.describe(roles), ...lines].filter(Boolean).join('\n');
+      context.hidden = !context.textContent;
     }
     function review(kind, selected) {
       reviewSelection({[kind]:selected});
@@ -149,7 +152,7 @@
       answer(multiple ? 'Confira as ' + keys.length + ' soluções' : kinds[keys[0]].name,
         hint + (timed ? ' A seguir, revise o que entra em cada etapa.' :
           ' Ao aplicar, você troca a seleção atual pela sugestão e mantém seu rascunho.') + retained);
-      showContext();
+      showContext(keys);
       for (const kind of keys) {
         const project = kinds[kind];
         let group = panel;
@@ -207,7 +210,7 @@
       const retained = getCombined().some(key => !staged[key]);
       answer('O que vem primeiro?', 'Confira as etapas antes de substituir a seleção atual. Seu rascunho será mantido.' +
         (retained ? ' As demais soluções continuam no pedido.' : ''));
-      showContext();
+      showContext(Object.keys(staged));
       for (const [kind, ids] of Object.entries(staged)) {
         const group = document.createElement('fieldset');
         group.className = 'jp-stages';
@@ -308,6 +311,39 @@
       }
       next(0);
     }
+    function askGoals(group, result) {
+      const keys = result.combination.length ? result.combination : result.options;
+      const roles = tools.read(group);
+      const enabled = tools.goalKeys(roles, keys);
+      for (const [key, {question, options}] of Object.entries(tools.integrations)) {
+        const previous = group.querySelector('[data-for="' + key + '"]');
+        if (!enabled.includes(key)) {
+          previous?.remove();
+          continue;
+        }
+        if (previous) continue;
+        const field = document.createElement('fieldset');
+        field.className = 'jp-goal';
+        field.dataset.for = key;
+        const legend = document.createElement('legend');
+        legend.textContent = question;
+        field.append(legend);
+        const suggested = result.goals?.[key] || '';
+        for (const [value, [title]] of Object.entries({...options, '':['Ainda não sei']})) {
+          const label = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'jp-goal-' + key;
+          radio.dataset.goal = key;
+          radio.autocomplete = 'off';
+          radio.value = value;
+          radio.checked = value === suggested;
+          label.append(radio, title);
+          field.append(label);
+        }
+        group.querySelector('[data-tool="' + key + '"]').closest('label').after(field);
+      }
+    }
     function interpret() {
       const result = window.CMJadeInterpretar(text.value);
       timing = result.timing || {};
@@ -315,17 +351,25 @@
       if (!keys.length) return propose(result);
       const question = keys.length === 1 ? 'Como ' + tools.names[keys[0]] + ' entra no projeto?' :
         'Como usar as ferramentas atuais?';
-      const siteWithAI = keys.length === 1 && keys[0] === 'site' && result.options.includes('ia');
-      answer(question, siteWithAI
-        ? 'Se a IA for atender pelo seu site, escolha “Integrar ao projeto”. Você pode rever essa escolha antes de enviar.'
+      const hasAI = [...result.options, ...result.combination].includes('ia');
+      const canAsk = hasAI && keys.some(key => tools.integrations[key]);
+      answer(question, canAsk
+        ? 'Ao integrar, escolha a tarefa principal da IA. Se preferir, decida depois.'
         : 'Escolha o que fazer com cada ferramenta. Só as opções que você confirmar entram no pedido.');
       const group = document.createElement('div');
       group.className = 'jp-tools';
       tools.render(group, result.existing);
+      askGoals(group, result);
+      group.addEventListener('change', ({target}) => {
+        if (target.dataset.tool) askGoals(group, result);
+      });
       panel.append(group);
       next.hidden = false;
       next.onclick = () => {
         changes = tools.read(group);
+        for (const radio of group.querySelectorAll('input[data-goal]:checked')) {
+          goalEdits[radio.dataset.goal] = radio.value;
+        }
         // Corrigir “alterar” também corrige as soluções que serão oferecidas.
         const combined = result.combination.length > 1;
         const wanted = new Set(combined ? result.combination : result.options);
@@ -435,7 +479,7 @@
     suggest.addEventListener('click', interpret);
     plan.addEventListener('click', reviewPlan);
     panel.addEventListener('change', ({target}) => {
-      if (target.dataset.tool) return;
+      if (target.dataset.tool || target.dataset.goal) return;
       if (!staged) return updateSubmit();
       const {kind, id} = target.dataset;
       (edits[kind] ??= {})[id] = target.value;
@@ -453,7 +497,7 @@
       const keys = Object.keys(selections);
       if (submit.disabled || !keys.length) return;
       dialog.close();
-      undo = apply(selections, phases, changes);
+      undo = apply(selections, phases, changes, goalEdits);
       if (!undo) return;
       if (!profileStep) text.value = '';
       notice.hidden = false;
