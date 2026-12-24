@@ -9,9 +9,9 @@
 <link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/projeto.css?v=2">
+<link rel="stylesheet" href="/assets/css/projeto.css?v=3">
 <link rel="stylesheet" href="/assets/css/projeto-previa.css">
-<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=4">
+<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=5">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Monte seu projeto e peça um orçamento | Custom Mind","url":"https://www.custommind.com.br/monte-seu-projeto","description":"Combine site, sistema, automação e atendimento com IA em um só pedido de orçamento. Teste as funções, defina prioridades e revise o projeto com a Custom Mind.","isPartOf":{"@type":"WebSite","name":"Custom Mind","url":"https://www.custommind.com.br/"}}</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -138,7 +138,8 @@
             </div>
             <label for="project-need">O que mais precisa acontecer?</label>
             <input type="text" id="project-need" autocomplete="off" placeholder="Ex. Avisar após a venda" maxlength="180">
-            <label for="current-tools">O que sua equipe já usa?</label>
+            <div id="existing-tools" role="group" aria-label="Ferramentas atuais" hidden></div>
+            <label id="tools-label" for="current-tools">O que sua equipe já usa?</label>
             <input type="text" id="current-tools" autocomplete="off" placeholder="Ex. Planilha ou agenda" maxlength="110">
             <label for="timing">Quando precisa da primeira entrega?</label>
             <select id="timing" autocomplete="off">
@@ -164,6 +165,7 @@
             <dl>
               <div><dt>Primeira entrega</dt><dd id="first-scope"></dd></div>
               <div id="future-scope"><dt>Em uma segunda etapa</dt><dd></dd></div>
+              <div id="tools-summary" hidden><dt>O que sua equipe já usa</dt><dd></dd></div>
               <div id="connection-summary" hidden><dt>Integração desejada</dt><dd></dd></div>
             </dl>
             <p class="tip-title">Para conversar com a equipe</p>
@@ -179,7 +181,7 @@
               <button type="button" id="regenerate">Usar novo resumo</button>
               <button type="button" id="keep-draft">Manter edição</button>
             </div>
-            <textarea id="request-text" rows="10" maxlength="1400" name="text" required aria-describedby="request-hint share-note"></textarea>
+            <textarea id="request-text" rows="10" maxlength="1600" name="text" required aria-describedby="request-hint share-note"></textarea>
             <div class="build-share">
               <button type="button" id="copy-request">Copiar texto</button>
               <button type="button" id="save-request">Baixar .txt</button>
@@ -235,6 +237,7 @@
             <button type="button">Consultas</button><button type="button">Loja</button><button type="button">Site</button><button type="button">Pedidos</button>
             <button type="button" id="jp-combo">Site + estoque + IA</button>
             <button type="button" id="jp-phases">Por etapas</button>
+            <button type="button" id="jp-existing">Já tenho um site</button>
           </div>
           <button type="button" id="jp-suggest" class="studio-btn" disabled>Ver sugestão <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
         </div>
@@ -242,7 +245,9 @@
           <button type="button" id="jp-revise">← Editar minha frase</button>
           <h3 id="jp-title" tabindex="-1" aria-describedby="jp-explanation"></h3>
           <p id="jp-explanation"></p>
+          <p id="jp-context" hidden></p>
           <div id="jp-options"></div>
+          <button type="button" id="jp-next" class="studio-btn" hidden>Continuar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
           <p id="jp-status" role="status" hidden></p>
           <button type="button" id="jp-plan" class="studio-btn" hidden>Revisar etapas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
           <button type="button" id="jp-apply" class="studio-btn" hidden>Aplicar ao projeto</button>
@@ -282,8 +287,8 @@
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
 <script src="/assets/js/projeto-previa.js" defer></script>
-<script src="/assets/js/jade-intencao.js?v=7" defer></script>
-<script src="/assets/js/jade-projeto.js?v=5" defer></script>
-<script src="/assets/js/projeto.js?v=4" defer></script>
+<script src="/assets/js/jade-intencao.js?v=8" defer></script>
+<script src="/assets/js/jade-projeto.js?v=6" defer></script>
+<script src="/assets/js/projeto.js?v=5" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>

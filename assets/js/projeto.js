@@ -280,9 +280,57 @@
     }
   }
 
-  function generate(now, future, link) {
+  // Os códigos confirmados ficam separados do campo livre, inclusive ao
+  // desfazer. O resumo é montado só com rótulos conhecidos do configurador.
+  const existingTools = byId('existing-tools');
+  const tools = {
+    names: {
+      site:'o site', sistema:'o sistema', automacao:'a automação', ia:'a IA',
+      planilha:'a planilha', crm:'o CRM', whats:'o WhatsApp',
+    },
+    roles: {keep:'Manter como está', connect:'Integrar ao projeto', change:'Alterar ou trocar', ignore:'Deixar de fora'},
+    render(container, selection) {
+      container.replaceChildren();
+      for (const [key, role] of Object.entries(selection)) {
+        if (!Object.hasOwn(this.names, key) || !Object.hasOwn(this.roles, role)) continue;
+        const label = document.createElement('label');
+        const name = this.names[key].slice(2);
+        const select = document.createElement('select');
+        select.autocomplete = 'off';
+        select.dataset.tool = key;
+        for (const [value, title] of Object.entries(this.roles)) select.add(new Option(title, value));
+        select.value = role;
+        label.append(name[0].toUpperCase() + name.slice(1), select);
+        container.append(label);
+      }
+    },
+    read(container = existingTools) {
+      return Object.fromEntries([...container.querySelectorAll('select[data-tool]')].map(el => [el.dataset.tool, el.value]));
+    },
+    describe(selection) {
+      if (!Object.keys(selection).length) return '';
+      const actions = {keep:'Manter', connect:'Integrar', change:'Alterar ou trocar'};
+      const list = new Intl.ListFormat('pt-BR');
+      const lines = [];
+      for (const [role, verb] of Object.entries(actions)) {
+        const names = Object.keys(this.names).filter(key => selection[key] === role).map(key => this.names[key]);
+        if (names.length) {
+          const suffix = role === 'connect' ? ' ao projeto' : '';
+          lines.push(verb + ' ' + list.format(names) + suffix);
+        }
+      }
+      return lines.join(' · ');
+    },
+  };
+  function setTools(selection) {
+    tools.render(existingTools, selection);
+    existingTools.hidden = !existingTools.childElementCount;
+    byId('tools-label').textContent = existingTools.hidden ? 'O que sua equipe já usa?' : 'Outras ferramentas que sua equipe usa';
+  }
+
+  function generate(now, future, link, context) {
     const extra = byId('project-need').value.trim();
-    const tools = byId('current-tools').value.trim();
+    const manualTools = byId('current-tools').value.trim();
     const timing = byId('timing').value;
     const budget = byId('investment').value.trim();
     const section = (title, groups) => combined()
@@ -296,7 +344,8 @@
       future.length ? section('Para depois', future) : '',
       link && 'Integração desejada — ' + link,
       extra && 'Outras necessidades — ' + extra,
-      tools && 'Ferramentas atuais — ' + tools,
+      context && 'O que já uso — ' + context,
+      manualTools && (context ? 'Outras ferramentas' : 'Ferramentas atuais') + ' — ' + manualTools,
       timing && 'Prazo desejado — ' + timing,
       budget && 'Investimento em mente — ' + budget,
       'Podemos conversar sobre o que é viável, os valores e o prazo?',
@@ -336,12 +385,24 @@
     const link = combined() ? connection.value.trim() : '';
     byId('connection-summary').hidden = !link;
     byId('connection-summary').querySelector('dd').textContent = link;
-    byId('talk-point').textContent = !combined() ? project.tip : link
+    const confirmed = tools.read();
+    const context = tools.describe(confirmed);
+    byId('tools-summary').hidden = !context;
+    byId('tools-summary').querySelector('dd').textContent = context;
+    let tip = project.tip;
+    if (combined()) tip = link
       ? 'Em que momento os dados precisam ser atualizados? Quem pode consultar ou alterar essas informações?'
       : 'Que informações precisam passar de uma solução para outra? Quem usa cada parte do projeto?';
+    if (Object.values(confirmed).includes('connect')) {
+      tip = 'Quais dados a nova solução precisa consultar ou atualizar nas ferramentas que você já usa?';
+    }
+    if (confirmed.site === 'connect' && scope.includes('ia')) {
+      tip = 'Em quais páginas a IA deve atender? Quando uma pessoa da equipe precisa assumir a conversa?';
+    }
+    byId('talk-point').textContent = tip;
     byId('case-link').href = project.example[1];
     byId('case-link').querySelector('span').textContent = 'Ver no portfólio · ' + project.example[0];
-    suggested = generate(now, future, link);
+    suggested = generate(now, future, link, context);
     if (!edited) useNewSummary();
     else {
       setConflict(previous !== suggested);
@@ -556,6 +617,9 @@
     connections.clear();
     connection.value = '';
     byId('connection-summary').querySelector('dd').textContent = '';
+    setTools({});
+    byId('tools-summary').hidden = true;
+    byId('tools-summary').querySelector('dd').textContent = '';
     assistant?.clear();
     started = edited = false;
     previous = suggested = '';
@@ -585,14 +649,19 @@
 
   // A revisão só modifica a seleção ao confirmar. Guarde os modelos anteriores
   // para restaurar as prioridades de todas as soluções ao desfazer.
-  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases) => {
+  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases, changes) => {
     const keys = Object.keys(selections);
     if (!keys.length || !keys.every(key => Object.hasOwn(kinds, key) &&
         Array.isArray(selections[key]) && selections[key].length &&
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, models:new Map(models), prefill:byId('prefill').hidden};
+    const before = {kind, page, scope, models:new Map(models), tools:tools.read(), prefill:byId('prefill').hidden};
+    const confirmed = {...before.tools, ...changes};
+    for (const [key, role] of Object.entries(changes)) {
+      if (role === 'ignore') delete confirmed[key];
+    }
+    setTools(confirmed);
     for (const key of keys) {
       const chosen = new Set(selections[key]);
       const later = new Set(selections[key].filter(id =>
@@ -605,12 +674,13 @@
     show(0);
     return () => {
       models.clear();
+      setTools(before.tools);
       before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
       setScope(before.scope, before.kind);
       show(before.page);
     };
-  }, () => combined() ? scope : [], currentPhase);
+  }, () => combined() ? scope : [], currentPhase, tools);
 
   byId('build-steps').hidden = false;
   initialize();
