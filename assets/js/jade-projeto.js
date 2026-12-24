@@ -9,7 +9,7 @@
     'Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
     'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
     'Já tenho um site e quero uma IA para responder dúvidas.',
-    'Já uso um CRM e quero integrar uma IA para responder dúvidas.',
+    'Já uso um CRM e quero integrar uma IA para responder dúvidas, consultar o histórico e registrar a conversa.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -315,32 +315,14 @@
       const keys = result.combination.length ? result.combination : result.options;
       const roles = tools.read(group);
       const enabled = tools.goalKeys(roles, keys);
-      for (const [key, {question, options}] of Object.entries(tools.integrations)) {
+      for (const key of Object.keys(tools.integrations)) {
         const previous = group.querySelector('[data-for="' + key + '"]');
         if (!enabled.includes(key)) {
           previous?.remove();
           continue;
         }
         if (previous) continue;
-        const field = document.createElement('fieldset');
-        field.className = 'jp-goal';
-        field.dataset.for = key;
-        const legend = document.createElement('legend');
-        legend.textContent = question;
-        field.append(legend);
-        const suggested = result.goals?.[key] || '';
-        for (const [value, [title]] of Object.entries({...options, '':['Ainda não sei']})) {
-          const label = document.createElement('label');
-          const radio = document.createElement('input');
-          radio.type = 'radio';
-          radio.name = 'jp-goal-' + key;
-          radio.dataset.goal = key;
-          radio.autocomplete = 'off';
-          radio.value = value;
-          radio.checked = value === suggested;
-          label.append(radio, title);
-          field.append(label);
-        }
+        const field = tools.goalField(key, result.goals[key], result.goalChoices[key]);
         group.querySelector('[data-tool="' + key + '"]').closest('label').after(field);
       }
     }
@@ -353,9 +335,9 @@
         'Como usar as ferramentas atuais?';
       const hasAI = [...result.options, ...result.combination].includes('ia');
       const canAsk = hasAI && keys.some(key => tools.integrations[key]);
-      answer(question, canAsk
-        ? 'Ao integrar, escolha a tarefa principal da IA. Se preferir, decida depois.'
-        : 'Escolha o que fazer com cada ferramenta. Só as opções que você confirmar entram no pedido.');
+      const hint = 'Ao integrar, marque as tarefas da IA ou decida depois.';
+      answer(question, canAsk ? hint :
+        'Escolha o que fazer com cada ferramenta. Só as opções que você confirmar entram no pedido.');
       const group = document.createElement('div');
       group.className = 'jp-tools';
       tools.render(group, result.existing);
@@ -367,8 +349,8 @@
       next.hidden = false;
       next.onclick = () => {
         changes = tools.read(group);
-        for (const radio of group.querySelectorAll('input[data-goal]:checked')) {
-          goalEdits[radio.dataset.goal] = radio.value;
+        for (const field of group.querySelectorAll('.jp-goal')) {
+          goalEdits[field.dataset.for] = tools.readGoal(field);
         }
         // Corrigir “alterar” também corrige as soluções que serão oferecidas.
         const combined = result.combination.length > 1;
