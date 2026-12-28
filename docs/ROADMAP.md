@@ -1,14 +1,16 @@
 # Custom Mind · Site oficial e roadmap
 
-**Atualizado em 24 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #38](https://github.com/JiyuHenko/siteOficial/commit/07abdac997ffdbf16642f94ccc653db7e1a2dfc0)
+**Atualizado em 28 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #41](https://github.com/JiyuHenko/siteOficial/commit/0ddb39c69f1191f6ced9d9da0752bdb5ea76b77d)
 
 ## Onde paramos
 
-A [PR #38](https://github.com/JiyuHenko/siteOficial/pull/38) ensinou a [Jade](https://www.custommind.com.br/monte-seu-projeto#jade) a distinguir tarefas pedidas em conjunto de alternativas. Em “consultar o histórico e registrar a conversa”, as duas tarefas vêm marcadas para revisão. Com “ou”, a Jade deixa “Ainda não sei” marcado. O visitante pode escolher uma tarefa ou abrir a lista completa para combinar várias. O pedido agrupa as tarefas confirmadas por ferramenta. O configurador prepara um pedido de orçamento para a equipe avaliar e não acessa as ferramentas do visitante.
+Agora dá para testar uma operação e transformar o exemplo em um pedido de orçamento. Os dados da demonstração ficam de fora. A pessoa escolhe as funções, define a primeira entrega e revisa a mensagem antes de compartilhar.
 
-**Para testar**, selecione “IA no CRM” e clique em “Ver sugestão”. Troque o último “e” por “ou” e confira a diferença. Experimente “Ver todas as tarefas”, aplique a sugestão e ajuste as tarefas em Prioridades. Confira “Integração desejada” no orçamento. Teste também “Quero um sistema de estoque e uma IA integrada ao meu site para atender visitantes ou consultar o catálogo”. A escolha entre as tarefas do site deve manter o sistema no pedido combinado.
+1. **[Jade e prioridades](https://www.custommind.com.br/monte-seu-projeto#jade)** · A [PR #39](https://github.com/JiyuHenko/siteOficial/pull/39) separou as etapas por tarefa de integração. Teste “Etapas no CRM” e “Etapas no site”. Experimente consultar o histórico na primeira entrega e registrar conversas depois. Também dá para deixar a etapa em aberto. Em Prioridades, use “Integrar meu CRM” ou “Integrar meu site” para começar manualmente com o atendimento por IA.
+2. **[Pedidos](https://www.custommind.com.br/labs#pedido) e [Agenda](https://www.custommind.com.br/labs-agenda#agenda)** · A [PR #40](https://github.com/JiyuHenko/siteOficial/pull/40) acrescentou “Montar projeto” ao final das duas simulações. O contato direto permanece disponível. O configurador explica quais funções selecionou. “Começar sem o exemplo” retorna ao diagnóstico ativo ou ao padrão da página. Em Prioridades, a pessoa pode aproveitar e editar uma frase sobre reserva ou remarcação.
+3. **[Jade + sistema](https://www.custommind.com.br/monte-seu-projeto#labs-pedido)** · A [PR #41](https://github.com/JiyuHenko/siteOficial/pull/41) acrescentou a primeira prévia conjunta. Aprove a resposta e reserve a bolsa. A quantidade disponível passa de 18 para 17. Simule o pagamento de R$ 90 e confira a entrada no caixa, de R$ 250 para R$ 340. Desmarque “Caixa” e teste de novo. Desta vez, a demonstração se encerra na reserva. Alternar entre as abas de IA e sistema conserva a etapa enquanto a prévia conjunta está aberta.
 
-**Próximo teste sugerido** — separar as etapas de tarefas da mesma integração. Em “consultar o histórico agora e registrar a conversa depois”, o visitante já pode marcar ambas, mas ainda precisa explicar essa ordem no texto livre. Avaliar uma edição opcional junto às tarefas, sem criar uma tela para quem não mencionou etapas.
+**Próximo experimento sugerido** — levar o mesmo princípio à Agenda. Quando site e IA tiverem agendamento, mostrar o mesmo horário nos dois canais. Simular uma remarcação com confirmação e conferir se o horário original permanece ocupado até o aceite. Avaliar como oferecer a combinação a quem vem do Labs, sem presumir que a pessoa também deseja contratar um site.
 
 ## As seis prioridades originais
 
@@ -18,16 +20,16 @@ A [PR #38](https://github.com/JiyuHenko/siteOficial/pull/38) ensinou a [Jade](ht
 | Visual e animações | Perfil de partículas voltado à direita, circuitos da marca, faixa de empresas, cenas próprias nas páginas internas e alternativas com movimento reduzido. | Revisar a fluidez em celulares mais simples e refinar transições onde houver ganho de leitura. |
 | Portfólio cinematográfico | Carrossel infinito com roda do mouse, trackpad e toque. Nove projetos com recortes para computador e celular. [Exemplo da Joias Leopoldina](https://www.custommind.com.br/portfolio/joias-leopoldina#telas). | Contar a história de projetos selecionados com problema, decisões, telas e evidências aprovadas. |
 | Analytics e conversão | Eventos do diagnóstico, demonstrações, portfólio, guia, Labs, orçamento e contato na fila local de medição. Rascunho do GTM com oito tags pausadas. | Confirmar consentimento, destino e recebimento no GA4 antes de interpretar conversões. |
-| Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, venda, estoque, caixa e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
-| Jade no site | Guia, oito exemplos, dez caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Testar prioridades diferentes para as tarefas de uma integração. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
+| Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, venda, estoque, caixa e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento e atalhos para montar um projeto. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
+| Jade no site | Guia, dez exemplos, dez caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
 
 ### O que o configurador acrescentou
 
-- **Quatro prévias interativas** — [site](https://www.custommind.com.br/monte-seu-projeto#site), [sistema](https://www.custommind.com.br/monte-seu-projeto#sistema), [automação](https://www.custommind.com.br/monte-seu-projeto#automacao) e [atendimento com IA](https://www.custommind.com.br/monte-seu-projeto#ia). A pessoa pode alternar entre os tipos e recuperar suas escolhas durante a visita.
+- **Quatro prévias individuais** — [site](https://www.custommind.com.br/monte-seu-projeto#site), [sistema](https://www.custommind.com.br/monte-seu-projeto#sistema), [automação](https://www.custommind.com.br/monte-seu-projeto#automacao) e [atendimento com IA](https://www.custommind.com.br/monte-seu-projeto#ia). A pessoa pode alternar entre os tipos e recuperar suas escolhas durante a visita.
 - **Um só pedido** — “Combinar soluções” define o que vai para o pedido. Uma sugestão da Jade pode atualizar uma parte sem remover as demais de um pedido já combinado.
-- **Como as partes trabalham juntas** — os exemplos de integração dependem das funções selecionadas. A descrição é opcional e fica em memória por combinação até a página ser recarregada ou o visitante recomeçar. As prévias são independentes. A equipe avalia a viabilidade da integração.
+- **Como as partes trabalham juntas** — os exemplos de integração dependem das funções selecionadas. A descrição é opcional e fica em memória por combinação até a página ser recarregada ou o visitante recomeçar. Pedidos e estoque no sistema, com respostas frequentes e aprovação no atendimento por IA, habilitam a prévia conjunta. A pessoa também pode testar cada solução isoladamente. A equipe avalia a viabilidade da integração.
 - **Ferramentas atuais** — site, sistema, automação, IA, planilha, CRM e WhatsApp. A pessoa decide como cada ferramenta participa e pode mudar de ideia na etapa de prioridades. O campo livre de 110 caracteres continua separado. O resumo editável agora comporta 1.600 caracteres.
-- **Objetivos da IA** — a pessoa pode confirmar até três tarefas no CRM e três no site. A Jade distingue “e” de “ou” e apresenta as alternativas na mesma tela. A seleção pode ser alterada em Prioridades. O texto livre do pedido combinado é preservado. Ao retirar a IA ou desfazer a integração, as tarefas correspondentes saem do resumo gerado.
+- **Objetivos da IA** — a pessoa pode confirmar até três tarefas no CRM e três no site. A Jade distingue “e” de “ou” e apresenta as alternativas na mesma tela. Cada tarefa aceita “Primeira entrega”, “Para depois” ou “A definir”. A seleção pode ser alterada em Prioridades. O texto livre do pedido combinado é preservado. Ao retirar a IA ou desfazer a integração, as tarefas correspondentes saem do resumo gerado.
 - **Prioridades** — o visitante pode deixar uma função ou uma solução inteira para a segunda etapa. Uma função, no mínimo, precisa ficar na primeira entrega. Necessidades adicionais, ferramentas, prazo desejado e investimento são opcionais.
 - **Pedido editável** — copiar, baixar em TXT ou abrir o WhatsApp. A pessoa escolhe a versão do texto e confirma o envio. A equipe avalia preço, prazo e viabilidade.
 - **Atalhos contextuais** — o caminho de agendamento da Jade usa [#agenda](https://www.custommind.com.br/monte-seu-projeto#agenda), que já seleciona a consulta de horários. Um atalho explícito tem precedência sobre o diagnóstico.
@@ -52,7 +54,11 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 - [x] Avaliar frases com ferramentas existentes e necessidades novas. Testar “já tenho”, “hoje uso”, “quero trocar” e “quero manter”. Preservar o campo de ferramentas atuais, o rascunho e a opção de desfazer.
 - [x] Testar uma pergunta opcional sobre o objetivo de uma integração. Começar por site com IA e CRM com IA. Verificar se a resposta melhora o resumo sem repetir perguntas nem sobrescrever o texto livre de quem já descreveu uma conexão.
 - [x] Comparar tarefas cumulativas e alternativas no mesmo CRM ou site. Validar a leitura do orçamento em tela pequena, a edição de prioridades e o limite do texto antes de ampliar as escolhas.
-- [ ] Testar “consultar o histórico agora e registrar a conversa depois” e “só criar oportunidades na segunda etapa”. Conferir como editar e resumir cada tarefa sem repetir dados nem ultrapassar o limite do pedido.
+- [x] Testar “consultar o histórico agora e registrar a conversa depois” e “só criar oportunidades na segunda etapa”. Conferir como editar e resumir cada tarefa sem repetir dados nem ultrapassar o limite do pedido.
+- [x] Oferecer atalhos manuais para integrar site ou CRM ao atendimento por IA, inclusive com o interpretador indisponível.
+- [x] Ligar as duas simulações do Labs ao pedido, com sugestões opcionais e sem transferir nomes, horários, valores ou mensagens.
+- [x] Testar pedidos com Jade e sistema juntos, com e sem caixa. Comparar o orçamento antes e depois de simular a operação.
+- [ ] Testar uma agenda compartilhada entre site e IA. Preservar as prévias individuais e o caminho atual de agenda só com IA.
 - [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
 - [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
 
@@ -60,7 +66,7 @@ A lógica está em `assets/js/jade-intencao.js`, a interface em `assets/js/jade-
 
 #### Como comparar as sugestões da Jade
 
-A PR #29 cobria 17 cenários. A [PR #30](https://github.com/JiyuHenko/siteOficial/pull/30) ampliou a suíte para 23, inclusive listas de exclusões. A PR #31 chegou a 57, a PR #32 a 66, a PR #33 a 100, a PR #34 a 121, a PR #35 a 161, a PR #36 a 233, a PR #37 a 287 e a PR #38 a 332 cenários. O comando `node scripts/testar-jade.mjs` verifica também os códigos de funções recusadas. Os três exemplos abaixo fazem parte da suíte.
+A PR #29 cobria 17 cenários. A [PR #30](https://github.com/JiyuHenko/siteOficial/pull/30) ampliou a suíte para 23, inclusive listas de exclusões. A PR #31 chegou a 57, a PR #32 a 66, a PR #33 a 100, a PR #34 a 121, a PR #35 a 161, a PR #36 a 233, a PR #37 a 287, a PR #38 a 332 e a PR #39 a 385 cenários. O comando `node scripts/testar-jade.mjs` verifica também os códigos de funções recusadas. Os três exemplos abaixo fazem parte da suíte.
 
 | Frase | Resultado local em `c04ea44` | Resultado verificado na PR #31 |
 | --- | --- | --- |
@@ -84,7 +90,9 @@ Para a [PR #37](https://github.com/JiyuHenko/siteOficial/pull/37), definimos os 
 
 Para a [PR #38](https://github.com/JiyuHenko/siteOficial/pull/38), registramos primeiro as respostas esperadas para 26 frases fictícias. Na versão anterior, cinco atendiam a todos os critérios de solução, funções, ferramentas, sugestões e alternativas. Após o ajuste, as 26 passaram. A amostra inclui 11 pedidos de tarefas em conjunto, nove com alternativas e seis controles. A suíte ganhou 45 cenários, incluindo a amostra. Esses resultados descrevem os casos testados e não estimam a precisão com clientes reais.
 
-1. Preparar uma amostra inédita antes de ajustar as regras de etapas. Incluir tarefas com e sem prazo, condições de atendimento, recusas e mudanças de ideia. Verificar se adiar uma tarefa afeta indevidamente as demais.
+Para a [PR #39](https://github.com/JiyuHenko/siteOficial/pull/39), definimos antes da mudança o resultado esperado de 32 frases fictícias. A versão anterior atendia a todos os critérios em 8 das 32 e em nenhuma das 23 frases com etapas explícitas por tarefa. A nova versão passou nas 32, incluindo os nove controles. Essas frases fazem parte dos 53 cenários acrescentados à suíte. O resultado mede a regressão nessa amostra e não prevê a taxa de acerto com visitantes.
+
+1. Preparar frases novas sobre correções e condições, por exemplo “registrar a conversa quando o cliente confirmar” e “ia deixar o registro para depois, mas preciso dele na primeira entrega”. Separar a ordem do atendimento da prioridade de desenvolvimento e registrar a expectativa antes de ajustar regras.
 2. Se houver um serviço candidato, comparar as duas versões com as mesmas frases fictícias, incluindo casos ambíguos e fora do escopo. Contar acertos de tipo, funções e perguntas de esclarecimento. Registrar separadamente cada função sugerida apesar de uma recusa explícita.
 3. Medir o tempo de resposta no percentil 95 e o custo por sugestão. Só propor um piloto se houver ganho de precisão sem regressões nos cenários anteriores e se o modo manual continuar funcionando durante falhas.
 
@@ -101,6 +109,7 @@ Pode avançar em paralelo à Jade. O site já prepara os eventos. O recebimento 
 | Indicador inicial | Eventos para comparar |
 |---|---|
 | Conclusão do diagnóstico | `cm_diagnostico_resultado` e `cm_diagnostico_inicio` |
+| Do Labs ao projeto | `cm_jornada_clique` com origem `labs` e destino `configurador`. O clique indica intenção de começar. A revisão usa o evento de etapa. |
 | Uso do guia da Jade | `cm_jornada_clique` com origem `guia` e `cm_guia_aberto` |
 | Revisão do orçamento | `cm_projeto_etapa` 3 e 1. A etapa 2 indica escolha do escopo e a 4 indica cópia ou solicitação de download. |
 | Intenção de contato pelo pedido | `cm_whatsapp_intencao` com origem `configurador` e etapa 3, em relação às revisões. |
@@ -129,6 +138,7 @@ Abrir o WhatsApp indica intenção. Confirmar mensagem recebida, orçamento fech
 | Instruções e arquitetura | `AGENTS.md`, `README.md`, `.harness/site/SITE_DESIGN.json` |
 | Home e carrossel | `index.html`, `assets/js/home.js`, `home-scene.js`, `home-projects.js` |
 | Diagnóstico, guia e contato | `assets/js/diagnostico.js`, `jornada.js`, `jade-guia.js`, `institucional.js` |
+| Labs | `labs.html`, `labs-agenda.html`, `assets/js/labs.js`, `assets/js/agenda.js` |
 | Configurador | `monte-seu-projeto.html`, `assets/js/projeto.js`, `projeto-previa.js`, `projeto-scene.js` e estilos em `assets/css/` |
 | Portfólio e SEO | `.harness/site/portfolio-content.json`, `.harness/site/site-content.json`, `scripts/sync-portfolio.mjs`, `.harness/sync-seo.mjs` |
 | Cabeçalho, rodapé e medição | `scripts/sync-site-chrome.mjs`, `assets/js/insights.js`, `scripts/gerar-gtm.mjs`, `docs/medicao.md` |
@@ -157,6 +167,14 @@ A [PR #33](https://github.com/JiyuHenko/siteOficial/pull/33) reuniu as soluçõe
 
 **Validação da PR #38.** Os 332 cenários, os testes de medição e as verificações do GitHub passaram. Conferimos oito arquivos da versão `07abdac` no domínio oficial. A revisão local em Chromium cobriu 320, 390, 768, 1024 e 1440 px. No domínio oficial, repetimos os fluxos em 390 e 1440 px, incluindo escolhas independentes para site e CRM, teclado, toque, movimento reduzido, edição, rascunhos, etapas e desfazer. No teste local com 20 funções, seis tarefas, sete ferramentas e todos os campos preenchidos, o orçamento ocupou 1.562 dos 1.600 caracteres. A cópia e o TXT preservaram o texto. As verificações bloquearam terceiros e não enviaram mensagens. Permanece o aviso anterior sobre 23 importações de CSS.
 
+**Validação da PR #39.** Conferimos os oito arquivos públicos alterados em `e9107f2`. A suíte passou nos 385 cenários. A revisão local em Chromium cobriu 320, 390, 768, 1024 e 1440 px. Repetimos em produção em 390 e 1440 px as tarefas do CRM e do site, conflitos de etapas, edição, alternativas, cancelamento, desfazer e modo sem interpretador. O pedido local com 20 funções, sete ferramentas, seis tarefas e campos opcionais completos ocupou 1.553 dos 1.600 caracteres. O texto foi preservado na cópia e no TXT.
+
+**Validação da PR #40.** Conferimos os dez arquivos públicos alterados em `0f3b5d8`. Testamos os dois experimentos em cinco larguras locais. Em produção, conferimos os atalhos, o contato, o descarte do exemplo, a precedência sobre o diagnóstico, as sugestões opcionais, a edição e a preservação do rascunho em 390 e 1440 px. O evento de navegação identifica a origem e o destino. Os textos e os dados da simulação ficaram de fora.
+
+**Validação da PR #41.** Conferimos os cinco arquivos públicos alterados em `0ddb39c`. Testamos as prévias individual e conjunta, toque, teclado, foco, reinício, retirada de funções, tela sem caixa e igualdade do pedido de orçamento antes e depois da simulação. A revisão local em Chromium cobriu 320, 390, 768, 1024 e 1440 px. No domínio oficial, repetimos a simulação, os caminhos do Labs e os testes da Jade com e sem interpretador em 390 e 1440 px. As três publicações passaram pelas verificações do GitHub. Os testes de navegação bloquearam terceiros e não enviaram mensagens. Permanece o aviso de 23 importações no CSS legado das páginas de clientes.
+
+O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium com os arquivos locais. Consulte o README para a instalação e o uso da variável `CHROMIUM_PATH`.
+
 Para conferir uma nova alteração, execute na raiz do repositório com Node.js 22 ou superior.
 
 ```sh
@@ -167,13 +185,16 @@ node .harness/harness.mjs check
 node .harness/sync-seo.mjs --check
 node scripts/testar-medicao.mjs
 node --check assets/js/projeto.js
+node --check assets/js/projeto-previa.js
+node --check assets/js/labs.js
+node --check assets/js/agenda.js
 node --check assets/js/jade-projeto.js
 node scripts/testar-jade.mjs
 git diff --check
 ```
 
-Ao retomar, confira a versão atual da `main` e as PRs posteriores à #38. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
+Ao retomar, confira a versão atual da `main` e as PRs posteriores à #41. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. A PR #38 separou tarefas conjuntas e alternativas para o CRM e o site. Rode os testes de intenção e medição. O próximo experimento sugerido é distinguir “consultar o histórico agora e registrar a conversa depois” de um pedido sem prioridades e de uma condição do atendimento. Comece com frases fictícias. Preserve o limite do pedido, o modo manual, o texto livre, as escolhas, os rascunhos, a opção de desfazer e a identidade das páginas dos clientes. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. As PRs #39 a #41 acrescentaram etapas por tarefa, atalhos do Labs e uma prévia conjunta da Jade com o sistema de pedidos. Rode os testes de intenção, medição e navegador. Avalie uma prévia de agenda compartilhada entre site e IA quando a pessoa escolher ambos. Preserve o caminho de agenda só com IA, o pedido editável, o modo manual, a opção de desfazer e a identidade das páginas dos clientes. Mantenha as simulações locais. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
