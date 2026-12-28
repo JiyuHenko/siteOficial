@@ -52,6 +52,10 @@ Mudanças visuais exigem revisão em desktop e mobile, especialmente o perfil da
 
 Em `/monte-seu-projeto`, a pessoa pode escolher uma solução ou combinar site, sistema, automação e atendimento com IA no mesmo orçamento. Cada solução tem sua própria prévia. As prioridades podem ser definidas por função ou por solução inteira. Pode informar necessidades extras, ferramentas, prazo e investimento. O resumo é editável e pode ser copiado, baixado ou aberto no WhatsApp. A equipe avalia preço e prazo. A contratação da Loja Inteligente continua em `/configurator/`.
 
+Para testar uma possível integração, abra `/monte-seu-projeto#labs-pedido`. Em “Jade + sistema”, aprove a resposta, reserve a bolsa e simule o pagamento. Confira a redução de 18 para 17 unidades disponíveis na reserva. O caixa só passa de R$ 250 para R$ 340 no pagamento. Com “Caixa” desmarcado, o teste termina na reserva. A prévia usa valores fictícios que não entram no pedido de orçamento.
+
+A mesma opção aparece em um projeto montado do zero ao combinar controle de pedidos e estoque com respostas frequentes e aprovação de respostas. Abra Sistema ou Atendimento com IA e alterne entre a prévia individual e “Jade + sistema”. Ao trocar entre as duas soluções mantendo a prévia conjunta, o passo atual é preservado. Retirar uma função obrigatória volta à individual. As outras prévias seguem independentes.
+
 Os atalhos `#site`, `#sistema`, `#automacao`, `#ia` e `#agenda` abrem sugestões específicas. Sem atalho, o configurador usa a prioridade do diagnóstico quando a personalização está ativa. As funções de cada tipo ficam na memória da página. O rascunho e os campos livres não vão para o armazenamento da sessão nem para os eventos da Custom Mind.
 
 Em “Combinar soluções”, marque site e sistema. Selecione catálogo e estoque e avance para as prioridades. Teste os exemplos de integração, que só entram no resumo quando escolhidos. O texto é editável e fica na memória da página por combinação de soluções. Ao remover o sistema, a integração deve sair do novo resumo. Ao recolocá-lo, a descrição deve voltar. O botão de recomeçar apaga esse histórico. A equipe confirma a viabilidade de cada integração.
@@ -90,7 +94,7 @@ Teste o campo livre de ferramentas com 110 caracteres antes de aplicar uma suges
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 
-O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas, a proteção do rascunho e os dois caminhos do Labs com e sem interpretador. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
+O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas, a proteção do rascunho e os dois caminhos do Labs com e sem interpretador, incluindo a simulação de um pedido com e sem caixa. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
 
 ## Custom Mind Labs
 

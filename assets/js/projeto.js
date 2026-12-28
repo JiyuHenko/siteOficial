@@ -145,7 +145,6 @@
     const item = kinds[id];
     byId('feature-title').textContent = item.intro;
     byId('feature-lead').textContent = item.help;
-    byId('preview-name').textContent = item.preview;
     renderChoices(false);
     updatePreview();
   }
@@ -206,19 +205,47 @@
     }
   }
 
+  // O exemplo simula uma possível integração sem alterar as funções ou o orçamento.
+  const modes = byId('preview-modes');
+  const individual = byId('preview-single');
+  const together = byId('preview-together');
+  let linked = entry === 'labs-pedido';
+  modes.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    begin();
+    linked = button === together;
+    updatePreview();
+  });
+
   function updatePreview(highlight) {
     const items = active(kind);
     const count = items.length;
     updateScope();
-    byId('feature-count').textContent = count === 0 ? 'Escolha pelo menos uma função para continuar.' :
-      count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
+    const available = window.CMPrevia && (kind === 'sistema' || kind === 'ia') &&
+      has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
+    const showPair = available && linked;
+    const summary = count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
+    const area = {ia:'na IA', sistema:'no sistema', site:'no site', automacao:'na automação'};
+    byId('feature-count').textContent = !count ? 'Escolha pelo menos uma função para continuar.' :
+      combined() ? summary + ' ' + area[kind] : summary;
+    modes.hidden = !available;
+    individual.textContent = kind === 'ia' ? 'Só Jade' : 'Só sistema';
+    individual.setAttribute('aria-pressed', showPair ? 'false' : 'true');
+    together.setAttribute('aria-pressed', showPair ? 'true' : 'false');
+    byId('preview-name').textContent = showPair ? 'Pedido na loja' : kinds[kind].preview;
     if (!count || !window.CMPrevia) {
       const note = document.createElement('p');
       note.className = 'empty-preview';
       note.textContent = count ? describe(kind, items) : 'Sua prévia aparece aqui quando você escolhe uma função.';
       byId('preview-screen').replaceChildren(note);
     } else {
-      window.CMPrevia(kind, items, highlight);
+      // Alternar as abas de sistema e IA mantém o passo atual do mesmo teste.
+      const cash = has('sistema','caixa');
+      const previous = byId('preview-screen').querySelector('.pv-linked');
+      if (showPair && previous?.dataset.cash === String(cash)) return;
+      if (showPair) window.CMPrevia('linked', active('sistema'));
+      else window.CMPrevia(kind, items, highlight);
     }
   }
 
@@ -904,6 +931,7 @@
 
   const dialog = byId('clear-project');
   function forgetLab() {
+    linked = false;
     lab = null;
     labStart.hidden = suggestion.hidden = true;
     if (Object.hasOwn(labExamples, location.hash.slice(1))) {
@@ -919,6 +947,7 @@
   });
   function reset() {
     if (lab) forgetLab();
+    else linked = false;
     models.clear();
     connections.clear();
     connection.value = '';
