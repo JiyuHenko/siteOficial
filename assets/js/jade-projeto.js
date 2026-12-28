@@ -12,6 +12,7 @@
     'Já uso um CRM e quero integrar uma IA para responder dúvidas, consultar o histórico e registrar a conversa.',
     'Já uso um CRM e quero integrar uma IA para responder dúvidas. Quero consultar o histórico agora e registrar a conversa depois.',
     'Já tenho um site e quero integrar a IA para responder perguntas. Na primeira etapa, atender visitantes e consultar o catálogo. Depois, receber contatos do formulário.',
+    'Quero que o site e a Jade usem a mesma agenda.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -90,12 +91,16 @@
       profileStep = 'question';
       revise.textContent = '← Voltar ao início';
       answer(path.question, 'Você pode revisar as funções antes de aplicar a sugestão.');
+      function reviewPath(kind, ids, done) {
+        profileStep = 'review';
+        revise.textContent = '← Trocar minha resposta';
+        recommend(kind, ids, true, done);
+      }
       for (const [label, kind, ids] of path.options) {
-        action(label, () => {
-          profileStep = 'review';
-          revise.textContent = '← Trocar minha resposta';
-          recommend(kind, ids, true);
-        });
+        action(label, () => reviewPath(kind, ids));
+      }
+      if (path === paths.agenda) {
+        sharedOption(() => reviewPath('ia', ['agenda'], (_, ids) => reviewSelection({site:['agenda'], ia:ids})));
       }
     }
 
@@ -420,6 +425,9 @@
         propose({...result, options, combination:alternatives ? [] : options});
       };
     }
+    function sharedOption(run) {
+      action('Nos dois, com a mesma agenda', run).id = 'jp-both-channels';
+    }
     function propose(result) {
       if (result.combination?.length > 1) {
         answer('Vamos juntar as soluções?', 'Você pode montar um único pedido ou começar por uma das opções abaixo.');
@@ -456,6 +464,10 @@
       for (const kind of result.options) {
         const name = schedule ? (kind === 'ia' ? channel : 'Pelo site') : kinds[kind].name;
         action(name, () => clarify(kind, result));
+      }
+      // Uma alternativa explícita (“site ou Jade”) continua sendo uma escolha.
+      if (schedule && !result.alternatives && !result.existing.site && !result.existing.ia) {
+        sharedOption(() => combine({...result, combination:['site','ia']}));
       }
     }
     function open() {

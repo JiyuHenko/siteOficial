@@ -155,6 +155,31 @@
     return {text:rest, goals, goalChoices};
   }
 
+  // Só estenda uma agenda aos dois canais quando a frase os relacionar.
+  // “Site com agenda e IA para tirar dúvidas” continua com agenda só no site.
+  function sharedCalendar(text) {
+    const channels = text.replace(new RegExp(names.site, 'g'), 'site')
+      .replace(new RegExp(names.ia, 'g'), 'ia')
+      .replace(/\b(?:atendimento|whats(?:app)?) (?:com|por) ia\b/g, 'ia')
+      .replace(/\b(?:um|uma|os?|as?) (?=site\b|ia\b|agenda\b|mesm[oa]s?\b)/g, '');
+    const same = channels.replace(/\b(?:mesm[oa]s? (?:agenda|agendamento|horarios?)|(?:agenda|agendamento|horarios?) (?:compartilhad[oa]s?|unic[oa]s?|em comum)|compartilh\w* agenda)\b/g, 'agendaunica');
+    if (/\b(site|ia) com agendaunica com (?!\1\b)(?:site|ia)\b/.test(same) ||
+        /\bagenda d[ao] (site|ia) (?:seja )?compartilhada com (?!\1\b)(?:site|ia)\b/.test(channels)) return true;
+    // “Agendar pelo site e com a Jade”. splitRequest já pode ter consumido “e com”.
+    const pair = /\b(site|ia)(?: agora)? (?:(?:e|ou|quanto) )?(?:(?:pel[oa]|n[oa]|com|via) )?(site|ia)\b/g;
+    for (const match of same.matchAll(pair)) {
+      if (match[1] === match[2]) continue;
+      const before = same.slice(0, match.index);
+      const after = same.slice(match.index + match[0].length);
+      if (/^,? (?:(?:quero|que|devem|us\w+|consult\w+|ter|tenham|com|ligados|a) )*agendaunica\b/.test(after)) return true;
+      if (/\bagendaunica (?:entre|para|pra) $/.test(before)) return true;
+      // “Agendar pelo site e uma IA para triagem” especifica funções distintas.
+      if (!/^(?:$|[.,;!?]| (?:agora|depois|futuramente|e|ou|sem|na|no)\b)/.test(after)) continue;
+      if (/\b(?:agendaunica|agend\w*|remarc\w*|horarios?|reservas?|consultas?) (?:tanto )?(?:pel[oa]|n[oa]|com|via|para) $/.test(before)) return true;
+    }
+    return false;
+  }
+
   function separateTools(value) {
     const existing = {};
     // “Não tenho um site” não significa “não quero um site”.
@@ -237,7 +262,11 @@
     if (linked || onSite || aiTool || /\bsem mexer\b/.test(text)) text = text.replace(destination, referenceTo);
     if (inCRM) text = text.replace(/\b(?:no|ao|para o) (crm)\b/g, referenceTo);
     if (names.ia.test(text) && !/\b(?:um|novo|criar o) site\b/.test(text)) {
-      if (onSite) text = text.replace(/\bno (site)\b/g, referenceTo);
+      // Em “agendar no site e com a Jade”, o site é um canal solicitado.
+      // A menção explícita a um site atual continua tendo precedência.
+      const booking = !existing.site && (sharedCalendar(text) ||
+        /\b(?:agend\w*|horarios?|consultas?|agenda compartilhada) no site (?:e|ou) (?:uma? |[ao] )?(?:ia|jade|bot|chatbot)\b/.test(text));
+      if (onSite && !booking) text = text.replace(/\bno (site)\b/g, referenceTo);
       text = text.replace(/\b(?:catalogo|formulario) do (site)\b/g, (match, word) =>
         match.split(' ')[0] + referenceTo(match, word));
     }
@@ -352,8 +381,10 @@
     if (!contact) hits.site = hits.site.filter(id => id !== 'whats');
 
     if (!hits.site.includes('agenda') && !conflicts.site.includes('agenda')) return;
+    if (sharedCalendar(yes)) return;
     const channels = new Set();
-    let current;
+    // Na falta de um canal nomeado, uma agenda da recepção é do atendimento.
+    let current = !names.ia.test(yes) && /\bagenda (?:compartilhada )?(?:entre|com|da) [^,]*\brecepcao\b/.test(yes) ? 'ia' : null;
     for (const part of parts) {
       if (names.site.test(part)) current = 'site';
       if (names.ia.test(part) || (rules.site.whats.test(part) && !contact)) current = 'ia';
@@ -559,7 +590,7 @@
     const keys = combination.length ? combination : options;
     const {timing, goalTiming} = readTiming(text, alternatives ? [] : keys, hits, {...goals, ...goalChoices});
     return {
-      existing, goals, goalChoices, goalTiming, timing, options, hits, excluded, conflicts, combination,
+      existing, goals, goalChoices, goalTiming, timing, options, hits, excluded, conflicts, combination, alternatives,
       refused: Object.keys(scores).filter(key => scores[key] < 0),
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };

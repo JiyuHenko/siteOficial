@@ -135,6 +135,84 @@
         ${test(button)}`);
     }
 
+    // Site e Jade leem a mesma reserva fictícia. Só confirmar muda o horário.
+    function sharedCalendar() {
+      const hours = ['09:00', '11:30', '15:00'];
+      const original = hours[0];
+      let booked = original;
+      let proposed = '';
+
+      function render(focus) {
+        const moved = booked !== original;
+        const stage = proposed ? 'pending' : moved ? 'moved' : 'original';
+        const reply = proposed ? `Posso mudar para as ${proposed}? Sua reserva das ${booked} continua valendo até você confirmar.` :
+          moved ? `Pronto! Remarquei para as ${booked}. O horário das ${original} está livre de novo no site.` :
+          `Sua reserva é às ${booked}. Para remarcar, escolha um horário livre no site.`;
+        const slots = hours.map(time => {
+          const held = time === booked;
+          const pending = time === proposed;
+          const state = held ? 'Reservado' : pending ? 'Proposta' : 'Livre';
+          const label = `<strong>${time}</strong><span>${state}</span>`;
+          if (held || moved) return `<div class="pv-slot${held ? ' pv-held' : ''}" data-time="${time}">${label}</div>`;
+          return `<button type="button" class="pv-slot" data-pv="slot" data-time="${time}" aria-pressed="${pending}">${label}</button>`;
+        });
+        deck.dataset.stage = stage;
+        deck.dataset.current = booked;
+        deck.dataset.proposed = proposed;
+        shell('calendar', `
+          <div class="pv-day">
+            <div class="pv-date" aria-hidden="true">MAI<strong>12</strong></div>
+            <div><b>Agenda do site</b><p>Terça, 12 de maio</p></div>
+            ${icon('calendar')}
+          </div>
+          <div class="pv-slots" role="group" aria-label="Horários no site">${slots.join('')}</div>
+          <div class="pv-bridge" aria-hidden="true"><i></i>${icon('time')}<i></i></div>
+          <div class="pv-answer">
+            <b>${icon('jade')} Jade <span>${proposed ? 'A confirmar' : moved ? 'Troca confirmada' : 'Remarcação'}</span></b>
+            <p>${reply}</p>
+          </div>
+          ${proposed ? `<div class="pv-confirm">
+            ${action('Confirmar troca', 'ok', 'confirm')}
+            <button type="button" data-pv="cancel">Manter ${booked}</button>
+          </div>` : moved ? action('Reiniciar teste', 'reset', 'reset') : ''}
+        `);
+        if (focus) {
+          const target = deck.querySelector(focus);
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:'nearest'});
+          status.textContent = reply;
+        }
+      }
+      render();
+      deck.addEventListener('click', event => {
+        const button = event.target.closest('button[data-pv]');
+        if (!button) return;
+        switch (button.dataset.pv) {
+          case 'slot':
+            proposed = button.dataset.time;
+            render('[data-pv="confirm"]');
+            break;
+          case 'confirm':
+            if (!proposed) return;
+            booked = proposed;
+            proposed = '';
+            render('[data-pv="reset"]');
+            break;
+          case 'cancel': {
+            const previous = proposed;
+            proposed = '';
+            render('[data-time="' + previous + '"]');
+            break;
+          }
+          case 'reset':
+            booked = original;
+            render('[data-pv="slot"]');
+            break;
+        }
+      });
+    }
+    if (tipo === 'calendar') return sharedCalendar();
+
     // Todo o estado deste pedido fictício pertence a esta prévia.
     function linkedOrder() {
       let step = 0;

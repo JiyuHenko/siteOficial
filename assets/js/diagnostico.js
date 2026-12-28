@@ -35,8 +35,20 @@
     a.href = item[1];
     a.dataset.jornadaLink = item[1].startsWith('/labs') ? 'labs' : {service:'servico',demo:'produto',example:'projeto'}[id];
   };
-  function showPreference() {
+  // Sem perfil, o próprio link identifica a solução escolhida. O resumo fica nesta aba.
+  const projects = {
+    agenda: ['agenda', 'Montar projeto de agenda'],
+    atrair: ['site', 'Planejar meu site'],
+    atender: ['ia', 'Planejar atendimento com IA'],
+    vendas: ['sistema', 'Planejar meu sistema'],
+    integrar: ['automacao', 'Planejar uma automação'],
+  };
+  function showPreference(priority = session.sugerir(answers).prioridade) {
     const enabled = !!session.perfil();
+    const [route, label] = projects[priority];
+    const project = $('build-project');
+    project.href = '/monte-seu-projeto' + (enabled ? '' : '#' + route);
+    project.querySelector('strong').textContent = label;
     $('personalize').checked = enabled;
     $('storage-note').textContent = enabled
       ? 'Exemplos e projetos adaptados nesta aba. Desmarque para apagar suas escolhas.'
@@ -66,7 +78,7 @@
     const { setor: sector, canal: channel, prioridade: priority, plan, example, demo, solution, action } = profile;
     const stack = answers[3];
     if (session.perfil()) session.salvar(answers);
-    showPreference();
+    showPreference(priority);
     const preferred = { agenda:'agenda', atrair:'loja', atender:'crm', vendas:'gestao', integrar:'planilha' }[priority];
     const tool = stack.includes(preferred) ? preferred : stack[0];
     const items = stack.map(key => key === 'crm' ? 'CRM' : label(3, key).toLowerCase());

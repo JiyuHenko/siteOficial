@@ -831,6 +831,96 @@ assert.deepEqual([...either.options].sort(), ['ia','sistema']);
 assert.deepEqual(goalLists(either.goalChoices), {crm:['history','log']});
 assert.ok(!JSON.stringify(either).toLowerCase().includes('xyz38'));
 
+// A mesma agenda pode aparecer nos dois canais. Com “ou”, cada canal
+// mantém a função para revisão, mas não sugerimos a contratação conjunta.
+const both = {site:['agenda'], ia:['agenda']};
+const calendars = [
+  ['Quero que o site e a Jade usem a mesma agenda.', both],
+  ['Usar a mesma agenda para o site e o atendimento com IA.', both],
+  ['Quero uma agenda compartilhada entre o site e a Jade.', both],
+  ['Quero um site e a Jade usando a mesma agenda.', both],
+  ['Uma agenda única para a IA e o site.', both],
+  ['Preciso de uma agenda em comum entre a Jade e a página.', both],
+  ['A Jade e o site devem compartilhar a agenda.', both],
+  ['Compartilhar a agenda entre o site e a IA.', both],
+  ['Quero o mesmo agendamento pelo site e pela Jade.', both],
+  ['Permitir agendamento tanto pelo site quanto pela Jade.', both],
+  ['Quero agendar pelo site e com a Jade.', both],
+  ['Quero marcar horários com a Jade e pelo site.', both],
+  ['Um site e um chatbot com a mesma agenda, sem aprovação.', both],
+  ['Quero uma agenda compartilhada entre o site e a IA e um sistema de estoque.', {site:['agenda'],sistema:['estoque'],ia:['agenda']}],
+  ['Quero que o site e a IA compartilhem a agenda e que a IA faça triagem.', {site:['agenda'],ia:['triagem','agenda']}],
+  ['Quero usar a mesma agenda no site e na IA.', both],
+  ['Agenda compartilhada no site e com a Jade.', both],
+  ['Agendar tanto no site quanto pela IA.', both],
+  ['Quero reservar um horário no site e com a Jade.', both],
+  ['Usar o mesmo horário no site e no atendimento com IA.', both],
+  ['No site e na Jade, quero a mesma agenda.', both],
+  ['Um site com agenda compartilhada com a Jade.', both],
+  ['Um site e a IA com os mesmos horários.', both],
+  ['Quero que o site e a Jade consultem a mesma agenda.', both],
+  ['Um site e uma IA que usem a mesma agenda.', both],
+  ['Quero a agenda do site compartilhada com a Jade.', both],
+  ['Quero aprovar cada resposta da IA e que o site e a Jade usem a mesma agenda.', {site:['agenda'],ia:['agenda','aprovacao']}],
+  // Controles com etapas, canais distintos, ferramentas atuais e recusas.
+  ['Agendamento pelo site agora e consulta de horários com a IA depois.', both, {}, {site:{agenda:'first'},ia:{agenda:'later'}}],
+  ['Quero a mesma agenda para a Jade agora e o site depois.', both, {}, {ia:{agenda:'first'},site:{'*':'later'}}],
+  ['Quero uma IA para usar a mesma agenda do meu site atual.', {ia:['agenda']}, {site:'keep'}],
+  ['Já tenho um site. Quero uma IA para consultar a mesma agenda no meu site.', {ia:['agenda']}, {site:'connect'}],
+  ['Preciso de um site com agenda. Não quero IA.', {site:['agenda']}],
+  ['Quero uma agenda compartilhada com a Jade. Não quero site.', {ia:['agenda']}],
+  ['Um site com fotos e uma IA que consulte a agenda da equipe.', {site:['avaliacoes'],ia:['agenda']}],
+  ['Um site com agenda e uma IA para responder dúvidas.', {site:['agenda'],ia:['respostas']}],
+  ['Quero um site com horários de funcionamento e uma IA para agendar visitas.', {site:['mapa'],ia:['agenda']}],
+  ['Quero um site e uma IA para agendar pelo WhatsApp e chamar a equipe.', {site:[],ia:['agenda','humano']}],
+  ['Quero uma agenda compartilhada entre a equipe e a recepção. Quero um site com fotos.', {site:['avaliacoes'],ia:['agenda','humano']}],
+  ['Quero um site com fotos e uma IA que consulte uma agenda compartilhada com a equipe.', {site:['avaliacoes'],ia:['agenda']}],
+  ['Quero uma agenda compartilhada entre as filiais pelo site e uma IA para responder dúvidas.', {site:['agenda'],ia:['respostas']}],
+  ['Quero uma agenda compartilhada pelo site e uma IA para triagem.', {site:['agenda'],ia:['triagem']}],
+  ['Quero um site com fotos e uma IA com agenda, mas sem agendamento.', {site:['avaliacoes'],ia:[]}],
+  ['Quero um site e uma IA para responder dúvidas, sem agenda.', {site:[],ia:['respostas']}],
+  ['Quero uma IA no site para atender visitantes.', {ia:[]}, {site:'connect'}],
+  ['Quero agendar no site existente e responder dúvidas com IA.', {ia:['respostas','agenda']}, {site:'connect'}],
+  ['Quero a Jade para agendar no site e responder dúvidas.', {ia:['respostas','agenda']}, {site:'connect'}],
+  ['Já tenho site. Quero agendar no site e com a Jade.', {ia:['agenda']}, {site:'connect'}],
+  ['Quero uma IA para atender visitantes no site e criar oportunidades no CRM.', {ia:[]}, {site:'connect',crm:'connect'}],
+  ['Quero um site e uma IA sem agenda compartilhada.', {site:[],ia:[]}],
+  ['Um site com fotos e uma IA com agenda compartilhada com a equipe.', {site:['avaliacoes'],ia:['agenda']}],
+  ['Quero uma agenda no site e uma IA só para responder dúvidas.', {site:['agenda'],ia:['respostas']}],
+  ['Agenda compartilhada entre o site e a IA, sem agenda.', {site:[],ia:[]}],
+  ['Quero agendar pelo site e a IA responder dúvidas.', {site:['agenda'],ia:['respostas']}],
+  ['Um site com agenda compartilhada com a equipe e IA para responder dúvidas.', {site:['agenda'],ia:['respostas']}],
+];
+for (const [phrase, expected, existing = {}, timing = {}] of calendars) {
+  const result = interpret(phrase);
+  assert.equal(result.alternatives, false, phrase);
+  const keys = Object.keys(expected);
+  assert.deepEqual([...result.combination], keys.length > 1 ? keys : [], phrase);
+  if (keys.length === 1) assert.deepEqual([...result.options], keys, phrase);
+  assert.deepEqual({...result.existing}, existing, phrase);
+  assert.deepEqual(structuredClone(result.timing), timing, phrase);
+  for (const [kind, ids] of Object.entries(expected)) assert.deepEqual([...result.hits[kind]], ids, phrase);
+}
+const calendarChoices = [
+  ['Quero agendar pelo site ou pela Jade.', both],
+  ['Permitir agendamento com a IA ou pelo site.', both],
+  ['Quero uma agenda compartilhada no site ou uma IA para responder perguntas.', {site:['agenda'],ia:['respostas']}],
+  ['Agendar no site ou pela Jade.', both],
+  ['Agendar pela Jade ou no site.', both],
+];
+for (const [phrase, expected] of calendarChoices) {
+  const result = interpret(phrase);
+  assert.equal(result.alternatives, true, phrase);
+  assert.deepEqual([...result.combination], [], phrase);
+  assert.deepEqual([...result.options].sort(), Object.keys(expected).sort(), phrase);
+  for (const [kind, ids] of Object.entries(expected)) assert.deepEqual([...result.hits[kind]], ids, phrase);
+}
+assert.equal(interpret('Quero agendar horários').alternatives, false);
+assert.equal(interpret('Um site e um chatbot com a mesma agenda, sem aprovação.').askApproval, false);
+const refusedCalendar = interpret('Agenda compartilhada entre o site e a IA, sem agenda.');
+for (const kind of ['site','ia']) assert.deepEqual([...refusedCalendar.conflicts[kind]], ['agenda']);
+assert.ok(!JSON.stringify(interpret('XYZ42. Quero que o site e a Jade usem a mesma agenda.')).toLowerCase().includes('xyz42'));
+
 const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');
 assert.deepEqual([...schedule.conflicts.site], []);
 assert.deepEqual([...schedule.conflicts.ia], ['agenda']);
@@ -841,4 +931,4 @@ assert.deepEqual([...mixed.excluded.ia], ['aprovacao']);
 assert.equal(mixed.askApproval, false);
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, site com fotos e controle de estoque')).includes('XYZ17'));
-console.log(`OK — ${examples.length + alternatives.length + decisions.length + conflicts.length + combinations.length + stages.length + tools.length} cenários da Jade e saída sem reprodução do texto digitado.`);
+console.log(`OK — ${examples.length + alternatives.length + decisions.length + conflicts.length + combinations.length + stages.length + tools.length + calendars.length + calendarChoices.length} cenários da Jade e saída sem reprodução do texto digitado.`);
