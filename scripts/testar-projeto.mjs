@@ -25,7 +25,7 @@ async function test(width, manual) {
       return route.abort();
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
-    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda'].includes(pathname);
+    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico'].includes(pathname);
     if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
     const file = pathname.slice(1) + (html ? '.html' : '');
     return route.fulfill({path:fileURLToPath(new URL(file, root))});
@@ -147,9 +147,81 @@ async function test(width, manual) {
     assert.equal(await find('#lab-need').isVisible(), false);
     assert.equal(await need.inputValue(), '');
   }
+  await page.goto(origin + '/diagnostico');
+  for (const answer of ['saude','whats','agenda','agenda','aberto']) {
+    await click('#answers label:has([value=' + answer + '])');
+    await click('#next');
+  }
+  const project = find('#build-project');
+  assert.equal(await project.getAttribute('href'), '/monte-seu-projeto#agenda');
+  assert.equal(await project.getAttribute('target'), '_blank');
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('cm:diagnostico:v1')), null);
+  await click('#personalize');
+  assert.equal(await project.getAttribute('href'), '/monte-seu-projeto');
+  assert.equal(await project.getAttribute('target'), null);
+  await click('#build-project');
+  await find('#prefill').waitFor();
+  const calendar = find('.pv-calendar');
+  assert.equal(await calendar.isVisible(), false);
+  await click('#lab-add-site');
+  await click('#lab-remove-site');
+  assert.equal(await calendar.isVisible(), false);
+  if (manual) {
+    await click('#lab-add-site');
+  } else {
+    await click('.jp-line .jp-open');
+    await click('#jp-profile');
+    await click('#jp-both-channels');
+    await click('#jp-options button:first-child');
+    await click('#jp-apply');
+    assert.equal(await calendar.isVisible(), true);
+    await click('#jp-undo');
+    assert.equal(await calendar.isVisible(), false);
+    await click('.jp-line .jp-open');
+    await find('#jp-text').fill('Agendar pelo site ou pela Jade');
+    await click('#jp-suggest');
+    assert.equal(await find('#jp-options button').count(), 2);
+    assert.equal(await find('#jp-both-channels').count(), 0);
+    await click('#jp-revise');
+    await click('#jp-shared');
+    await click('#jp-suggest');
+    await click('#jp-combine');
+    await click('#jp-options button:first-child');
+    await click('#jp-apply');
+  }
+  const slot = time => '.pv-calendar button[data-time="' + time + '"]';
+  const booked = calendar.locator('.pv-held');
+  assert.equal(await booked.getAttribute('data-time'), '09:00');
+  await click(slot('11:30'));
+  await click('#kind label:has([value=ia])');
+  assert.equal(await calendar.getAttribute('data-proposed'), '11:30');
+  assert.equal(await booked.getAttribute('data-time'), '09:00');
+  await click('.pv-calendar [data-pv=cancel]');
+  assert.equal(await calendar.getAttribute('data-proposed'), '');
+  await click(slot('15:00'));
+  await click('.pv-calendar [data-pv=confirm]');
+  assert.equal(await booked.getAttribute('data-time'), '15:00');
+  assert.match(await calendar.locator('[data-time="09:00"]').innerText(), /Livre/);
+  await click('.pv-calendar [data-pv=reset]');
+  assert.equal(await booked.getAttribute('data-time'), '09:00');
+  assert.equal(await find('#calendar-include').isChecked(), false);
+  await click('#calendar-brief');
+  await click('#choose-order');
+  assert.match(await find('#connection-text').inputValue(), /mesma agenda/);
+  await click('#review-build');
+  const brief = await message.inputValue();
+  assert.equal(brief.split('mesma agenda').length, 2);
+  assert.doesNotMatch(brief, /09:00|11:30|15:00/);
+  await click('#edit-order');
+  await find('#connection-text').fill('TesteLocal');
+  await click('#edit-features');
+  assert.equal(await find('#calendar-brief').isVisible(), false);
+  await click('#choose-order');
+  assert.equal(await find('#connection-text').inputValue(), 'TesteLocal');
+  assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs e prévia de pedidos');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos e agenda');
 }
 
 try {

@@ -205,48 +205,84 @@
     }
   }
 
-  // O exemplo simula uma possível integração sem alterar as funções ou o orçamento.
+  // A prévia não escreve no orçamento. Só o botão explícito inclui um site.
   const modes = byId('preview-modes');
   const individual = byId('preview-single');
   const together = byId('preview-together');
-  let linked = entry === 'labs-pedido';
+  const calendar = byId('preview-calendar');
+  const addSite = byId('lab-add-site');
+  const removeSite = byId('lab-remove-site');
+  let mode = entry === 'labs-pedido' ? together : individual;
+  let siteAdded = false;
+  const sharedAgenda = () => has('site','agenda') && has('ia','agenda');
   modes.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.getAttribute('aria-pressed') === 'true') return;
     begin();
-    linked = button === together;
+    mode = button;
     updatePreview();
   });
+  function changeCalendarSite(include) {
+    begin();
+    assistant?.clearUndo();
+    labStart.hidden = byId('prefill').hidden = true;
+    siteAdded = include;
+    mode = include ? calendar : individual;
+    if (include) setScope(['site','ia'], 'site', ['agenda']);
+    else setScope(['ia'], 'ia');
+    if (!include && byId('calendar-option').hidden) {
+      byId('kind').querySelector('input:checked').focus();
+      return;
+    }
+    const focus = include ? calendar : addSite;
+    focus.focus({preventScroll:true});
+    focus.closest('.build-preview').scrollIntoView({block:'center'});
+  }
+  addSite.addEventListener('click', () => changeCalendarSite(true));
+  removeSite.addEventListener('click', () => changeCalendarSite(false));
 
   function updatePreview(highlight) {
     const items = active(kind);
     const count = items.length;
     updateScope();
-    const available = window.CMPrevia && (kind === 'sistema' || kind === 'ia') &&
+    const order = (kind === 'sistema' || kind === 'ia') &&
       has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
-    const showPair = available && linked;
+    const slots = (kind === 'site' || kind === 'ia') && sharedAgenda();
     const summary = count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
     const area = {ia:'na IA', sistema:'no sistema', site:'no site', automacao:'na automação'};
     byId('feature-count').textContent = !count ? 'Escolha pelo menos uma função para continuar.' :
       combined() ? summary + ' ' + area[kind] : summary;
-    modes.hidden = !available;
-    individual.textContent = kind === 'ia' ? 'Só Jade' : 'Só sistema';
-    individual.setAttribute('aria-pressed', showPair ? 'false' : 'true');
-    together.setAttribute('aria-pressed', showPair ? 'true' : 'false');
-    byId('preview-name').textContent = showPair ? 'Pedido na loja' : kinds[kind].preview;
+
+    // Evite recuperar funções de um site já editado ao oferecer o atalho.
+    const site = models.get('site');
+    const plainSite = !site || (site.chosen.size === 1 && site.chosen.has('agenda') && !site.later.size);
+    const fromAgenda = agenda || lab === labExamples['labs-agenda'] || (!preset && !lab && profileKey === 'agenda');
+    byId('calendar-option').hidden = !window.CMPrevia || !fromAgenda || combined() || !has('ia','agenda') ||
+      !plainSite || !!tools.read().site || !picker.showModal;
+    removeSite.hidden = !siteAdded || !slots || scope.length !== 2 || !plainSite;
+    modes.hidden = !window.CMPrevia || !(slots || order);
+    together.hidden = !order;
+    calendar.hidden = !slots;
+    individual.textContent = kind === 'site' ? 'Só site' : kind === 'ia' ? 'Só Jade' : 'Só sistema';
+    const selected = mode.hidden || modes.hidden ? individual : mode;
+    for (const button of [individual, calendar, together]) button.setAttribute('aria-pressed', String(button === selected));
+    byId('preview-name').textContent = selected === calendar ? 'Agenda compartilhada' :
+      selected === together ? 'Pedido na loja' : kinds[kind].preview;
+
+    const screen = byId('preview-screen');
     if (!count || !window.CMPrevia) {
       const note = document.createElement('p');
       note.className = 'empty-preview';
       note.textContent = count ? describe(kind, items) : 'Sua prévia aparece aqui quando você escolhe uma função.';
-      byId('preview-screen').replaceChildren(note);
-    } else {
-      // Alternar as abas de sistema e IA mantém o passo atual do mesmo teste.
-      const cash = has('sistema','caixa');
-      const previous = byId('preview-screen').querySelector('.pv-linked');
-      if (showPair && previous?.dataset.cash === String(cash)) return;
-      if (showPair) window.CMPrevia('linked', active('sistema'));
-      else window.CMPrevia(kind, items, highlight);
-    }
+      screen.replaceChildren(note);
+    } else if (selected === calendar) {
+      // A troca de aba entre os dois canais preserva a confirmação pendente.
+      if (!screen.querySelector('.pv-calendar')) window.CMPrevia('calendar', []);
+    } else if (selected === together) {
+      const previous = screen.querySelector('.pv-linked');
+      if (previous?.dataset.cash !== String(has('sistema','caixa'))) window.CMPrevia('linked', active('sistema'));
+    } else window.CMPrevia(kind, items, highlight);
+    syncCalendarBrief();
   }
 
   function updatePriorities() {
@@ -269,6 +305,24 @@
   // Um texto sobre a integração de duas soluções não deve ir para outro pedido.
   const connections = new Map();
   const connection = byId('connection-text');
+  const calendarBrief = byId('calendar-brief');
+  const includeCalendar = byId('calendar-include');
+  const calendarText = calendarBrief.querySelector('small').textContent;
+  // Só a sugestão original acompanha as funções. Texto editado pertence à pessoa.
+  function savedConnection() {
+    const value = connections.get(scope.join('+')) || '';
+    return value === calendarText && !sharedAgenda() ? '' : value;
+  }
+  function syncCalendarBrief() {
+    const value = savedConnection();
+    calendarBrief.hidden = !sharedAgenda() || !byId('preview-screen').querySelector('.pv-calendar') ||
+      (!!value && value !== calendarText);
+    includeCalendar.checked = !calendarBrief.hidden && value === calendarText;
+  }
+  includeCalendar.addEventListener('change', () => {
+    if (calendarBrief.hidden) return;
+    connections.set(scope.join('+'), includeCalendar.checked ? calendarText : '');
+  });
   const examples = byId('connection-examples');
   const choices = byId('connection-choices');
   function editConnection() {
@@ -294,12 +348,12 @@
 
   function showConnection() {
     byId('connection').hidden = !combined();
-    connection.value = combined() ? connections.get(scope.join('+')) || '' : '';
+    connection.value = combined() ? savedConnection() : '';
     choices.replaceChildren();
     if (!combined()) return;
     const options = [
       [has('site','catalogo') && has('sistema','estoque'), 'Mostrar no catálogo apenas os itens disponíveis em estoque.'],
-      [has('site','agenda') && has('ia','agenda'), 'Usar a mesma agenda para o site e o atendimento com IA.'],
+      [sharedAgenda(), calendarText],
       [has('sistema','pedidos') && has('automacao','alerta'), 'Avisar a equipe quando um pedido entrar no sistema.'],
       [has('sistema','estoque') && has('ia','respostas'), 'Deixar a IA consultar o estoque para responder sobre disponibilidade.'],
       [has('site','catalogo') && has('ia','respostas'), 'Usar o catálogo do site para responder a dúvidas sobre produtos.'],
@@ -687,6 +741,7 @@
     if (combined()) tip = link
       ? 'Em que momento os dados precisam ser atualizados? Quem pode consultar ou alterar essas informações?'
       : 'Que informações precisam passar de uma solução para outra? Quem usa cada parte do projeto?';
+    if (sharedAgenda()) tip = 'Quando alguém pede uma troca, quem confirma o novo horário e libera o anterior?';
     if (Object.values(confirmed).includes('connect')) {
       tip = 'Quais dados a nova solução precisa consultar ou atualizar nas ferramentas que você já usa?';
     }
@@ -815,6 +870,7 @@
     assistant?.clearUndo();
     byId('prefill').hidden = true;
     labStart.hidden = true;
+    siteAdded = false;
     const focus = keys.find(key => !scope.includes(key)) || (keys.includes(kind) ? kind : keys[0]);
     setScope(keys, focus);
     byId('kind').querySelector('input:checked').focus({preventScroll:true});
@@ -837,6 +893,7 @@
     begin();
     assistant?.clearUndo();
     labStart.hidden = true;
+    if (kind === 'site') siteAdded = false;
     if (target.checked) current.chosen.add(target.value);
     else {
       current.chosen.delete(target.value);
@@ -875,7 +932,11 @@
     show(2);
     signal(3);
   });
-  byId('edit-features').addEventListener('click', () => show(0));
+  byId('edit-features').addEventListener('click', () => {
+    // Prioridades pode ter alterado o texto, as etapas ou as ferramentas atuais.
+    updatePreview();
+    show(0);
+  });
   byId('edit-order').addEventListener('click', () => show(1));
   byId('regenerate').addEventListener('click', () => {
     useNewSummary();
@@ -931,7 +992,8 @@
 
   const dialog = byId('clear-project');
   function forgetLab() {
-    linked = false;
+    mode = individual;
+    siteAdded = false;
     lab = null;
     labStart.hidden = suggestion.hidden = true;
     if (Object.hasOwn(labExamples, location.hash.slice(1))) {
@@ -947,7 +1009,10 @@
   });
   function reset() {
     if (lab) forgetLab();
-    else linked = false;
+    else {
+      mode = individual;
+      siteAdded = false;
+    }
     models.clear();
     connections.clear();
     connection.value = '';
@@ -995,7 +1060,7 @@
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
+    const before = {kind, page, scope, mode, siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
     const confirmed = {...before.tools, ...changes};
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
@@ -1017,6 +1082,8 @@
     }
     byId('prefill').hidden = true;
     labStart.hidden = true;
+    siteAdded = false;
+    if (selections.site?.includes('agenda') && selections.ia?.includes('agenda')) mode = calendar;
     setScope(included, keys[0]);
     show(0);
     return () => {
@@ -1026,6 +1093,8 @@
       before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
       labStart.hidden = before.labHidden;
+      mode = before.mode;
+      siteAdded = before.siteAdded;
       setScope(before.scope, before.kind);
       show(before.page);
     };

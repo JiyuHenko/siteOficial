@@ -102,3 +102,40 @@
 @media(prefers-reduced-motion:no-preference) {
   .pv-linked .pv-update { animation:pv-enter .24s ease-out }
 }
+
+/* Mesmo horário no site e no atendimento */
+#calendar-option { margin:14px auto 0; max-width:47ch; text-align:center; color:#d3cedf; font-size:14px; line-height:1.55 }
+#lab-add-site,#lab-remove-site { display:block; margin:8px auto 0; min-height:44px; font-weight:630; font-size:14px; color:var(--mint) }
+#lab-add-site { border:1px solid #96ecdc70; border-radius:99px; padding:8px 18px; background:#96ecdc0b }
+#lab-add-site::before { content:'+'; margin-right:.55em }
+#lab-remove-site { text-decoration:underline; text-underline-offset:4px }
+#lab-add-site:hover,#lab-remove-site:hover { color:white }
+#preview-screen .pv-calendar { --accent:#155f4d; background:linear-gradient(162deg,#fff1e8,#fff9f4 46%,#e6f6ee); color:#342330; gap:clamp(12px,3.6cqw,20px); justify-content:center }
+.pv-day,.pv-answer b,.pv-bridge,.pv-confirm { display:flex; align-items:center; gap:.7em }
+.pv-date { display:flex; flex-direction:column; text-align:center; border:1px solid #f1bd9e; border-radius:10px; font-size:.78em; font-weight:800; line-height:1.6; letter-spacing:.08em; min-width:4.2em; color:#6c3321; box-shadow:0 3px 9px #56250809; background:linear-gradient(#ffcfb1 1.6em,#fff 1.6em) }
+.pv-date strong { font-size:1.88em; line-height:1.45; letter-spacing:-.045em; color:#342330 }
+.pv-day b { font-size:1.24em; font-weight:750; letter-spacing:-.04em }
+.pv-day p { font-size:.93em; color:#705549 }
+#preview-screen .pv-day>svg { margin-left:auto; color:#9e6045; width:1.65em; height:1.65em }
+.pv-slots { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(5px,1.7cqw,12px) }
+#preview-screen .pv-slot { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; padding:12px 1px; border:1px solid #beacb2; border-radius:12px; background:white; color:#342330; line-height:1.4; font-variant-numeric:tabular-nums }
+.pv-slot strong { font-size:clamp(16px,4.3cqw,23px); font-weight:745; letter-spacing:-.04em }
+.pv-slot span { font-size:clamp(11px,2.6cqw,14px); font-weight:620 }
+#preview-screen .pv-slot.pv-held { background:#42324d; color:white; border-color:#42324d }
+#preview-screen .pv-slot[aria-pressed=true] { background:#ffddc7; border-color:#b46139; color:#692f14 }
+.pv-bridge { color:#7a706b; justify-content:center; font-size:.85em }
+.pv-bridge i { flex:1; border-top:1px dashed #c6c1b9 }
+.pv-answer { border-radius:4px 15px 15px; padding:1em 1.15em; color:#17372e; background:#d0eee2 }
+.pv-answer b { color:#105d49; gap:.45em; font-size:1.1em; font-weight:740 }
+.pv-answer b span { margin-left:auto; font-size:.82em; font-weight:650 }
+.pv-answer p { margin-top:.45em; line-height:1.55 }
+#preview-screen .pv-confirm button { min-height:44px; font-size:inherit }
+.pv-confirm .pv-btn { flex:1 }
+.pv-confirm [data-pv=cancel] { color:#165443; padding:3px 6px; text-decoration:underline; text-underline-offset:4px }
+@media(prefers-reduced-motion:no-preference) {
+  .pv-calendar:not([data-stage=original]) .pv-answer { animation:pv-enter .2s ease-out }
+}
+#calendar-brief { margin-top:18px; display:flex; align-items:flex-start; gap:12px; cursor:pointer; font-size:15px; font-weight:650 }
+#calendar-include { flex:none; width:19px; height:19px; margin:2px 0 0; accent-color:var(--mint) }
+#calendar-brief:has(:checked) { color:var(--mint) }
+#calendar-brief small { max-width:52ch; font-size:14px }
