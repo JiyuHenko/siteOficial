@@ -42,6 +42,20 @@
 #kind label:hover,#features label:hover,#priorities label:hover { border-color:var(--lilac) }
 #kind label:has(:focus-visible) { outline:2px solid var(--lilac); outline-offset:4px }
 .build-copy { max-width:49ch; color:var(--muted); font-size:clamp(15px,1.14vw,20px); line-height:1.55; letter-spacing:-.015em; margin-top:12px }
+#lab-start { display:flex; align-items:center; gap:12px 32px; justify-content:space-between; margin-top:22px; padding:16px 20px; border-left:2px solid var(--mint); background:linear-gradient(100deg,#96ebd310,transparent) }
+#lab-start strong { display:block; font-size:15px; font-weight:680; color:var(--mint) }
+#lab-start p { max-width:68ch; color:#dbd9e4; margin-top:5px; font-size:15px; line-height:1.5 }
+#lab-clear { font-size:14px; color:var(--mint); min-height:44px; text-decoration:underline; text-underline-offset:4px; flex:none }
+#project-need { field-sizing:content; min-height:50px; max-height:240px; resize:vertical; line-height:1.48 }
+#lab-prompt { font-size:13px; color:var(--muted); margin-top:14px }
+#lab-need { color:var(--mint); display:flex; align-items:baseline; gap:10px; font-size:14px; line-height:1.5; text-align:left; min-height:44px; padding:6px 0 }
+#lab-need::before { content:'+'; font-size:18px; line-height:1 }
+#lab-need:hover,#lab-clear:hover { color:white }
+@media(max-width:730px) {
+  #lab-start { flex-direction:column; align-items:start; gap:2px; margin-top:16px; padding:12px 14px 3px }
+  #lab-start p { font-size:14px }
+  #lab-start:not([hidden]) + .solution-picker { margin-top:16px }
+}
 #prefill { color:var(--mint); font-size:14px; margin-top:12px }
 #features,#priorities { margin-top:24px }
 #features label,#priorities label { display:flex; align-items:center; gap:18px; min-height:66px; cursor:pointer; border-top:1px solid var(--line); padding:13px 0 }

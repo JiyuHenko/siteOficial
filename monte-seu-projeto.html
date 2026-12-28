@@ -9,7 +9,7 @@
 <link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/projeto.css?v=6">
+<link rel="stylesheet" href="/assets/css/projeto.css?v=7">
 <link rel="stylesheet" href="/assets/css/projeto-previa.css">
 <link rel="stylesheet" href="/assets/css/jade-projeto.css?v=8">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
@@ -63,6 +63,7 @@
 
   <section id="montar" class="workshop wrap" aria-labelledby="build-question" tabindex="-1">
     <span class="build-anchor" id="site"></span><span class="build-anchor" id="sistema"></span><span class="build-anchor" id="automacao"></span><span class="build-anchor" id="ia"></span><span class="build-anchor" id="agenda"></span>
+    <span class="build-anchor" id="labs-pedido"></span><span class="build-anchor" id="labs-agenda"></span>
     <div class="build-progress" hidden>
       <ol aria-label="Etapas do projeto">
         <li><span>01</span> Funções</li>
@@ -82,6 +83,10 @@
     </div>
     <div id="build-steps" hidden>
       <div id="choose-features">
+        <div id="lab-start" hidden>
+          <div><strong></strong><p></p></div>
+          <button type="button" id="lab-clear">Começar sem o exemplo</button>
+        </div>
         <div class="solution-picker">
           <fieldset id="kind" aria-describedby="solution-note">
             <legend class="cm-sr">Tipo de projeto</legend>
@@ -137,7 +142,11 @@
               </div>
             </div>
             <label for="project-need">O que mais precisa acontecer?</label>
-            <input type="text" id="project-need" autocomplete="off" placeholder="Ex. Avisar após a venda" maxlength="180">
+            <textarea id="project-need" autocomplete="off" spellcheck="false" placeholder="Ex. Avisar após a venda" rows="2" maxlength="180"></textarea>
+            <div id="lab-suggestion" hidden>
+              <p id="lab-prompt">Usar sugestão do Labs</p>
+              <button type="button" id="lab-need" aria-describedby="lab-prompt"></button>
+            </div>
             <div id="add-integration" hidden>
               <p>Conectar a IA a uma ferramenta que já uso</p>
               <button type="button" data-connect="site">Integrar meu site</button>
@@ -300,6 +309,6 @@
 <script src="/assets/js/projeto-previa.js" defer></script>
 <script src="/assets/js/jade-intencao.js?v=11" defer></script>
 <script src="/assets/js/jade-projeto.js?v=9" defer></script>
-<script src="/assets/js/projeto.js?v=8" defer></script>
+<script src="/assets/js/projeto.js?v=9" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>

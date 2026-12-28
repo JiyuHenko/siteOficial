@@ -90,7 +90,7 @@ Teste o campo livre de ferramentas com 110 caracteres antes de aplicar uma suges
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 
-O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas e a proteção do rascunho com e sem interpretador. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
+O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas, a proteção do rascunho e os dois caminhos do Labs com e sem interpretador. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
 
 ## Custom Mind Labs
 
@@ -99,6 +99,10 @@ O experimento em `/labs` acompanha uma reserva desde a resposta da Jade até o c
 Teste as cinco opções de negócio, um pedido acima do estoque, o cancelamento de uma reserva e a devolução após a venda. O saldo só muda no pagamento e no estorno. Verifique também o cenário escolhido pelo diagnóstico, a desativação e a volta do histórico. O desenho da encomenda em `assets/js/labs-scene.js` tem uma captura estática em `assets/img/labs-pedido.webp`. A página inclui um caso escrito para quem navega sem JS.
 
 Em `/labs-agenda`, teste os cinco cenários de agendamento. O horário antigo só é liberado ao confirmar a troca. Cancelar devolve uma vaga, que permanece livre até a confirmação da pessoa na lista de espera. A simulação não lê uma agenda real. O atalho `/contato#agenda` prepara um assunto para revisão. A ampulheta em `assets/js/agenda-scene.js` tem alternativa estática em `assets/img/labs-agenda.webp`.
+
+No fim de cada simulação, o visitante pode falar com a equipe ou montar um projeto. Os atalhos `/monte-seu-projeto#labs-pedido` e `/monte-seu-projeto#labs-agenda` identificam só o tipo de exemplo. Não levam nomes, horários, texto da conversa ou valores. Pedidos combina sistema e IA. Agenda parte de consulta de horários, aprovação das respostas e atendimento humano. O exemplo tem precedência sobre o diagnóstico da aba. “Começar sem o exemplo” volta à recomendação do diagnóstico ativo ou ao padrão do configurador.
+
+Em Prioridades, a sugestão do Labs só aparece quando as funções relevantes continuam no pedido e o campo está vazio. A frase só entra no pedido após a escolha do visitante. Teste sua edição, a retirada de uma função, a revisão e o reinício.
 
 O guia da Jade fica no menu compartilhado e nas perguntas frequentes da home. As opções de `assets/js/jade-guia.js` são locais e predefinidas. O guia consulta o diagnóstico apenas quando existe um perfil ativo nesta aba. Ao mudar as opções, verifique os links internos e a volta do foco ao fechar o diálogo com Escape, inclusive no menu móvel.
 
