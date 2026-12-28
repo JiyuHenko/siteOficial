@@ -111,6 +111,7 @@
     $('proceed').textContent = action || '';
     $('alternative').hidden = !other;
     $('alternative').textContent = other || '';
+    $('build-from-lab').hidden = !summary;
     $('discuss').hidden = !summary;
     if (announce) {
       $('announce').textContent = (draft ? reply : effect) + ' ' + available + (available === 1 ? ' unidade disponível.' : ' unidades disponíveis.') + ' Saldo em caixa de ' + currency(cash) + '.';

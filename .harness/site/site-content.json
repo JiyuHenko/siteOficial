@@ -22,8 +22,8 @@
     {"path": "/products/jade", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/products/zuri", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/products/loja-inteligente", "lastmod": "2026-12-13", "priority": "0.8"},
-    {"path": "/labs-agenda", "lastmod": "2026-12-13", "priority": "0.8"},
-    {"path": "/labs", "lastmod": "2026-12-13", "priority": "0.8"},
+    {"path": "/labs-agenda", "lastmod": "2026-12-28", "priority": "0.8"},
+    {"path": "/labs", "lastmod": "2026-12-28", "priority": "0.8"},
     {"path": "/monte-seu-projeto", "lastmod": "2026-12-28", "priority": "0.9"},
     {"path": "/diagnostico", "lastmod": "2026-12-13", "priority": "0.8"},
     {"path": "/tecnologia-para-comercio", "lastmod": "2026-12-12", "priority": "0.8"},
@@ -84,8 +84,8 @@
   ],
   "guides": [
     {"name": "Monte seu projeto", "url": "/monte-seu-projeto", "description": "Combine site, sistema, automação e atendimento com IA em um só pedido de orçamento. A Jade pode sugerir funções a partir da prioridade do diagnóstico ou de uma frase. Indique o que sua equipe já usa e o que deseja manter, integrar ou alterar. Ao planejar a integração da IA ao site ou ao CRM, escolha uma etapa para cada tarefa, como consultar o histórico na primeira entrega e registrar conversas depois. Teste as soluções e revise o pedido antes de compartilhar."},
-    {"name": "Custom Mind Labs — Agenda", "url": "/labs-agenda", "description": "Simule a escolha de um horário, a confirmação da equipe, uma remarcação e o atendimento da lista de espera."},
-    {"name": "Custom Mind Labs", "url": "/labs", "description": "Experimente como uma reserva feita por mensagem afeta o estoque, a venda e o caixa em cinco negócios fictícios."},
+    {"name": "Custom Mind Labs — Agenda", "url": "/labs-agenda", "description": "Simule a escolha de um horário, a confirmação da equipe, uma remarcação e o atendimento da lista de espera. Use esse exemplo para montar seu projeto de agenda."},
+    {"name": "Custom Mind Labs", "url": "/labs", "description": "Experimente como uma reserva feita por mensagem afeta o estoque, a venda e o caixa em cinco negócios fictícios. Monte um projeto de pedidos a partir da simulação."},
     {"name": "Diagnóstico de tecnologia", "url": "/diagnostico", "description": "Responda a cinco perguntas sobre sua empresa e receba uma sugestão de projeto com um exemplo do portfólio e um resumo editável para WhatsApp."},
     {"name": "Tecnologia para comércio e varejo", "url": "/tecnologia-para-comercio", "description": "Compare reserva, venda e cancelamento no estoque e no caixa. Conheça projetos da Custom Mind para lojas, do comércio eletrônico à gestão financeira."},
     {"name": "Sites para profissionais de saúde", "url": "/sites-para-profissionais-de-saude", "description": "Veja como apresentar seu atendimento, explicar as modalidades de consulta e encaminhar pedidos de horário. Conheça o site da nutricionista Fernanda Lemos."}

@@ -54,6 +54,15 @@
 .operation { margin-top:28px; flex-wrap:wrap; gap:12px 24px }
 .operation .studio-btn { background:var(--lilac); min-height:50px }
 .operation .studio-btn:hover { background:white }
+.operation:has(#build-from-lab:not([hidden])) { gap:8px 20px }
+.operation #discuss { color:var(--peach,var(--lilac)); min-height:44px }
+.operation #discuss:hover { color:white }
+#build-from-lab:not([hidden]) ~ #alternative { font-size:14px; color:var(--muted); min-height:44px; border-color:transparent }
+#build-from-lab:not([hidden]) ~ #alternative:hover { color:white; border-color:currentColor }
+@media(max-width:1050px) {
+  .operation #build-from-lab { width:100% }
+  .operation:has(#build-from-lab:not([hidden])) { justify-content:space-between }
+}
 #order[data-phase=draft] .studio-btn { background:var(--mint) }
 #order[data-phase=draft] .studio-btn:hover { background:#c3ffed }
 .lab-note { font-size:14px; line-height:1.6; margin-top:22px; text-align:center }

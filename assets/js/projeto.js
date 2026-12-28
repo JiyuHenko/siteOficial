@@ -79,6 +79,26 @@
   const entry = location.hash.slice(1);
   const agenda = entry === 'agenda';
   const preset = agenda ? 'ia' : Object.hasOwn(kinds, entry) ? entry : null;
+  // O fragmento indica o tipo de exemplo. Nenhum dado da simulação é lido.
+  const labExamples = {
+    'labs-pedido': {
+      title:'Labs · Pedidos',
+      description:'Selecionamos pedidos, estoque e caixa, além de atendimento com IA. Confira as duas soluções e ajuste as funções.',
+      features:{sistema:['pedidos','estoque','caixa'], ia:['respostas','aprovacao','humano']},
+      need:'Reservar os itens após a aprovação da equipe e registrar a venda no caixa só no pagamento.',
+    },
+    'labs-agenda': {
+      title:'Labs · Agenda',
+      description:'Selecionamos a consulta de horários, a aprovação das respostas e o atendimento humano. Ajuste o que fizer sentido para sua equipe.',
+      features:{ia:['agenda','aprovacao','humano']},
+      need:'Manter o horário original até confirmar a troca e oferecer vagas à lista de espera após um cancelamento.',
+    },
+  };
+  let lab = Object.hasOwn(labExamples, entry) ? labExamples[entry] : null;
+  const labStart = byId('lab-start');
+  const suggestion = byId('lab-suggestion');
+  const labNeed = byId('lab-need');
+  const need = byId('project-need');
 
   function signal(step) {
     window.dispatchEvent(new CustomEvent('cm:projeto', {detail: {step}}));
@@ -92,6 +112,7 @@
   // As prévias visitadas ficam em models. Só as soluções em scope vão para o pedido.
   let scope = [];
   const combined = () => scope.length > 1;
+  const has = (key, id) => scope.includes(key) && models.get(key).chosen.has(id);
   const active = key => Object.keys(kinds[key].features).filter(id => models.get(key).chosen.has(id));
   const first = key => active(key).filter(id => !models.get(key).later.has(id));
   const later = key => active(key).filter(id => models.get(key).later.has(id));
@@ -229,12 +250,26 @@
   }
   connection.addEventListener('input', editConnection);
 
+  function showLabNeed() {
+    const relevant = lab && (lab.features.sistema
+      ? ['pedidos','estoque','caixa'].every(id => has('sistema', id)) && has('ia','aprovacao')
+      : has('ia','agenda'));
+    suggestion.hidden = !relevant || !!need.value;
+    labNeed.textContent = relevant ? lab.need : '';
+  }
+  need.addEventListener('input', showLabNeed);
+  labNeed.addEventListener('click', () => {
+    if (suggestion.hidden || need.value) return;
+    need.value = labNeed.textContent;
+    showLabNeed();
+    need.focus();
+  });
+
   function showConnection() {
     byId('connection').hidden = !combined();
     connection.value = combined() ? connections.get(scope.join('+')) || '' : '';
     choices.replaceChildren();
     if (!combined()) return;
-    const has = (key, id) => scope.includes(key) && models.get(key).chosen.has(id);
     const options = [
       [has('site','catalogo') && has('sistema','estoque'), 'Mostrar no catálogo apenas os itens disponíveis em estoque.'],
       [has('site','agenda') && has('ia','agenda'), 'Usar a mesma agenda para o site e o atendimento com IA.'],
@@ -537,7 +572,7 @@
   }
 
   function generate(now, future, link, context) {
-    const extra = byId('project-need').value.trim();
+    const extra = need.value.trim();
     const manualTools = byId('current-tools').value.trim();
     const timing = byId('timing').value;
     const budget = byId('investment').value.trim();
@@ -666,6 +701,7 @@
     if (step === 1) {
       renderChoices(true);
       showConnection();
+      showLabNeed();
       showGoals();
     }
     if (step === 2) review();
@@ -678,8 +714,19 @@
   function initialize() {
     const profile = profiles?.perfil();
     const recommended = {atrair:'site', vendas:'sistema', atender:'ia', integrar:'automacao', agenda:'ia'}[profile?.prioridade];
-    byId('prefill').hidden = preset || !recommended;
     profileKey = profile?.prioridade;
+    byId('prefill').hidden = !!(preset || lab) || !recommended;
+    labStart.hidden = !lab;
+    if (lab) {
+      labStart.querySelector('strong').textContent = lab.title;
+      labStart.querySelector('p').textContent = lab.description;
+      for (const [key, ids] of Object.entries(lab.features)) {
+        models.set(key, {chosen:new Set(ids), later:new Set()});
+      }
+      const keys = Object.keys(lab.features);
+      setScope(keys, keys[0]);
+      return;
+    }
     const start = preset || recommended || 'sistema';
     setScope([start], start,
       agenda || (!preset && profileKey === 'agenda') ? ['agenda','aprovacao','humano'] : null);
@@ -694,7 +741,7 @@
   });
   byId('start-build').addEventListener('click', event => {
     begin();
-    if (preset && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    if ((preset || lab) && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       root.focus({preventScroll:true});
       root.scrollIntoView();
@@ -740,6 +787,7 @@
     begin();
     assistant?.clearUndo();
     byId('prefill').hidden = true;
+    labStart.hidden = true;
     const focus = keys.find(key => !scope.includes(key)) || (keys.includes(kind) ? kind : keys[0]);
     setScope(keys, focus);
     byId('kind').querySelector('input:checked').focus({preventScroll:true});
@@ -753,6 +801,7 @@
       if (combined()) setKind(key);
       else {
         assistant?.clearUndo();
+        labStart.hidden = true;
         setScope([key], key);
       }
     }
@@ -760,6 +809,7 @@
   byId('features').addEventListener('change', ({target}) => {
     begin();
     assistant?.clearUndo();
+    labStart.hidden = true;
     if (target.checked) current.chosen.add(target.value);
     else {
       current.chosen.delete(target.value);
@@ -790,6 +840,7 @@
   });
   byId('choose-order').addEventListener('click', () => {
     begin();
+    labStart.hidden = true;
     signal(2);
     show(1);
   });
@@ -852,7 +903,22 @@
   });
 
   const dialog = byId('clear-project');
+  function forgetLab() {
+    lab = null;
+    labStart.hidden = suggestion.hidden = true;
+    if (Object.hasOwn(labExamples, location.hash.slice(1))) {
+      try { history.replaceState(history.state, '', '#montar'); }
+      catch { location.hash = 'montar'; }
+    }
+  }
+  byId('lab-clear').addEventListener('click', () => {
+    forgetLab();
+    models.clear();
+    initialize();
+    byId('build-question').focus();
+  });
   function reset() {
+    if (lab) forgetLab();
     models.clear();
     connections.clear();
     connection.value = '';
@@ -900,7 +966,7 @@
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, models:new Map(models), tools:tools.read(), goals, prefill:byId('prefill').hidden};
+    const before = {kind, page, scope, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
     const confirmed = {...before.tools, ...changes};
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
@@ -921,6 +987,7 @@
       models.set(key, {chosen, later});
     }
     byId('prefill').hidden = true;
+    labStart.hidden = true;
     setScope(included, keys[0]);
     show(0);
     return () => {
@@ -929,6 +996,7 @@
       setTools(before.tools);
       before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
+      labStart.hidden = before.labHidden;
       setScope(before.scope, before.kind);
       show(before.page);
     };

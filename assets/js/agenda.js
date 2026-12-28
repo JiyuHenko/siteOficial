@@ -153,6 +153,7 @@
     window.dispatchEvent(new CustomEvent('cm:voz', { detail: { id: 'ouvir-labs', text: reply || '' } }));
     get('proceed').hidden = !action;
     get('proceed').textContent = action?.[0] || '';
+    get('build-from-lab').hidden = !!action;
     get('discuss').hidden = !!action;
     get('alternative').hidden = !other;
     get('alternative').textContent = other?.[0] || '';

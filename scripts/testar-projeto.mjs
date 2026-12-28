@@ -25,8 +25,9 @@ async function test(width, manual) {
       return route.abort();
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
-    const file = pathname === '/monte-seu-projeto' ? 'monte-seu-projeto.html' : pathname.slice(1);
-    if (!/^assets\/[\w./-]+$/.test(file) && file !== 'monte-seu-projeto.html') return route.abort();
+    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda'].includes(pathname);
+    if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
+    const file = pathname.slice(1) + (html ? '.html' : '');
     return route.fulfill({path:fileURLToPath(new URL(file, root))});
   });
   const find = selector => page.locator(selector);
@@ -77,9 +78,48 @@ async function test(width, manual) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const storage = await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer]));
   assert.doesNotMatch(storage, /TesteLocal|Já uso um CRM/);
+  for (const order of [true, false]) {
+    const lab = order ? 'pedido' : 'agenda';
+    await page.goto(origin + (order ? '/labs#pedido' : '/labs-agenda#agenda'));
+    assert.equal(await find('#build-from-lab').isVisible(), false);
+    await click('#proceed');
+    await click('#proceed');
+    if (!order) {
+      await click('#alternative');
+      await click('#proceed');
+      await click('#proceed');
+    }
+    await click('#proceed');
+    assert.equal(await find('#discuss').getAttribute('href'), '/contato#' + lab);
+    await click('#build-from-lab');
+    await find('#lab-start').waitFor();
+    assert.equal(page.url(), origin + '/monte-seu-projeto#labs-' + lab);
+    await click('#choose-order');
+    const ids = await find('#priorities input').evaluateAll(inputs => inputs.map(i => i.value).sort());
+    assert.deepEqual(ids, order
+      ? ['aprovacao','caixa','estoque','humano','pedidos','respostas']
+      : ['agenda','aprovacao','humano']);
+    const need = find('#project-need');
+    assert.equal(await need.inputValue(), '');
+    const example = await find('#lab-need').innerText();
+    assert.match(example, order ? /reservar os itens/i : /lista de espera/i);
+    await click('#lab-need');
+    assert.equal(await need.inputValue(), example);
+    assert.equal(await find('#lab-need').isVisible(), false);
+    await click('#review-build');
+    const request = await message.inputValue();
+    assert.equal(request.split(example).length, 2);
+    assert.doesNotMatch(request, /R\$|camiseta|Caio|\d{1,2}:\d{2}|TesteLocal/i);
+    await page.reload();
+    await click('#lab-clear');
+    assert.equal(page.url(), origin + '/monte-seu-projeto#montar');
+    await click('#choose-order');
+    assert.equal(await find('#lab-need').isVisible(), false);
+    assert.equal(await need.inputValue(), '');
+  }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas e rascunho');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho e Labs');
 }
 
 try {
