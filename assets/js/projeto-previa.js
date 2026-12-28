@@ -135,6 +135,60 @@
         ${test(button)}`);
     }
 
+    // Todo o estado deste pedido fictício pertence a esta prévia.
+    function linkedOrder() {
+      let step = 0;
+      const cash = on('caixa');
+      const stages = [
+        ['ask', 'Sugestão da Jade', 'Temos, sim! Custa R$ 90. Quer que eu separe uma?', 'Aprovar resposta'],
+        ['approved', 'Resposta aprovada', 'Agora a equipe pode reservar a bolsa no sistema.', 'Reservar uma bolsa'],
+        ['reserved', 'Bolsa reservada', cash
+          ? 'Restam 17 bolsas disponíveis. O caixa ainda não mudou.'
+          : 'Uma unidade ficou reservada. Ainda há 17 bolsas para venda.', 'Simular pagamento'],
+      ];
+      if (cash) stages.push(['paid', 'Pagamento recebido', 'Entraram R$ 90 no caixa. A bolsa já estava reservada.']);
+
+      function order() {
+        const [stage, title, text, next] = stages[step];
+        const finished = step === stages.length - 1;
+        deck.dataset.stage = stage;
+        deck.dataset.cash = String(cash);
+        shell('linked', `
+          <div class="pv-product">
+            <div class="pv-piece" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M17 16v-5a7 7 0 0 1 14 0v5"/><path d="M12 15h24l4 26H8Z" fill="#ab84dd"/><path fill="#714799" d="m36 15 6 26h-6Z"/><path fill="#e4cafa" d="M12 15h24v10L24 30l-13-5Z"/><rect x="21" y="26" width="6" height="6" rx="2" fill="#fff0bb"/></svg>
+            </div>
+            <div><b>Bolsa lilás</b><small>Pedido #281 · 1 un.</small></div>
+            <strong>R$ 90</strong>
+          </div>
+          <div class="pv-progress" aria-hidden="true">${stages.map((_,i) => '<i' + (i <= step ? ' class="pv-filled"' : '') + '></i>').join('')}</div>
+          <div class="pv-dialogue">
+            <p class="pv-question">${step ? 'Sim, vou buscar hoje!' : 'Ainda tem a bolsa lilás?'}</p>
+            <div class="pv-update"><b>${icon(step ? 'ok' : 'jade')}${title}</b><p>${text}</p></div>
+          </div>
+          <dl>
+            <div><dt>${icon('box')}Disponíveis</dt><dd>${step >= 2 ? 17 : 18}</dd></div>
+            ${cash ? '<div><dt>' + icon('cash') + 'Caixa</dt><dd>R$ ' + (stage === 'paid' ? 340 : 250) + '</dd></div>' : ''}
+          </dl>
+          <div class="pv-actions">
+            ${finished ? action('Reiniciar teste', 'reset', 'reset') : action(next, step === 0 ? 'ok' : step === 1 ? 'box' : 'cash', 'advance')}
+            ${step && !finished ? '<button type="button" data-pv="reset" aria-label="Reiniciar teste" title="Reiniciar teste">' + icon('reset') + '</button>' : ''}
+          </div>`);
+      }
+
+      order();
+      deck.addEventListener('click', event => {
+        const key = event.target.closest('[data-pv]')?.dataset.pv;
+        if (!key) return;
+        step = key === 'reset' ? 0 : Math.min(step + 1, stages.length - 1);
+        order();
+        deck.querySelector('button').focus({preventScroll:true});
+        status.textContent = 'Etapa ' + (step + 1) + ' de ' + stages.length + '. ' +
+          stages[step][1] + '. ' + stages[step][2] + ' ' + deck.querySelector('dl').innerText;
+      });
+    }
+    if (tipo === 'linked') return linkedOrder();
+
     // Os testes afetam somente a prévia, sem links externos ou eventos de conversão.
     function render() {
       if (tipo === 'site') site();

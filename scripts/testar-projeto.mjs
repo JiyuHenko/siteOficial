@@ -93,6 +93,36 @@ async function test(width, manual) {
     assert.equal(await find('#discuss').getAttribute('href'), '/contato#' + lab);
     await click('#build-from-lab');
     await find('#lab-start').waitFor();
+    if (order) {
+      const panel = find('.pv-linked');
+      const next = '.pv-linked [data-pv=advance]';
+      assert.equal(await panel.getAttribute('data-stage'), 'ask');
+      await click(next);
+      await click('#kind label:has([value=ia])');
+      assert.equal(await panel.getAttribute('data-stage'), 'approved');
+      assert.deepEqual(await panel.locator('dd').allTextContents(), ['18','R$ 250']);
+      await click(next);
+      assert.deepEqual(await panel.locator('dd').allTextContents(), ['17','R$ 250']);
+      await click(next);
+      assert.deepEqual(await panel.locator('dd').allTextContents(), ['17','R$ 340']);
+      await click('.pv-linked [data-pv=reset]');
+      assert.equal(await panel.getAttribute('data-stage'), 'ask');
+      await click('#preview-single');
+      assert.equal(await find('.pv-jade').isVisible(), true);
+      await click('#preview-together');
+      await click('#features label:has([value=aprovacao])');
+      assert.equal(await find('#preview-modes').isVisible(), false);
+      await click('#features label:has([value=aprovacao])');
+      await click('#kind label:has([value=sistema])');
+      await click('#features label:has([value=caixa])');
+      await click(next);
+      await click(next);
+      assert.deepEqual(await panel.locator('dd').allTextContents(), ['17']);
+      assert.equal(await find(next).count(), 0);
+      await click('#features label:has([value=caixa])');
+    } else {
+      assert.equal(await find('#preview-modes').isVisible(), false);
+    }
     assert.equal(page.url(), origin + '/monte-seu-projeto#labs-' + lab);
     await click('#choose-order');
     const ids = await find('#priorities input').evaluateAll(inputs => inputs.map(i => i.value).sort());
@@ -109,7 +139,7 @@ async function test(width, manual) {
     await click('#review-build');
     const request = await message.inputValue();
     assert.equal(request.split(example).length, 2);
-    assert.doesNotMatch(request, /R\$|camiseta|Caio|\d{1,2}:\d{2}|TesteLocal/i);
+    assert.doesNotMatch(request, /R\$|camiseta|bolsa|#281|Caio|\d{1,2}:\d{2}|TesteLocal/i);
     await page.reload();
     await click('#lab-clear');
     assert.equal(page.url(), origin + '/monte-seu-projeto#montar');
@@ -119,7 +149,7 @@ async function test(width, manual) {
   }
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho e Labs');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs e prévia de pedidos');
 }
 
 try {
