@@ -75,6 +75,12 @@
       capture: /\b(?:receb\w*|capt\w*|ler|leia|colet\w*|import\w*|peg\w*) (?:[oa]s? )?(?:contatos?|leads?|dados|mensagens?|pedidos?) (?:que (?:chegam|vem) )?(?:d[eo]|pelo|via|no) (?:o |um )?formularios?\b/g,
     },
   };
+  // Um marcador por tarefa mantém sua posição até a leitura das etapas.
+  // Remove-se a faixa reservada da entrada. Os marcadores nunca saem daqui.
+  const goalTokens = Object.entries(goalRules).flatMap(([key, options]) =>
+    Object.keys(options).map(id => [key, id]));
+  const tokenFor = (key, id) => String.fromCharCode(0xe000 + goalTokens.findIndex(([k, i]) => k === key && i === id));
+
   function readGoals(text, existing, canConnect) {
     const goals = {}, goalChoices = {};
     if (!canConnect || !names.ia.test(text) || (!existing.site && !existing.crm)) return {text, goals, goalChoices};
@@ -132,11 +138,11 @@
             lists[previous.key].ambiguous = true;
           }
         }
-        gap = gap.replace(/\bou\b/g, ' ');
+        gap = gap.replace(/\bou\b/g, ' e ');
       } else if (same && !refused && !previous.refused && /[.;!?\n]|\b(?:e|tambem)\b/.test(gap)) {
         list.mixed = true;
       }
-      rest += gap + ' ';
+      rest += gap + ' ' + tokenFor(key, id) + ' ';
       previous = item;
     }
     for (const [key, {ids, choice, mixed, ambiguous}] of Object.entries(lists)) {
@@ -373,6 +379,7 @@
       .replace(/\bdepois de (?:\d+|um|uma|dois|duas|tres) (?:mes(?:es)?|semanas?|anos?)\b/g, 'futuramente')
       .replace(/\bnao agora,? (?:so |apenas )?(depois|futuramente|mais tarde)(?=\s*(?:[.;!?\n]|$))/g, '$1')
       .replace(/\bagora (?:e|ou) depois(?=\s*(?:[.;!?\n]|$))/g, 'agora depois')
+      .replace(/\bagora ou depois(?=\s*(?:,|e ))/g, 'agora depois')
       .replace(/\b(sem|nao quero) ([^,.;!?\n]+?) agora e (?=[^,.;!?\n]*\b(?:depois|futuramente|mais tarde)\b)/g, '$1 $2 agora. ');
     const normalized = phases.includes('primeira etapa') || /\bprimeira (?:fase|versao)\b/.test(phases)
       ? phases.replace(/\bna segunda(?=\s*(?:[,.;!?\n]|$))/g, 'na segunda etapa') : phases;
@@ -391,15 +398,21 @@
     });
   }
 
-  function readTiming(text, keys, hits) {
-    const timing = {};
-    if (!keys.length || !text.match(stage)) return timing;
-    function assign(kind, id, when) {
-      const group = timing[kind] ??= {};
+  function readTiming(text, keys, hits, selected) {
+    const timing = {}, goalTiming = {};
+    if (!keys.length || !text.match(stage)) return {timing, goalTiming};
+    function assign([kind, id, task], when) {
+      if (task && !selected[kind]?.includes(id)) return;
+      const group = (task ? goalTiming : timing)[kind] ??= {};
       group[id] = group[id] && group[id] !== when ? 'ask' : when;
     }
-    function targets(phrase) {
+    function targets(phrase, hasTask = false) {
       const found = [];
+      for (const match of phrase.matchAll(/[\ue000-\uf8ff]/g)) {
+        const [key, id] = goalTokens[match[0].charCodeAt(0) - 0xe000];
+        found.push([key, id, true]);
+        hasTask = true;
+      }
       for (const kind of keys) {
         const ids = hits[kind].filter(id => rules[kind][id].test(phrase));
         // Agendar no site e consultar a agenda pela Jade são funções distintas.
@@ -408,13 +421,24 @@
           if (id === 'agenda' && names[other].test(phrase) && !names[kind].test(phrase)) continue;
           found.push([kind, id]);
         }
-        if (!ids.length && names[kind].test(phrase)) found.push([kind, '*']);
+        // Em “IA para registrar a conversa depois”, o prazo é da tarefa.
+        if (!hasTask && !ids.length && names[kind].test(phrase)) found.push([kind, '*']);
       }
       return found;
     }
 
-    for (const sentence of text.split(/[.;!?\n]|\b(?:mas|porem)\b/)) {
-      if (/\b(?:quando|assim que|sempre que)\b/.test(sentence) && !/\b(?:etapa|fase|versao|agora|futuramente)\b/.test(sentence)) continue;
+    for (let sentence of text.split(/[.;!?\n]|\b(?:mas|porem)\b/)) {
+      // “Primeiro consultar, depois que terminar registrar” descreve a
+      // ordem do atendimento. Preserve prazos de outras tarefas na frase.
+      const event = /\bno (?:inicio|fim|final) d[aeo] (?:cada |um |uma )?(?:atendimento|conversa|chat|contato|sessao|ligacao|compra|pedido)\b/;
+      if (event.test(sentence) || /\b(?:quando|assim que|sempre que)\b/.test(sentence)) {
+        sentence = sentence.replace(/\bno inicio\b/g, '');
+        if (!/\b(?:etapa|fase|versao|agora|futuramente)\b/.test(sentence)) {
+          sentence = sentence.replace(/\b(?:primeiro|depois)\b/g, '');
+        }
+      } else if (/\bdepois (?:d[aeo]s?|que)\b/.test(sentence)) {
+        sentence = sentence.replace(/\bprimeiro\b/g, '');
+      }
       let pending = [], prefix;
       for (const part of sentence.split(/(?=,)|\be\b|(?=\b(?:sem|exceto)\b)/)) {
         if (/\b(?:sem|nao|nem|exceto)\b/.test(part)) {
@@ -425,40 +449,52 @@
         const cues = [...part.matchAll(stage)];
         const items = targets(part);
         if (!cues.length) {
-          if (prefix) items.forEach(([kind, id]) => assign(kind, id, prefix));
+          if (prefix) items.forEach(item => assign(item, prefix));
           else pending.push(...items);
           continue;
         }
         const when = cues[0][1] ? 'first' : 'later';
-        const before = targets(part.slice(0, cues[0].index));
+        const intro = part.slice(0, cues[0].index);
+        // “IA depois para registrar” adia a solução inteira. Em “IA para
+        // depois registrar”, a etapa descreve apenas a tarefa.
+        const hasTask = items.some(item => item[2]);
+        const before = targets(intro, hasTask && /\b(?:para|pra|que)\s*$/.test(intro));
         if (before.length || (!items.length && pending.length && /\b(?:para|pra|so|apenas)\b/.test(part))) {
           // “Estoque e caixa agora” associa o prazo ao fim da lista.
-          if (items.length && ((/^,/.test(part) && when === 'later') ||
-              /\b(?:so|apenas|deixar|fica|pode esperar)\b/.test(part))) pending = [];
+          // “Só criar oportunidades na segunda etapa” restringe o
+          // prazo à tarefa seguinte, mesmo depois de uma lista.
+          const lead = hasTask ? intro.split(/[\ue000-\uf8ff]/)[0] : part;
+          const restricted = /\b(?:so|apenas|deixar|fica|pode esperar|comecar a)\b/.test(lead);
+          if (items.length && ((/^,/.test(part) && when === 'later') || restricted)) pending = [];
           // Em “site depois com fotos”, o prazo veio junto do nome da solução.
-          for (const [kind, id] of before) {
-            if (id === '*') assign(kind, id, when);
+          for (const item of before) {
+            if (item[1] === '*') assign(item, when);
           }
-          for (const [kind, id] of [...pending, ...items]) assign(kind, id, when);
+          // “Um sistema e uma IA para registrar conversas depois” não
+          // adia o sistema. Um prazo ao fim de várias tarefas vale para a lista.
+          if (items.length) pending = pending.filter(item => !!item[2] === hasTask);
+          for (const item of [...pending, ...items]) assign(item, when);
           prefix = null;
         } else {
           // “Agora, formulário e planilha” vale até a próxima indicação.
           prefix = when;
-          for (const [kind, id] of items) assign(kind, id, when);
+          for (const item of items) assign(item, when);
         }
         if (cues.some(cue => !!cue[1] !== !!cues[0][1])) {
-          for (const [kind, id] of items) assign(kind, id, 'ask');
+          for (const item of items) assign(item, 'ask');
         }
         pending = [];
       }
     }
-    return timing;
+    return {timing, goalTiming};
   }
 
   function interpret(value) {
     const phrase = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
       .replace(/[^\S\n]+/g, ' ');
     const normalized = phrase
+      .replace(/[\ue000-\uf8ff]/g, ' ')
+      .replace(/\bnunca\b(?: mais\b)?/g, 'nao')
       .replace(handoff, 'encaminhar')
       // Uma dúvida entre soluções não é uma recusa nem uma pergunta para a IA.
       .replace(/\bnao sei se (?:vou |quero |devo )?(?:integrar|conectar)\b/g, 'sem integracao')
@@ -520,9 +556,10 @@
     if (choices.includes('site') && choices.includes('ia')) separateChannels(yes, hits, conflicts);
     // Para comparar alternativas, espere a escolha da pessoa. Não transfira
     // o prazo de uma alternativa à outra.
-    const timing = alternatives ? {} : readTiming(text, combination.length ? combination : options, hits);
+    const keys = combination.length ? combination : options;
+    const {timing, goalTiming} = readTiming(text, alternatives ? [] : keys, hits, {...goals, ...goalChoices});
     return {
-      existing, goals, goalChoices, timing, options, hits, excluded, conflicts, combination,
+      existing, goals, goalChoices, goalTiming, timing, options, hits, excluded, conflicts, combination,
       refused: Object.keys(scores).filter(key => scores[key] < 0),
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };

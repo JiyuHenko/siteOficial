@@ -78,11 +78,19 @@ Use o exemplo “IA no CRM” e confira se “Consultar o histórico” e “Reg
 
 O interpretador devolve listas de códigos locais por ferramenta. `goals` contém tarefas sugeridas em conjunto e `goalChoices` contém alternativas que dependem da escolha do visitante. Teste “Quero um sistema de estoque e uma IA integrada ao meu CRM para consultar o histórico ou criar uma oportunidade”. A escolha entre tarefas deve preservar o pedido combinado de sistema e IA.
 
+Escolha “Etapas no CRM” ou “Etapas no site”. Em “consultar o histórico agora e registrar a conversa depois”, confira as duas tarefas com prazos diferentes. Use “Editar tarefas e etapas” para corrigir a sugestão sem perder as funções. Sem prazo, “Definir etapas (opcional)” começa recolhido. Para decidir mais tarde, escolha “A definir”. Se uma tarefa aparece em duas etapas, resolva o conflito ou desmarque a tarefa.
+
+O campo `goalTiming` guarda a etapa por ferramenta e código da tarefa, separado das funções em `timing`. As alternativas só entram no pedido após a escolha. Confira se “depois do atendimento” descreve o fluxo da conversa e se “depois de dois meses” indica outra etapa. Se todas as funções de IA ficaram para depois e há tarefas de IA na primeira entrega, o configurador avisa antes de concluir.
+
+Para testar sem a Jade, abra `/monte-seu-projeto#ia`. Em Prioridades, use “Integrar meu site” e “Integrar meu CRM”. As duas opções aparecem quando o pedido inclui atendimento com IA e a respectiva ferramenta ainda não consta na lista. É possível escolher as tarefas e suas etapas mesmo com o interpretador indisponível.
+
 Ajuste as tarefas na etapa de Prioridades e confira a descrição em “Integração desejada”. “Ainda não sei” mantém a intenção de integrar sem acrescentar tarefas ao pedido. Confira o texto livre, a remoção da IA e a opção de desfazer. A página não acessa o site nem o CRM do visitante.
 
 Teste o campo livre de ferramentas com 110 caracteres antes de aplicar uma sugestão. Ele deve permanecer intacto ao aplicar e desfazer. Confira também uma frase só com contexto, como “Uso uma planilha”, uma recusa e a troca de uma planilha por um sistema de estoque. O pedido editável comporta 1.600 caracteres para incluir as ferramentas mesmo com quatro soluções e todos os campos opcionais preenchidos.
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
+
+O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas e a proteção do rascunho com e sem interpretador. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
 
 ## Custom Mind Labs
 

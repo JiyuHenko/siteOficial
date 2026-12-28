@@ -209,7 +209,9 @@
       button.textContent = first(key).length ? 'Deixar tudo para depois' : 'Trazer tudo para o início';
       button.setAttribute('aria-label', button.textContent + ' · ' + kinds[key].name);
     }
-    byId('review-build').disabled = !essential;
+    const conflict = tools.needsAI(tools.read(), scope) && !first('ia').length;
+    byId('goal-warning').hidden = !conflict;
+    byId('review-build').disabled = !essential || conflict;
     byId('priority-count').textContent = essential
       ? essential + (essential === 1 ? ' função na primeira entrega' : ' funções na primeira entrega') +
         (rest ? ' · ' + rest + ' para depois' : '')
@@ -310,27 +312,101 @@
   const goalKeys = (roles, keys) => keys.includes('ia')
     ? Object.keys(roles).filter(key => roles[key] === 'connect' && Object.hasOwn(integrations, key)) : [];
   const list = new Intl.ListFormat('pt-BR');
-  function validGoals(key, ids) {
-    const options = integrations[key].options;
-    return Array.isArray(ids) ? [...new Set(ids)].filter(id => Object.hasOwn(options, id)) : [];
+  // Cada tarefa escolhida tem uma etapa ou uma string vazia se ainda
+  // não há uma decisão. A ausência da chave significa que ela ficou de fora.
+  const stages = {first:'Primeira entrega', later:'Para depois', '':'A definir'};
+  function validGoals(key, selection) {
+    return Object.fromEntries(Object.entries(selection || {}).filter(([id, phase]) =>
+      Object.hasOwn(integrations[key].options, id) && Object.hasOwn(stages, phase)));
   }
-  function goalLines(roles, keys, selection) {
+  function goalEntries(roles, keys, selection) {
     const lines = [];
-    for (const key of goalKeys(roles, keys)) {
-      const {where, options} = integrations[key];
-      const tasks = validGoals(key, selection[key]).map(id => options[id][1]);
-      if (tasks.length) lines.push(where + ', a IA deve ' + list.format(tasks) + '.');
+    const enabled = goalKeys(roles, keys);
+    const timed = enabled.some(key => Object.values(selection[key] || {}).some(Boolean));
+    for (const [phase, title] of Object.entries(stages)) {
+      for (const key of enabled) {
+        const {where, options} = integrations[key];
+        const tasks = Object.entries(validGoals(key, selection[key]))
+          .filter(([, when]) => phase === when).map(([id]) => options[id][1]);
+        if (!tasks.length) continue;
+        const task = list.format(tasks) + '.';
+        const label = timed ? title + ' · IA ' + where.replace('No ', 'no ') : '';
+        const text = (label ? label + ' — ' : where + ', a IA deve ') + task;
+        lines.push({phase, label, task, text});
+      }
     }
     return lines;
   }
   function readGoal(field) {
+    return Object.fromEntries([...field.querySelectorAll('select[data-goal-phase]')]
+      .map(select => [select.dataset.id, select.value]));
+  }
+  function checkedGoals(field) {
     return [...field.querySelectorAll('input:checked')].map(input => input.value).filter(Boolean);
+  }
+  function addGoalStages(field, key, draft) {
+    const details = document.createElement('details');
+    details.className = 'goal-stages';
+    const summary = document.createElement('summary');
+    const rows = document.createElement('div');
+    const warning = document.createElement('small');
+    warning.id = 'goal-conflict-' + (page === 1 ? 'project-' : 'jade-') + key;
+    warning.textContent = 'Há dois prazos para a mesma tarefa. Escolha uma etapa ou selecione “A definir”.';
+    warning.setAttribute('role', 'status');
+    details.append(summary, warning, rows);
+    field.append(details);
+    // Retenha a etapa ao alternar as opções. Só os controles visíveis na
+    // lista de tarefas selecionadas são lidos na próxima tela.
+    function update() {
+      const conflict = !!rows.querySelector('[aria-invalid=true]');
+      warning.hidden = !conflict;
+      const timed = Object.values(readGoal(field)).some(Boolean);
+      summary.textContent = conflict ? 'Revisar etapas' : timed ? 'Etapas das tarefas' : 'Definir etapas (opcional)';
+      if (conflict) details.open = true;
+    }
+    function render() {
+      const selected = checkedGoals(field);
+      details.hidden = !selected.length;
+      rows.replaceChildren();
+      for (const id of selected) {
+        const label = document.createElement('label');
+        const select = document.createElement('select');
+        select.dataset.goalPhase = key;
+        select.dataset.id = id;
+        select.autocomplete = 'off';
+        if (draft[id] === 'ask') {
+          select.add(new Option('Escolher etapa', 'ask'));
+          select.setAttribute('aria-invalid', 'true');
+          select.setAttribute('aria-describedby', warning.id);
+        }
+        select.add(new Option(stages[''], ''));
+        select.add(new Option(stages.first, 'first'));
+        select.add(new Option(stages.later, 'later'));
+        select.value = draft[id] || '';
+        if (select.value) details.open = true;
+        label.append(integrations[key].options[id][0], select);
+        rows.append(label);
+      }
+      update();
+    }
+    field.addEventListener('change', ({target}) => {
+      if (target.dataset.goal) render();
+      if (target.dataset.goalPhase) {
+        draft[target.dataset.id] = target.value;
+        target.removeAttribute('aria-invalid');
+        target.removeAttribute('aria-describedby');
+        target.querySelector('[value=ask]')?.remove();
+        update();
+      }
+    });
+    render();
   }
   // A Jade e a tela de Prioridades compartilham os mesmos controles.
   // Somente as alternativas explícitas começam em modo de escolha única.
-  function goalField(key, selected = [], alternatives = []) {
+  function goalField(key, selected = [], alternatives = [], hints = {}) {
     const {where, options} = integrations[key];
     const single = alternatives.length > 1;
+    const draft = {...goals[key], ...hints};
     const field = document.createElement('fieldset');
     field.dataset.for = key;
     field.className = 'jp-goal';
@@ -356,41 +432,66 @@
       expand.textContent = 'Ver todas as tarefas';
       expand.title = 'Escolher mais de uma tarefa';
       expand.addEventListener('click', () => {
-        const all = goalField(key, readGoal(field));
+        const all = goalField(key, checkedGoals(field), [], draft);
         field.replaceWith(all);
         all.querySelector('input').focus();
       });
       field.append(expand);
     } else {
       field.addEventListener('change', ({target}) => {
+        if (!target.dataset.goal) return;
         if (!target.value) {
           for (const input of field.querySelectorAll('input')) input.checked = !input.value;
         } else {
-          field.querySelector('input[value=""]').checked = !readGoal(field).length;
+          field.querySelector('input[value=""]').checked = !checkedGoals(field).length;
         }
       });
     }
+    addGoalStages(field, key, draft);
     return field;
   }
+  const addIntegration = byId('add-integration');
+  addIntegration.addEventListener('click', event => {
+    const key = event.target.closest('[data-connect]')?.dataset.connect;
+    if (!scope.includes('ia') || !Object.hasOwn(integrations, key)) return;
+    setTools({...tools.read(), [key]:'connect'});
+    showGoals();
+    goalPanel.querySelector('[data-goal="' + key + '"]').focus();
+  });
   function showGoals() {
-    const keys = goalKeys(tools.read(), scope);
+    const roles = tools.read();
+    for (const button of addIntegration.querySelectorAll('[data-connect]')) {
+      button.hidden = Object.hasOwn(roles, button.dataset.connect);
+    }
+    addIntegration.hidden = !scope.includes('ia') || !addIntegration.querySelector('button:not([hidden])');
+    const keys = goalKeys(roles, scope);
     goalPanel.replaceChildren();
     goalPanel.hidden = !keys.length;
     for (const key of keys) {
-      const field = goalField(key, goals[key]);
-      field.addEventListener('change', () => { goals[key] = readGoal(field); });
+      const field = goalField(key, Object.keys(goals[key] || {}), [], goals[key]);
+      field.addEventListener('change', () => {
+        goals[key] = readGoal(field);
+        updatePriorities();
+      });
       goalPanel.append(field);
     }
   }
   existingTools.addEventListener('change', ({target}) => {
     if (target.value !== 'connect') delete goals[target.dataset.tool];
     showGoals();
+    updatePriorities();
   });
 
   const tools = {
     integrations, goalKeys, goalField, readGoal,
+    selectedGoals(key, edits) {
+      return edits[key] ?? goals[key] ?? {};
+    },
     previewGoals(roles, keys, edits) {
-      return goalLines(roles, keys, {...goals, ...edits});
+      return goalEntries(roles, keys, {...goals, ...edits}).map(line => line.text);
+    },
+    needsAI(roles, keys, edits = {}) {
+      return goalKeys(roles, keys).some(key => Object.values(this.selectedGoals(key, edits)).includes('first'));
     },
     names: {
       site:'o site', sistema:'o sistema', automacao:'a automação', ia:'a IA',
@@ -440,31 +541,32 @@
     const manualTools = byId('current-tools').value.trim();
     const timing = byId('timing').value;
     const budget = byId('investment').value.trim();
-    const section = (title, groups) => combined()
-      ? title + '\n' + groups.map(group => '• ' + group.name + ' — ' + group.features + '.').join('\n')
-      : title + ' — ' + groups[0].features + '.';
-    const details = [
-      !combined() && 'Projeto — ' + kinds[kind].name + '.',
-      !combined() && 'Quero ' + kinds[kind].goal + '.',
-      section('Primeira entrega', now),
-      future.length ? section('Para depois', future) : '',
-      link && 'Integração desejada — ' + link,
-      extra && 'Outras necessidades — ' + extra,
-      context && 'O que já uso — ' + context,
-      manualTools && (context ? 'Outras ferramentas' : 'Ferramentas atuais') + ' — ' + manualTools,
-      timing && 'Prazo desejado — ' + timing,
-      budget && 'Investimento em mente — ' + budget,
-    ].filter(Boolean);
-    const full = [
-      'Olá, Custom Mind! Gostaria de pedir um orçamento.',
-      combined() && 'Quero combinar as soluções abaixo em um projeto.',
-      ...details,
-      'Podemos conversar sobre o que é viável, os valores e o prazo?',
-    ].filter(Boolean).join('\n');
-    if (full.length <= message.maxLength) return full;
-    // Com todas as funções e campos preenchidos, encurte apenas a saudação
-    // e o convite final. Preserve as escolhas e o texto livre na íntegra.
-    return ['Olá! Gostaria de um orçamento para este projeto.', ...details].join('\n');
+    function compose(compact) {
+      const section = (title, groups) => combined()
+        ? title + '\n' + groups.map(group => {
+          const name = compact ? group.name.replace('Sistema sob medida', 'Sistema').replace('Atendimento com IA', 'IA') : group.name;
+          return (compact ? '' : '• ') + name + ' — ' + group.features + '.';
+        }).join('\n')
+        : title + ' — ' + groups[0].features + '.';
+      return [
+        compact ? 'Olá! Gostaria de um orçamento.' : 'Olá, Custom Mind! Gostaria de pedir um orçamento.',
+        combined() && !compact && 'Quero combinar as soluções abaixo em um projeto.',
+        !combined() && 'Projeto — ' + kinds[kind].name + '.',
+        !combined() && 'Quero ' + kinds[kind].goal + '.',
+        section('Primeira entrega', now),
+        future.length ? section('Para depois', future) : '',
+        link && (compact ? 'Integração' : 'Integração desejada') + ' — ' + link,
+        extra && (compact ? 'Extras' : 'Outras necessidades') + ' — ' + extra,
+        context && 'O que já uso — ' + context,
+        manualTools && (compact ? 'Ferramentas' : context ? 'Outras ferramentas' : 'Ferramentas atuais') + ' — ' + manualTools,
+        timing && (compact ? 'Prazo' : 'Prazo desejado') + ' — ' + timing,
+        budget && (compact ? 'Investimento' : 'Investimento em mente') + ' — ' + budget,
+        !compact && 'Podemos conversar sobre o que é viável, os valores e o prazo?',
+      ].filter(Boolean).join('\n');
+    }
+    // Encurte só os títulos e as frases de apresentação em pedidos longos.
+    const full = compose(false);
+    return full.length <= message.maxLength ? full : compose(true);
   }
 
   function textChanged() {
@@ -498,11 +600,24 @@
     byId('future-scope').hidden = !future.length;
     writeDelivery(byId('future-scope').querySelector('dd'), future);
     const confirmed = tools.read();
-    const lines = goalLines(confirmed, scope, goals);
     const manual = combined() ? connection.value.trim() : '';
-    const link = [manual, ...lines.filter(line => !manual.includes(line))].filter(Boolean).join('\n');
-    byId('connection-summary').hidden = !link;
-    byId('connection-summary').querySelector('dd').textContent = link;
+    const entries = goalEntries(confirmed, scope, goals).filter(line => !manual.includes(line.text));
+    const link = [manual, ...entries.map(line => line.text)].filter(Boolean).join('\n');
+    const summary = byId('connection-summary');
+    summary.hidden = !link;
+    const detail = summary.querySelector('dd');
+    const timed = entries.some(line => line.label);
+    detail.textContent = timed ? manual : link;
+    if (timed) {
+      for (const {phase, label, task} of entries) {
+        const row = document.createElement('div');
+        row.dataset.stage = phase;
+        const heading = document.createElement('strong');
+        heading.textContent = label;
+        row.append(heading, task[0].toUpperCase() + task.slice(1));
+        detail.append(row);
+      }
+    }
     const context = tools.describe(confirmed);
     byId('tools-summary').hidden = !context;
     byId('tools-summary').querySelector('dd').textContent = context;
@@ -517,7 +632,7 @@
       tip = 'Em quais páginas a IA deve atender? Quando uma pessoa da equipe precisa assumir a conversa?';
     }
     const prompts = goalKeys(confirmed, scope).map(key => {
-      const selected = goals[key] || [];
+      const selected = Object.keys(goals[key] || {});
       const {options, tip} = integrations[key];
       return selected.length > 1 ? tip : options[selected[0]]?.[2];
     }).filter(Boolean);
@@ -741,6 +856,7 @@
     models.clear();
     connections.clear();
     connection.value = '';
+    byId('goal-warning').hidden = true;
     byId('connection-summary').hidden = true;
     byId('connection-summary').querySelector('dd').textContent = '';
     goals = {};

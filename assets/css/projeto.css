@@ -79,13 +79,38 @@
 #connection-choices button { text-align:left; display:block; width:100%; position:relative; padding:10px 0 10px 22px; border-bottom:1px solid var(--line); color:var(--mint); font-size:14px; min-height:44px; line-height:1.45 }
 #connection-choices button::before { content:'+'; font-size:18px; line-height:1; position:absolute; left:0 }
 #connection-choices button:hover { color:white }
+#goal-warning { margin-top:20px; padding:12px 16px; color:#ffdaa7; font-size:16px; border-left:2px solid; background:#ffdaa709 }
+#add-integration { display:flex; gap:8px; flex-wrap:wrap; margin-top:22px; font-weight:605; font-size:15px }
+#add-integration p { width:100% }
+#add-integration button { border:1px solid #b59aff58; border-radius:22px; padding:8px 11px; min-height:44px; color:var(--lilac); background:#b59aff10; font-size:14px }
+#add-integration button::before { content:'+'; margin-right:6px }
+#add-integration button:hover { background:#b59aff21 }
 #integration-goals { --goal-accent:var(--lilac); --goal-tint:#b59aff10; --goal-line:#b59aff58 }
 .jp-goal { min-width:0; margin:18px 0 4px; padding:0; border:0 }
 .jp-goal legend { color:var(--goal-accent); padding:0 0 8px; font-size:16px; font-weight:680 }
-:is(#integration-goals,#jp-options) .jp-goal label { display:flex; align-items:center; justify-content:start; gap:10px; margin:0 0 2px; border:1px solid transparent; padding:9px 11px; font-size:15px; border-radius:12px; min-height:44px; font-weight:550; flex-wrap:nowrap; cursor:pointer }
-:is(#integration-goals,#jp-options) .jp-goal label:has(:checked) { border-color:var(--goal-line); background:var(--goal-tint); color:var(--goal-accent) }
-:is(#integration-goals,#jp-options) .jp-goal label:hover { background:var(--goal-tint) }
+:is(#integration-goals,#jp-options) .jp-goal > label { display:flex; align-items:center; justify-content:start; gap:10px; margin:0 0 2px; border:1px solid transparent; padding:9px 11px; font-size:15px; border-radius:12px; min-height:44px; font-weight:550; flex-wrap:nowrap; cursor:pointer }
+:is(#integration-goals,#jp-options) .jp-goal > label:has(:checked) { border-color:var(--goal-line); background:var(--goal-tint); color:var(--goal-accent) }
+:is(#integration-goals,#jp-options) .jp-goal > label:hover { background:var(--goal-tint) }
 :is(#integration-goals,#jp-options) .jp-goal input { margin:0; width:18px; height:18px; flex:none; accent-color:var(--goal-accent); cursor:pointer }
+.goal-stages { margin-top:4px; container-type:inline-size }
+:is(#jp-options,#integration-goals) .goal-stages summary { display:flex; align-items:center; list-style:none; color:var(--goal-accent); font-weight:650; font-size:14px; padding:9px 28px 9px 0; min-height:44px; cursor:pointer; position:relative }
+.goal-stages summary::-webkit-details-marker { display:none }
+.goal-stages summary::after { content:'+'; position:absolute; right:4px; font-size:21px }
+.goal-stages[open] summary::after { content:'−' }
+:is(#jp-options,#integration-goals) .goal-stages label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0; font-size:14px; font-weight:550; border-top:1px solid var(--goal-line); border-bottom:0; padding:7px 0 }
+:is(#jp-options,#integration-goals) .goal-stages select { padding:0 8px; width:166px; max-width:100%; height:44px; flex:none; font-size:15px; border-radius:10px; cursor:pointer; background:#11141c; border:1px solid #ffffff42; color:#dad9e2 }
+:is(#jp-options,#integration-goals) .goal-stages select:has([value=first]:checked) { background:#102522; color:var(--mint); border-color:#9aead957 }
+:is(#jp-options,#integration-goals) .goal-stages select:has([value=later]:checked) { background:#201c2b; color:#d5c6ff; border-color:#c8aaff59 }
+:is(#jp-options,#integration-goals) .goal-stages select[aria-invalid] { background:#251d16; color:#ffdaa7; border-color:#ffdaa798 }
+:is(#jp-options,#integration-goals) .goal-stages small { display:block; margin:0 0 10px; color:#ffdaa7; font-size:14px }
+@container (max-width:368px) {
+  :is(#jp-options,#integration-goals) .goal-stages label { flex-direction:column; align-items:stretch; gap:5px }
+  :is(#jp-options,#integration-goals) .goal-stages select { width:100%; font-size:16px }
+}
+#connection-summary [data-stage] { --accent:#c5c4d1; padding-left:14px; margin-top:12px; border-left:2px solid var(--accent) }
+#connection-summary [data-stage=first] { --accent:var(--mint) }
+#connection-summary [data-stage=later] { --accent:var(--lilac) }
+#connection-summary [data-stage] strong { color:var(--accent); font-size:15px; letter-spacing:-.01em }
 #existing-tools { margin-top:22px; border-block:1px solid var(--line) }
 #existing-tools label { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 }
 #existing-tools select { width:min(100%,208px); color:var(--lilac); font-size:15px; padding-inline:9px }
