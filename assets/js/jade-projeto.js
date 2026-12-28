@@ -10,6 +10,8 @@
     'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
     'Já tenho um site e quero uma IA para responder dúvidas.',
     'Já uso um CRM e quero integrar uma IA para responder dúvidas, consultar o histórico e registrar a conversa.',
+    'Já uso um CRM e quero integrar uma IA para responder dúvidas. Quero consultar o histórico agora e registrar a conversa depois.',
+    'Já tenho um site e quero integrar a IA para responder perguntas. Na primeira etapa, atender visitantes e consultar o catálogo. Depois, receber contatos do formulário.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -64,7 +66,9 @@
     const status = get('jp-status');
     const next = get('jp-next');
     const context = get('jp-context');
+    const editGoals = get('jp-edit-goals');
     let changes = {}, goalEdits = {};
+    let cancelGoals;
     const notice = get('jp-change');
     const suggest = get('jp-suggest');
     const profileButton = get('jp-profile');
@@ -100,6 +104,7 @@
       timing = {};
       changes = {};
       goalEdits = {};
+      cancelGoals = null;
       edits = {};
       staged = null;
       revise.textContent = '← Editar minha frase';
@@ -119,6 +124,9 @@
       next.hidden = true;
       next.onclick = null;
       context.hidden = true;
+      cancelGoals = null;
+      editGoals.hidden = true;
+      editGoals.onclick = null;
       submit.hidden = true;
       plan.hidden = true;
       status.hidden = true;
@@ -139,6 +147,44 @@
       context.textContent = [tools.describe(roles), ...lines].filter(Boolean).join('\n');
       context.hidden = !context.textContent;
     }
+    // A revisão pode voltar às tarefas sem refazer a pergunta sobre
+    // aprovação, nem perder uma função ou etapa editada na sugestão.
+    function reviewContext(keys) {
+      showContext(keys);
+      const enabled = tools.goalKeys({...tools.read(), ...changes}, keys.concat(getCombined()));
+      if (!enabled.length) return;
+      editGoals.hidden = false;
+      editGoals.onclick = () => {
+        const previous = staged || readSelections();
+        const back = revise.textContent;
+        const restore = () => {
+          revise.textContent = back;
+          if (staged) reviewPlan();
+          else reviewSelection(previous);
+        };
+        answer('Tarefas da IA', 'Marque as tarefas e ajuste as etapas que já souber.');
+        revise.textContent = '← Voltar sem alterar';
+        cancelGoals = restore;
+        const group = document.createElement('div');
+        group.className = 'jp-tools';
+        for (const key of enabled) {
+          const selected = tools.selectedGoals(key, goalEdits);
+          group.append(tools.goalField(key, Object.keys(selected), [], selected));
+        }
+        panel.append(group);
+        next.hidden = false;
+        next.disabled = false;
+        next.onclick = () => {
+          saveGoals(group);
+          restore();
+        };
+      };
+    }
+    function saveGoals(group) {
+      for (const field of group.querySelectorAll('.jp-goal')) {
+        goalEdits[field.dataset.for] = tools.readGoal(field);
+      }
+    }
     function review(kind, selected) {
       reviewSelection({[kind]:selected});
     }
@@ -146,13 +192,15 @@
       const keys = Object.keys(selections);
       const multiple = keys.length > 1;
       const keep = getCombined().filter(key => !keys.includes(key));
-      const timed = keys.some(key => timing[key]);
+      const hasEarlyTask = tools.needsAI({...tools.read(), ...changes}, keys, goalEdits);
+      const deferredAI = selections.ia?.every(id => currentPhase('ia', id) === 'later');
+      const timed = keys.some(key => timing[key]) || (hasEarlyTask && deferredAI);
       const hint = multiple ? 'Abra cada solução para ajustar as funções.' : 'Confira as funções.';
       const retained = keep.length ? ' As outras soluções do pedido serão mantidas.' : '';
       answer(multiple ? 'Confira as ' + keys.length + ' soluções' : kinds[keys[0]].name,
         hint + (timed ? ' A seguir, revise o que entra em cada etapa.' :
           ' Ao aplicar, você troca a seleção atual pela sugestão e mantém seu rascunho.') + retained);
-      showContext(keys);
+      reviewContext(keys);
       for (const kind of keys) {
         const project = kinds[kind];
         let group = panel;
@@ -187,8 +235,9 @@
     }
     function readSelections() {
       const selections = {};
-      for (const input of panel.querySelectorAll('input:checked')) {
-        (selections[input.dataset.kind] ??= []).push(input.value);
+      for (const input of panel.querySelectorAll('input[data-kind]')) {
+        const selected = selections[input.dataset.kind] ??= [];
+        if (input.checked) selected.push(input.value);
       }
       return selections;
     }
@@ -205,12 +254,12 @@
       return 'first';
     }
     function reviewPlan() {
-      staged = readSelections();
+      staged ??= readSelections();
       revise.textContent = '← Voltar às funções';
       const retained = getCombined().some(key => !staged[key]);
       answer('O que vem primeiro?', 'Confira as etapas antes de substituir a seleção atual. Seu rascunho será mantido.' +
         (retained ? ' As demais soluções continuam no pedido.' : ''));
-      showContext(Object.keys(staged));
+      reviewContext(Object.keys(staged));
       for (const [kind, ids] of Object.entries(staged)) {
         const group = document.createElement('fieldset');
         group.className = 'jp-stages';
@@ -251,9 +300,12 @@
         }
       }
       const first = phases.filter(phase => phase === 'first').length;
-      submit.disabled = unresolved || !first;
+      const conflict = staged.ia && !selects.some(select => select.dataset.kind === 'ia' && select.value === 'first') &&
+        tools.needsAI({...tools.read(), ...changes}, Object.keys(staged), goalEdits);
+      submit.disabled = unresolved || !first || !!conflict;
       status.classList.toggle('jp-warning', submit.disabled);
       status.textContent = unresolved ? 'Encontrei prazos diferentes para a mesma escolha. Selecione a etapa.' :
+        conflict ? 'Há tarefas de IA na primeira entrega. Inclua ao menos uma função de IA nessa etapa ou reveja as tarefas.' :
         !first ? 'Escolha pelo menos uma função para a primeira entrega ou volte e adicione outra função.' :
         first + ' na primeira entrega · ' + (phases.length - first) + ' para depois';
     }
@@ -322,7 +374,7 @@
           continue;
         }
         if (previous) continue;
-        const field = tools.goalField(key, result.goals[key], result.goalChoices[key]);
+        const field = tools.goalField(key, result.goals[key], result.goalChoices[key], result.goalTiming[key]);
         group.querySelector('[data-tool="' + key + '"]').closest('label').after(field);
       }
     }
@@ -341,17 +393,20 @@
       const group = document.createElement('div');
       group.className = 'jp-tools';
       tools.render(group, result.existing);
+      function checkGoals() {
+        next.disabled = !!group.querySelector('select[aria-invalid=true]');
+      }
       askGoals(group, result);
+      checkGoals();
       group.addEventListener('change', ({target}) => {
         if (target.dataset.tool) askGoals(group, result);
+        checkGoals();
       });
       panel.append(group);
       next.hidden = false;
       next.onclick = () => {
         changes = tools.read(group);
-        for (const field of group.querySelectorAll('.jp-goal')) {
-          goalEdits[field.dataset.for] = tools.readGoal(field);
-        }
+        saveGoals(group);
         // Corrigir “alterar” também corrige as soluções que serão oferecidas.
         const combined = result.combination.length > 1;
         const wanted = new Set(combined ? result.combination : result.options);
@@ -443,6 +498,7 @@
       else updateProfile();
     });
     revise.addEventListener('click', () => {
+      if (cancelGoals) return cancelGoals();
       if (staged) {
         const previous = staged;
         staged = null;
@@ -461,7 +517,7 @@
     suggest.addEventListener('click', interpret);
     plan.addEventListener('click', reviewPlan);
     panel.addEventListener('change', ({target}) => {
-      if (target.dataset.tool || target.dataset.goal) return;
+      if (target.dataset.tool || target.dataset.goal || target.dataset.goalPhase) return;
       if (!staged) return updateSubmit();
       const {kind, id} = target.dataset;
       (edits[kind] ??= {})[id] = target.value;
