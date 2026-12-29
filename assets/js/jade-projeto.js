@@ -14,6 +14,7 @@
     'Já tenho um site e quero integrar a IA para responder perguntas. Na primeira etapa, atender visitantes e consultar o catálogo. Depois, receber contatos do formulário.',
     'Quero que o site e a Jade usem a mesma agenda.',
     'Quero integrar o catálogo do site ao estoque.',
+    'Quero avisar quem pediu quando o produto voltar ao estoque.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
@@ -438,6 +439,20 @@
       }
       if (result.options.length === 1) return clarify(result.options[0], result);
       if (!result.options.length) {
+        if (result.askRecipient) {
+          answer('Quem precisa do aviso?', 'Você pode avisar quem pediu o produto, a equipe da loja ou os dois.');
+          const select = automacao => reviewSelection(result.includeStock ? {sistema:['estoque'], automacao} : {automacao});
+          action('Quem pediu o produto', () => select(['reposicao']));
+          action('A equipe da loja', () => select(['alerta']));
+          action('Os dois', () => select(['alerta','reposicao']));
+          return;
+        }
+        if (result.askRestock) {
+          answer('O que vai voltar?', 'Se for um produto, você pode testar o aviso de reposição sem informar nenhum contato.');
+          action('Produto de volta ao estoque', () => reviewSelection({sistema:['estoque'], automacao:['reposicao']}));
+          action('É outro caso', () => write());
+          return;
+        }
         if (Object.keys(changes).length) {
           answer('O que você quer acrescentar?', 'Escolha uma solução para ver as funções ou edite sua frase para contar o que precisa.');
           showContext();

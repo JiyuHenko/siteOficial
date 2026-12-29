@@ -38,8 +38,8 @@
     },
     automacao: {
       name: 'Automação', intro: 'Conecte as ferramentas',
-      help: 'Escolha o que deve acontecer quando um novo pedido chegar.',
-      goal: 'reduzir o trabalho manual no recebimento de pedidos',
+      help: 'Escolha o que acontece ao receber um pedido ou repor um produto.',
+      goal: 'automatizar tarefas da minha equipe',
       preview: 'Fluxo de um pedido', example: ['Restaurant System', '/portfolio/restaurant-system'],
       tip: 'Quais ferramentas permitem integração? Quem deve ser avisado quando faltar uma informação?',
       initial: ['formulario', 'planilha', 'alerta'],
@@ -49,6 +49,7 @@
         crm: ['Integração com CRM', 'Criar uma oportunidade comercial'],
         alerta: ['Aviso para a equipe', 'Notificar quem vai atender'],
         lembrete: ['Lembrete de retorno', 'Acompanhar pedidos sem resposta'],
+        reposicao: ['Aviso de reposição', 'Avisar quem pediu quando o produto voltar'],
       },
     },
     ia: {
@@ -81,6 +82,12 @@
   const preset = agenda ? 'ia' : Object.hasOwn(kinds, entry) ? entry : null;
   // O fragmento indica o tipo de exemplo. Nenhum dado da simulação é lido.
   const labExamples = {
+    'aviso-estoque': {
+      title:'Me avise quando voltar',
+      description:'A última peça já está reservada. Peça um aviso como cliente, cancele a reserva na loja e revise o texto da Jade. Nenhuma mensagem será enviada.',
+      features:{site:['catalogo'], sistema:['estoque'], ia:['respostas','aprovacao']},
+      reserved:true,
+    },
     'catalogo-jade': {
       title:'A Jade e a última peça',
       description:'Aprove a resposta da Jade e reserve a última peça. Veja como a mudança no estoque afeta a vitrine e o que a equipe precisa revisar.',
@@ -232,7 +239,7 @@
   const stock = byId('preview-stock');
   const addSite = byId('lab-add-site');
   const removeSite = byId('lab-remove-site');
-  let inventory = {};
+  let inventory = {held:!!lab?.reserved};
   let mode = lab?.features.site ? stock : lab?.features.sistema ? together : individual;
   if (mode === stock && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
@@ -240,7 +247,11 @@
   }
   let siteAdded = false;
   const sharedStock = () => has('site','catalogo') && has('sistema','estoque');
-  const stockJade = () => sharedStock() && has('ia','respostas');
+  const restock = () => has('sistema','estoque') && has('automacao','reposicao');
+  // Pedidos já têm uma simulação própria. Também ofereça a de saldo
+  // quando o pedido incluir uma vitrine ou avisos de reposição.
+  const stockJade = () => has('sistema','estoque') && has('ia','respostas') &&
+    (!has('sistema','pedidos') || sharedStock() || restock());
   const sharedAgenda = () => has('site','agenda') && has('ia','agenda');
   modes.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -275,9 +286,13 @@
     const order = (kind === 'sistema' || kind === 'ia') &&
       has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
     const withJade = stockJade();
-    const storefront = sharedStock() && (kind === 'site' || kind === 'sistema' || (kind === 'ia' && withJade));
+    const catalog = sharedStock();
+    const automated = restock();
+    const storefront = (catalog && kind === 'site') || (automated && kind === 'automacao') ||
+      ((catalog || automated || withJade) && kind === 'sistema') || (withJade && kind === 'ia');
     // A reserva pertence à loja, mesmo quando a pessoa troca de aba.
-    if (!sharedStock()) inventory = {};
+    if (!catalog && !automated && !withJade) inventory = {};
+    if (!withJade && !automated) delete inventory.notice;
     if (!withJade || !has('ia','aprovacao')) inventory.approved = false;
     const slots = (kind === 'site' || kind === 'ia') && sharedAgenda();
     const summary = count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
@@ -295,15 +310,19 @@
     modes.hidden = !window.CMPrevia || !(slots || order || storefront);
     modes.classList.toggle('four-modes', storefront && slots && order);
     stock.hidden = !storefront;
-    stock.textContent = withJade ? 'Vitrine + Jade' : 'Site + sistema';
+    stock.textContent = catalog ? (withJade ? 'Vitrine + Jade' : automated ? 'Vitrine + aviso' : 'Site + sistema') :
+      withJade ? 'Estoque + Jade' : 'Reposição';
     together.hidden = !order;
     calendar.hidden = !slots;
-    individual.textContent = kind === 'site' ? 'Só site' : kind === 'ia' ? 'Só Jade' : 'Só sistema';
+    individual.textContent = kind === 'site' ? 'Só site' : kind === 'ia' ? 'Só Jade' : kind === 'automacao' ? 'Só automação' : 'Só sistema';
     const selected = mode.hidden || modes.hidden ? individual : mode;
     for (const button of [individual, stock, calendar, together]) button.setAttribute('aria-pressed', String(button === selected));
-    byId('preview-name').textContent = selected === stock ? (withJade ? 'Catálogo, estoque e Jade' : 'Catálogo e estoque') :
+    const stockTitle = catalog ? (withJade ? 'Catálogo, estoque e Jade' : 'Catálogo e estoque') :
+      withJade ? 'Estoque e atendimento' : 'Estoque e reposição';
+    byId('preview-name').textContent = selected === stock ? stockTitle :
       selected === calendar ? 'Agenda compartilhada' :
-      selected === together ? 'Pedido na loja' : kinds[kind].preview;
+      selected === together ? 'Pedido na loja' :
+      kind === 'automacao' && items.includes('reposicao') ? 'Automação da loja' : kinds[kind].preview;
 
     const screen = byId('preview-screen');
     if (!count || !window.CMPrevia) {
@@ -313,8 +332,9 @@
       screen.replaceChildren(note);
     } else if (selected === stock) {
       const assistant = !withJade ? 'none' : has('ia','aprovacao') ? 'review' : 'auto';
-      if (screen.querySelector('.pv-stock')?.dataset.assistant !== assistant) {
-        window.CMPrevia('stock', [], null, {assistant, inventory});
+      const previous = screen.querySelector('.pv-stock')?.dataset;
+      if (previous?.assistant !== assistant || previous.catalog !== String(catalog) || previous.automated !== String(automated)) {
+        window.CMPrevia('stock', [], null, {assistant, inventory, catalog, automated});
       }
     } else if (selected === calendar) {
       // A troca de aba entre os dois canais preserva a confirmação pendente.
@@ -350,8 +370,9 @@
   // Desativar uma função só pode omitir uma sugestão que ainda não foi editada.
   const briefs = [
     { id:'stock', enabled:sharedStock },
+    { id:'notice', enabled:() => stockJade() && !restock(), preview:'stock' },
     { id:'calendar', enabled:sharedAgenda },
-  ].map(({id, enabled}) => {
+  ].map(({id, enabled, preview = id}) => {
     const label = byId(id + '-brief');
     const input = byId(id + '-include');
     const description = label.querySelector('small');
@@ -369,10 +390,10 @@
       connections.set(key, selected);
     });
     return {
-      id, enabled, label, input, option, description,
+      preview, enabled, label, input, option, description,
       get text() {
         return option() === 'stock-jade' ?
-          'Atualizar o catálogo a cada reserva ou cancelamento e fazer a Jade conferir o estoque antes de responder.' : original;
+          'Sincronizar o catálogo e a Jade com o estoque a cada reserva ou cancelamento.' : original;
       },
     };
   });
@@ -386,7 +407,7 @@
     for (const brief of briefs) {
       brief.description.textContent = brief.text;
       brief.label.hidden = (typeof value === 'string' && !!value) || !brief.enabled() ||
-        !byId('preview-screen').querySelector('.pv-' + brief.id);
+        !byId('preview-screen').querySelector('.pv-' + brief.preview);
       brief.input.checked = !brief.label.hidden && value instanceof Set && value.has(brief.option());
     }
   }
@@ -420,7 +441,7 @@
     const options = [
       ...briefs.map(b => [b.enabled(), b.text]),
       [has('sistema','pedidos') && has('automacao','alerta'), 'Avisar a equipe quando um pedido entrar no sistema.'],
-      [!stockJade() && has('sistema','estoque') && has('ia','respostas'), 'Deixar a IA consultar o estoque para responder sobre disponibilidade.'],
+      [!sharedStock() && has('sistema','estoque') && has('ia','respostas'), 'Deixar a IA consultar o estoque para responder sobre disponibilidade.'],
       [has('site','catalogo') && has('ia','respostas'), 'Usar o catálogo do site para responder a dúvidas sobre produtos.'],
       [has('site','agenda') && has('automacao','lembrete'), 'Enviar um lembrete antes da visita agendada pelo site.'],
       [has('site','catalogo') && has('automacao','formulario'), 'Levar o item escolhido no catálogo para o formulário de pedido.'],
@@ -807,6 +828,9 @@
       ? 'Em que momento os dados precisam ser atualizados? Quem pode consultar ou alterar essas informações?'
       : 'Que informações precisam passar de uma solução para outra? Quem usa cada parte do projeto?';
     if (sharedStock()) tip = 'Quanto tempo a última peça pode ficar reservada? Quem pode liberar a reserva?';
+    if (has('automacao','reposicao') || (stockJade() && manual.includes(byId('notice-brief').querySelector('small').textContent))) {
+      tip = 'Por qual canal a pessoa quer receber o aviso? Como ela pode desistir?';
+    }
     if (sharedAgenda()) tip = 'Quando alguém pede uma troca, quem confirma o novo horário e libera o anterior?';
     if (Object.values(confirmed).includes('connect')) {
       tip = 'Quais dados a nova solução precisa consultar ou atualizar nas ferramentas que você já usa?';
@@ -1127,7 +1151,7 @@
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, mode, siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
+    const before = {kind, page, scope, mode, inventory:{...inventory}, siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
     const confirmed = {...before.tools, ...changes};
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
@@ -1151,7 +1175,9 @@
     labStart.hidden = true;
     siteAdded = false;
     if (selections.site?.includes('agenda') && selections.ia?.includes('agenda')) mode = calendar;
-    else if (selections.site?.includes('catalogo') && selections.sistema?.includes('estoque')) mode = stock;
+    else if (selections.sistema?.includes('estoque') &&
+        (selections.site?.includes('catalogo') || selections.automacao?.includes('reposicao') ||
+          (selections.ia?.includes('respostas') && !selections.sistema.includes('pedidos')))) mode = stock;
     setScope(included, keys[0]);
     show(0);
     return () => {
@@ -1162,6 +1188,9 @@
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
       labStart.hidden = before.labHidden;
       mode = before.mode;
+      inventory = before.inventory;
+      // Recrie a prévia para que os controles usem o saldo restaurado.
+      byId('preview-screen').querySelector('.pv-stock')?.remove();
       siteAdded = before.siteAdded;
       setScope(before.scope, before.kind);
       show(before.page);
