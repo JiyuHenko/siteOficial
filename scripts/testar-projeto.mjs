@@ -25,7 +25,7 @@ async function test(width, manual) {
       return route.abort();
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
-    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio'].includes(pathname);
+    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio', '/products/jade'].includes(pathname);
     if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
     const file = pathname.slice(1) + (html ? '.html' : '');
     return route.fulfill({path:fileURLToPath(new URL(file, root))});
@@ -259,6 +259,42 @@ async function test(width, manual) {
     await click('#jp-undo');
     assert.equal(await stock.isVisible(), false);
   }
+  await page.goto(origin + '/products/jade');
+  await click('a[href="/monte-seu-projeto#catalogo-jade"]');
+  await stock.waitFor();
+  const stockJade = find('.pv-stock-jade');
+  const approveStock = '.pv-stock-jade [data-pv=approve]';
+  const checkReply = async (reserved, approved = false) => {
+    await checkStock(reserved);
+    assert.match(await stockJade.locator('p').innerText(), reserved ? /reservad/i : /\bdisponível/i);
+    assert.equal(await stockJade.getAttribute('data-approved'), String(approved));
+  };
+  await checkReply(false);
+  await click(approveStock);
+  await checkReply(false, true);
+  await click('.pv-stock [data-pv=reserve]');
+  await checkReply(true);
+  await click(approveStock);
+  await checkReply(true, true);
+  await click('.pv-stock [data-pv=retry]');
+  await checkReply(true, true);
+  await click('#preview-single');
+  await click('#preview-stock');
+  await checkReply(true, true);
+  await click('.pv-stock [data-pv=release]');
+  await checkReply(false);
+  await click('.pv-stock [data-pv=reserve]');
+  await click('#kind label:has([value=ia])');
+  await click('#features label:has([value=aprovacao])');
+  assert.equal(await find(approveStock).count(), 0);
+  await checkReply(true);
+  await click('#features label:has([value=aprovacao])');
+  assert.equal(await find('#stock-include').isChecked(), false);
+  await click('#stock-brief');
+  await click('#choose-order');
+  const stockConnection = await find('#connection-text').inputValue();
+  assert.match(stockConnection, /Jade/i);
+  assert.ok(stockConnection.length <= 180);
   await page.goto(origin + '/diagnostico');
   for (const answer of ['saude','whats','agenda','agenda','aberto']) {
     await click('#answers label:has([value=' + answer + '])');
