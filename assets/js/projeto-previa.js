@@ -40,7 +40,7 @@
     ['lembrete', 'time', 'Lembrete', 'Agendar retorno', 'Retorno agendado'],
   ];
 
-  window.CMPrevia = (tipo, ativos, destaque) => {
+  window.CMPrevia = (tipo, ativos, destaque, stock) => {
     const screen = document.getElementById('preview-screen');
     if (!screen) return;
     const on = id => ativos.includes(id);
@@ -136,11 +136,20 @@
     }
 
     // A vitrine e o painel usam o mesmo saldo, limitado à última unidade.
-    function storefront() {
-      let held = false;
+    function storefront({assistant, inventory}) {
+      const jade = assistant !== 'none';
+      const review = assistant === 'review';
+      deck.dataset.assistant = assistant;
+
       function render(actionKey) {
-        const retry = actionKey === 'retry';
+        const {held = false, blocked:retry, approved = false} = inventory;
+        const answer = held ? 'O último anel está reservado. Quer ver outros modelos?' :
+          'Sim, temos uma unidade disponível. Quer que eu separe para você?';
+        const state = !review ? 'Resposta automática' : approved ? 'Aprovada' :
+          inventory.changed ? 'Saldo mudou · Revisar' : 'Em revisão';
         const note = retry ? 'Segunda reserva bloqueada. A única peça já está reservada.' :
+          jade ? (held ? 'Cancele a reserva e confira a nova resposta da Jade.' :
+            'Reserve a última peça e veja a resposta da Jade mudar.') :
           held ? 'A peça continua na loja. Outra pessoa ainda pode vê-la, mas não pode reservá-la.' :
           actionKey === 'release' ? 'Reserva cancelada. A peça já está disponível de novo no site.' :
           'Reserve a última peça no sistema e veja o que muda no site.';
@@ -163,12 +172,21 @@
             ${held ? action('Cancelar reserva', 'reset', 'release') : action('Reservar a última peça', 'box', 'reserve')}
             ${held ? '<button type="button" data-pv="retry"' + (retry ? ' aria-disabled="true"' : '') + '>' +
               (retry ? 'Reserva bloqueada' : 'Tentar outra reserva') + '</button>' : ''}
-          </div>`);
+          </div>
+          ${jade ? `<div class="pv-stock-jade" data-approved="${approved}">
+            <q>Ainda tem esse anel?</q>
+            <strong>${icon('jade')} Jade <span>${state}</span></strong>
+            <p>${answer}</p>
+            ${review ? '<button type="button" data-pv="approve" aria-disabled="' + approved + '">' +
+              icon('ok') + (approved ? 'Resposta aprovada' : 'Aprovar resposta') + '</button>' : ''}
+          </div>` : ''}`);
         if (actionKey) {
-          const button = deck.querySelector(retry ? '[data-pv=retry]' : 'button');
+          const target = actionKey === 'reserve' ? 'release' : actionKey === 'release' ? 'reserve' : actionKey;
+          const button = deck.querySelector('[data-pv=' + target + ']');
           button.focus({preventScroll:true});
           button.scrollIntoView({block:'nearest'});
-          status.textContent = (held ? 'Indisponível. ' : 'Última unidade. ') + note;
+          status.textContent = actionKey === 'approve' ? 'Resposta aprovada na simulação.' :
+            (held ? 'Indisponível. ' : 'Última unidade. ') + note + (jade ? ' Jade. ' + state + '. ' + answer : '');
         }
       }
       render();
@@ -176,12 +194,18 @@
         const button = event.target.closest('button[data-pv]');
         if (!button || button.getAttribute('aria-disabled') === 'true') return;
         const key = button.dataset.pv;
-        if (key === 'reserve') held = true;
-        if (key === 'release') held = false;
+        if (key === 'reserve' || key === 'release') {
+          inventory.held = key === 'reserve';
+          inventory.blocked = false;
+          inventory.approved = false;
+          inventory.changed = true;
+        }
+        if (key === 'retry') inventory.blocked = true;
+        if (key === 'approve') inventory.approved = true;
         render(key);
       });
     }
-    if (tipo === 'stock') return storefront();
+    if (tipo === 'stock') return storefront(stock);
 
     // Site e Jade leem a mesma reserva fictícia. Só confirmar muda o horário.
     function sharedCalendar() {
