@@ -25,7 +25,7 @@ async function test(width, manual) {
       return route.abort();
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
-    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico'].includes(pathname);
+    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio'].includes(pathname);
     if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
     const file = pathname.slice(1) + (html ? '.html' : '');
     return route.fulfill({path:fileURLToPath(new URL(file, root))});
@@ -201,6 +201,64 @@ async function test(width, manual) {
     assert.equal(await find('#lab-need').isVisible(), false);
     assert.equal(await need.inputValue(), '');
   }
+  await page.goto(origin + '/tecnologia-para-comercio');
+  const faq = '.sv-options details:has(a[href="/monte-seu-projeto#catalogo-estoque"])';
+  await click(faq + ' summary');
+  await click(faq + ' a');
+  const stock = find('.pv-stock');
+  await stock.waitFor();
+  const checkStock = async reserved => {
+    assert.equal(await find('#preview-stock').getAttribute('aria-pressed'), 'true');
+    assert.equal(await stock.getAttribute('data-stage'), reserved ? 'reserved' : 'available');
+    assert.deepEqual(await stock.locator('dl dd').allTextContents(), reserved ? ['1','1','0'] : ['1','0','1']);
+    assert.match(await stock.locator('.pv-cover').innerText(), reserved ? /indisponível/i : /última unidade/i);
+  };
+  await checkStock(false);
+  await click('.pv-stock [data-pv=reserve]');
+  await checkStock(true);
+  await click('#kind label:has([value=sistema])');
+  await click('.pv-stock [data-pv=retry]');
+  await checkStock(true);
+  assert.match(await stock.locator('.pv-stock-note').innerText(), /bloqueada/i);
+  assert.equal(await stock.locator('[data-pv=retry]').isDisabled(), true);
+  await click('.pv-stock [data-pv=release]');
+  await checkStock(false);
+  assert.equal(await find('#stock-include').isChecked(), false);
+  const stockText = await find('#stock-brief small').innerText();
+  await click('#choose-order');
+  assert.deepEqual(await find('#priorities input').evaluateAll(inputs => inputs.map(i => i.value)), ['catalogo','estoque']);
+  assert.equal(await find('#connection-text').inputValue(), '');
+  await click('#edit-features');
+  await click('#stock-brief');
+  await click('.pv-stock [data-pv=reserve]');
+  await click('#choose-order');
+  assert.equal(await find('#connection-text').inputValue(), stockText);
+  await click('#review-build');
+  const stockRequest = await message.inputValue();
+  assert.equal(stockRequest.split(stockText).length, 2);
+  assert.doesNotMatch(stockRequest, /ametista|anel|indisponível|\d/i);
+  await click('#edit-order');
+  await click('#edit-features');
+  await click('#features label:has([value=pedidos])');
+  await click('#features label:has([value=estoque])');
+  assert.equal(await stock.isVisible(), false);
+  assert.equal(await find('#stock-brief').isVisible(), false);
+  await click('#choose-order');
+  assert.equal(await find('#connection-text').inputValue(), '');
+  await page.reload();
+  await click('#lab-clear');
+  assert.equal(page.url(), origin + '/monte-seu-projeto#montar');
+  assert.equal(await stock.isVisible(), false);
+  if (!manual) {
+    await click('.jp-line .jp-open');
+    await click('#jp-stock');
+    await click('#jp-suggest');
+    await click('#jp-combine');
+    await click('#jp-apply');
+    await checkStock(false);
+    await click('#jp-undo');
+    assert.equal(await stock.isVisible(), false);
+  }
   await page.goto(origin + '/diagnostico');
   for (const answer of ['saude','whats','agenda','agenda','aberto']) {
     await click('#answers label:has([value=' + answer + '])');
@@ -275,7 +333,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas, catálogo e agenda');
 }
 
 try {

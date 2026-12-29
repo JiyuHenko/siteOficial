@@ -10,8 +10,8 @@
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
 <link rel="stylesheet" href="/assets/css/projeto.css?v=7">
-<link rel="stylesheet" href="/assets/css/projeto-previa.css?v=3">
-<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=9">
+<link rel="stylesheet" href="/assets/css/projeto-previa.css?v=4">
+<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=10">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Monte seu projeto e peça um orçamento | Custom Mind","url":"https://www.custommind.com.br/monte-seu-projeto","description":"Combine site, sistema, automação e atendimento com IA em um só pedido de orçamento. Teste as funções, defina prioridades e revise o projeto com a Custom Mind.","isPartOf":{"@type":"WebSite","name":"Custom Mind","url":"https://www.custommind.com.br/"}}</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -63,6 +63,7 @@
 
   <section id="montar" class="workshop wrap" aria-labelledby="build-question" tabindex="-1">
     <span class="build-anchor" id="site"></span><span class="build-anchor" id="sistema"></span><span class="build-anchor" id="automacao"></span><span class="build-anchor" id="ia"></span><span class="build-anchor" id="agenda"></span>
+    <span class="build-anchor" id="catalogo-estoque"></span>
     <span class="build-anchor" id="labs-pedido"></span><span class="build-anchor" id="labs-parcelas"></span><span class="build-anchor" id="labs-agenda"></span>
     <div class="build-progress" hidden>
       <ol aria-label="Etapas do projeto">
@@ -112,6 +113,7 @@
             <div class="preview-label"><span>Prévia ilustrativa</span><span>Dados fictícios</span></div>
             <div id="preview-modes" role="group" aria-label="Escolha a prévia" hidden>
               <button type="button" id="preview-single" aria-controls="preview-screen" aria-pressed="true">Só sistema</button>
+              <button type="button" id="preview-stock" aria-controls="preview-screen" aria-pressed="false" hidden>Site + sistema</button>
               <button type="button" id="preview-calendar" aria-controls="preview-screen" aria-pressed="false" hidden>Jade + site</button>
               <button type="button" id="preview-together" aria-controls="preview-screen" aria-pressed="false">Jade + sistema</button>
             </div>
@@ -119,6 +121,10 @@
               <div class="window-chrome" aria-hidden="true"><i></i><i></i><i></i><span id="preview-name"></span></div>
               <div id="preview-screen"></div>
             </div>
+            <label id="stock-brief" hidden>
+              <input type="checkbox" autocomplete="off" id="stock-include">
+              <span>Incluir no orçamento<small>Atualizar a disponibilidade no catálogo a cada reserva ou cancelamento no sistema.</small></span>
+            </label>
             <label id="calendar-brief" hidden>
               <input type="checkbox" autocomplete="off" id="calendar-include">
               <span>Incluir no orçamento<small>Usar a mesma agenda para o site e o atendimento com IA.</small></span>
@@ -273,6 +279,7 @@
             <button type="button" id="jp-goal-stages">Etapas no CRM</button>
             <button type="button" id="jp-site-stages">Etapas no site</button>
             <button type="button" id="jp-shared">Agenda compartilhada</button>
+            <button type="button" id="jp-stock">Catálogo + estoque</button>
           </div>
         </div>
         <div id="jp-answer" hidden>
@@ -296,7 +303,7 @@
     <div class="wrap build-pair">
       <h2>Como funciona<br> <em>o orçamento?</em></h2>
       <div>
-        <p>Experimente remarcar um horário com a Jade e veja a agenda do site mudar. Se sua equipe vende por mensagem, teste como uma reserva afeta o estoque e o caixa.</p>
+        <p>Teste como o site e o sistema trabalham juntos. Reserve a última peça e veja a vitrine mudar. Você também pode simular uma venda com a Jade ou remarcar um horário na agenda do site.</p>
         <p>Com o resumo em mãos, a equipe avalia como conectar as ferramentas e o que cabe na primeira entrega. Depois dessa conversa, combinamos preço e prazo com você.</p>
         <a href="/diagnostico" class="studio-link" data-jornada-link="resultado" target="_blank" rel="noopener">Ainda não sabe por onde começar? Faça o diagnóstico <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
@@ -321,9 +328,9 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/projeto-previa.js?v=3" defer></script>
-<script src="/assets/js/jade-intencao.js?v=12" defer></script>
-<script src="/assets/js/jade-projeto.js?v=10" defer></script>
-<script src="/assets/js/projeto.js?v=12" defer></script>
+<script src="/assets/js/projeto-previa.js?v=4" defer></script>
+<script src="/assets/js/jade-intencao.js?v=13" defer></script>
+<script src="/assets/js/jade-projeto.js?v=11" defer></script>
+<script src="/assets/js/projeto.js?v=13" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>

@@ -135,6 +135,54 @@
         ${test(button)}`);
     }
 
+    // A vitrine e o painel usam o mesmo saldo, limitado à última unidade.
+    function storefront() {
+      let held = false;
+      function render(actionKey) {
+        const retry = actionKey === 'retry';
+        const note = retry ? 'Segunda reserva bloqueada. A única peça já está reservada.' :
+          held ? 'A peça continua na loja. Outra pessoa ainda pode vê-la, mas não pode reservá-la.' :
+          actionKey === 'release' ? 'Reserva cancelada. A peça já está disponível de novo no site.' :
+          'Reserve a última peça no sistema e veja o que muda no site.';
+        deck.dataset.stage = held ? 'reserved' : 'available';
+        shell('stock', `
+          <div class="pv-cover">
+            <img src="${picture(0)}" width="680" height="593" alt="">
+            <div><span>Catálogo do site</span><em>Anel<br>Ametista</em>
+              <strong>${held ? 'Indisponível' : 'Última unidade'}</strong>
+            </div>
+          </div>
+          <div class="pv-stock-head">${icon('box')} Estoque da loja</div>
+          <dl>
+            <div><dt>Na loja</dt><dd>1</dd></div>
+            <div><dt>Reservada</dt><dd>${Number(held)}</dd></div>
+            <div><dt>Disponível</dt><dd>${Number(!held)}</dd></div>
+          </dl>
+          <p class="pv-stock-note"${retry ? ' data-blocked' : ''}>${note}</p>
+          <div class="pv-stock-actions">
+            ${held ? action('Cancelar reserva', 'reset', 'release') : action('Reservar a última peça', 'box', 'reserve')}
+            ${held ? '<button type="button" data-pv="retry"' + (retry ? ' aria-disabled="true"' : '') + '>' +
+              (retry ? 'Reserva bloqueada' : 'Tentar outra reserva') + '</button>' : ''}
+          </div>`);
+        if (actionKey) {
+          const button = deck.querySelector(retry ? '[data-pv=retry]' : 'button');
+          button.focus({preventScroll:true});
+          button.scrollIntoView({block:'nearest'});
+          status.textContent = (held ? 'Indisponível. ' : 'Última unidade. ') + note;
+        }
+      }
+      render();
+      deck.addEventListener('click', event => {
+        const button = event.target.closest('button[data-pv]');
+        if (!button || button.getAttribute('aria-disabled') === 'true') return;
+        const key = button.dataset.pv;
+        if (key === 'reserve') held = true;
+        if (key === 'release') held = false;
+        render(key);
+      });
+    }
+    if (tipo === 'stock') return storefront();
+
     // Site e Jade leem a mesma reserva fictícia. Só confirmar muda o horário.
     function sharedCalendar() {
       const hours = ['09:00', '11:30', '15:00'];

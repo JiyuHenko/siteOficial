@@ -180,6 +180,32 @@
     return false;
   }
 
+  function normalizeInventory(text) {
+    // “Itens sem estoque” descreve o estado dos itens. Já “catálogo sem
+    // estoque” e “sem controle de estoque” continuam recusas.
+    const filters = text.replace(/\bnao (?:quero |deve )?(?:exib\w+|mostr\w+) (?=(?:os )?(?:produtos|itens|pecas) sem estoque\b(?! nem\b))/g, 'ocultar ');
+    const inventory = filters
+      .replace(/\b(produtos?|itens|item|pecas?|ficar|estiver) sem estoque\b/g,
+        (match, item, index) => /\b(?:catalogo|vitrine) de $/.test(filters.slice(0, index)) ? match : item + ' com estoque zerado')
+      // Reservas de mercadoria e disponibilidade no catálogo não são horários.
+      .replace(/\breservas? (?:d[aeo]s? )?(?=(?:produtos?|itens|item|pecas?|ultima unidade)\b)/g, '')
+      .replace(/\b(?:a )?disponibilidade (?=(?:d[eo]s? (?:produtos?|itens|item)|no (?:catalogo|estoque)|na vitrine)\b)/g, '');
+
+    // Só inferir uma vitrine quando houver um canal público. A equipe também
+    // pode pedir uma lista de produtos em estoque dentro do próprio sistema.
+    if (!names.site.test(inventory) || rules.site.catalogo.test(inventory)) return inventory;
+    const channelName = new RegExp(names.site.source + '|' + names.sistema.source, 'g');
+    function asCatalog(match, index, source) {
+      const prefix = source.slice(0, index + match.length);
+      const channel = [...prefix.matchAll(channelName)].at(-1);
+      return channel && names.sistema.test(channel[0]) ? match : match + ' catalogo';
+    }
+    return inventory
+      .replace(/\b(?:produtos em destaque|quantidade em estoque de cada produto)\b/g, asCatalog)
+      .replace(/\b(?:mostr\w+|exib\w+) (?:n[oa] (?:site|pagina) )?(?:so |apenas |somente )?o que (?:esta |estiver |temos )(?:disponivel )?em estoque\b/g, asCatalog)
+      .replace(/\b(?:mostr\w+|exib\w+|ocult\w+|(?:site|pagina) com) (?:n[oa] (?:site|pagina) )?(?:so |apenas |somente )?(?:os |as |dos |de )?(?:produtos|itens|pecas)\b/g, asCatalog);
+  }
+
   function separateTools(value) {
     const existing = {};
     // “Não tenho um site” não significa “não quero um site”.
@@ -266,9 +292,11 @@
       // A menção explícita a um site atual continua tendo precedência.
       const booking = !existing.site && (sharedCalendar(text) ||
         /\b(?:agend\w*|horarios?|consultas?|agenda compartilhada) no site (?:e|ou) (?:uma? |[ao] )?(?:ia|jade|bot|chatbot)\b/.test(text));
-      if (onSite && !booking) text = text.replace(/\bno (site)\b/g, referenceTo);
+      const showStock = !existing.site && rules.sistema.estoque.test(text) && rules.site.catalogo.test(text)
+        && !text.match(goalRules.site.catalog) && /\b(?:catalogo do site|(?:exib\w+|mostr\w+) no site)\b/.test(text);
+      if (onSite && !booking && !showStock) text = text.replace(/\bno (site)\b/g, referenceTo);
       text = text.replace(/\b(?:catalogo|formulario) do (site)\b/g, (match, word) =>
-        match.split(' ')[0] + referenceTo(match, word));
+        showStock && match.startsWith('catalogo') ? match : match.split(' ')[0] + referenceTo(match, word));
     }
     if (linked && names.ia.test(text)) {
       text = text.replace(/\b(?:ao|com o|com|no|e o|e|integrar (?:so |apenas )?o|conectar o) (crm|site)\b/g, referenceTo);
@@ -289,6 +317,12 @@
       delete integration.goalChoices[key];
     }
     text = integration.text.replace(/\bescolher entre\b/g, 'ou');
+    // Integrar o catálogo de um site que a pessoa já usa ao estoque
+    // exige controle de estoque, sem sugerir a criação de outro site.
+    if (existing.site === 'connect' && linked && rules.sistema.estoque.test(text)) {
+      text = text.replace(/\b(?:integrar|conectar) (?:[oa] )?(?:catalogo|vitrine)(?: do(?: meu| nosso)?(?: site)?)? +(?:ao|com o) estoque\b/g, 'estoque')
+        .replace(/\b(?:integrar|conectar) (?:o )?estoque (?:ao|a|com [ao]) (?:catalogo|vitrine)(?: do site)?\b/g, 'estoque');
+    }
     // Havendo mais de um destino possível para a IA, deixe o visitante
     // indicar quais quer conectar, sem sugerir uma automação adicional.
     const chooseTools = linked && names.ia.test(text) && (existing.site || existing.crm);
@@ -539,7 +573,7 @@
       .replace(/\b(graficos?|relatorios?) de vendas\b/g, '$1')
       .replace(/\b(pagina|site) (?:de |para )?vendas\b/g, '$1 vitrine')
       .replace(/horarios? de (?:funcionamento|abertura|atendimento)/g, 'funcionamento');
-    const {text, existing, goals, goalChoices} = separateTools(normalizeStages(normalized));
+    const {text, existing, goals, goalChoices} = separateTools(normalizeInventory(normalizeStages(normalized)));
     // Uma hipótese sobre a tarefa não deve ser pré-selecionada.
     const uncertain = phrase.match(/\b(?:nao sei se|talvez|nao decidi se|estou em duvida se)\b[^.;!?\n]*/g);
     for (const [key, ids] of Object.entries(goals)) {

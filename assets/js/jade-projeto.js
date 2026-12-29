@@ -13,6 +13,7 @@
     'Já uso um CRM e quero integrar uma IA para responder dúvidas. Quero consultar o histórico agora e registrar a conversa depois.',
     'Já tenho um site e quero integrar a IA para responder perguntas. Na primeira etapa, atender visitantes e consultar o catálogo. Depois, receber contatos do formulário.',
     'Quero que o site e a Jade usem a mesma agenda.',
+    'Quero integrar o catálogo do site ao estoque.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
