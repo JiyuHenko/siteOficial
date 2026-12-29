@@ -6,6 +6,18 @@ const window = {};
 vm.runInNewContext(readFileSync('assets/js/jade-intencao.js','utf8'), {window});
 const interpret = window.CMJadeInterpretar;
 const examples = [
+  ['Quero um catálogo sem controle de estoque.', 'site', ['catalogo']],
+  ['Quero que o site mostre os produtos, sem estoque.', 'site', ['catalogo']],
+  ['Catálogo de produtos sem estoque.', 'site', ['catalogo']],
+  ['Quero um catálogo sem integração com o estoque.', 'site', ['catalogo']],
+  ['Quero um catálogo sem estoque nem pedidos e com galeria de fotos.', 'site', ['catalogo','avaliacoes']],
+  ['Não quero catálogo, apenas estoque.', 'sistema', ['estoque']],
+  ['Quero um sistema que liste os produtos disponíveis em estoque.', 'sistema', ['estoque']],
+  ['Quero que o sistema liste itens sem estoque.', 'sistema', ['estoque']],
+  ['Preciso exibir no sistema a quantidade em estoque de cada produto.', 'sistema', ['estoque']],
+  ['Não quero mostrar itens sem estoque nem criar um catálogo. Preciso de um sistema para o caixa.', 'sistema', ['caixa']],
+  ['Quero um site com catálogo e reserva de horários.', 'site', ['catalogo','agenda']],
+  ['Quero que a Jade responda sobre a disponibilidade de produtos.', 'ia', ['respostas'], true],
   ['Só preciso controlar o caixa e o estoque. Não quero um site nem um robô.', 'sistema', ['estoque','caixa']],
   ['Quero um site sem fotos, com endereço e link para o WhatsApp. Não quero IA.', 'site', ['whats','mapa']],
   ['Quero uma página para mostrar os produtos, mas dispenso chatbot.', 'site', ['catalogo']],
@@ -89,6 +101,8 @@ for (const [phrase, options] of alternatives) {
 }
 // Uma alternativa pode estar escrita como uma função em vez do nome da solução.
 const decisions = [
+  ['Um catálogo ou controle de estoque?', {site:['catalogo'],sistema:['estoque']}],
+  ['Não sei se preciso de uma vitrine ou de um controle de estoque.', {site:['catalogo'],sistema:['estoque']}],
   ['Quero uma IA no meu CRM para consultar o histórico ou uma automação para criar oportunidades.', {ia:[],automacao:['crm']}],
   ['Estou em dúvida entre um site com mapa ou um sistema para controlar o estoque.', {site:['mapa'],sistema:['estoque']}],
   ['Não sei se vale mais a pena fazer um site ou investir num chatbot.', {site:[], ia:[]}],
@@ -137,7 +151,34 @@ for (const [phrase, kind, ids, pending] of conflicts) {
   assert.ok(pending.every(id => result.excluded[kind].includes(id)), phrase);
 }
 // Uma frente explícita pode ter menos pontos que outra ou ainda não ter funções.
+const store = {site:['catalogo'],sistema:['estoque']};
 const combinations = [
+  ['Quero mostrar no site só o que está em estoque.', store],
+  ['Quero uma página que exiba a disponibilidade de produtos em estoque.', store],
+  ['Um site com fotos e um sistema para mostrar só o que está em estoque.', {site:['avaliacoes'],sistema:['estoque']}],
+  ['Quero que o catálogo do site mostre só o que está disponível em estoque.', store],
+  ['Quero integrar o catálogo do site ao estoque.', store],
+  ['Quero que o site mostre apenas os produtos em estoque.', store],
+  ['Exibir no site a disponibilidade dos produtos em estoque.', store],
+  ['Quero um catálogo com controle de estoque e reserva de produtos.', store],
+  ['Quando uma peça ficar sem estoque, quero ocultar essa peça no catálogo.', store],
+  ['Ocultar os produtos sem estoque na vitrine do site.', store],
+  ['No catálogo do site, marque itens sem estoque como indisponíveis.', store],
+  ['Não exibir itens sem estoque no catálogo do site.', store],
+  ['Quero que o site não mostre produtos sem estoque.', store],
+  ['No site quero exibir itens disponíveis em estoque.', store],
+  ['Mostrar no catálogo apenas os itens disponíveis em estoque.', store],
+  ['Quero mostrar no site só os produtos com estoque.', store],
+  ['Quero um site para exibir a quantidade em estoque de cada produto.', store],
+  ['Quero um site com apenas os produtos em estoque.', store],
+  ['Quero uma vitrine que esconda produtos sem estoque.', store],
+  ['Quero um site com estoque e reserva da última unidade.', {site:[],sistema:['estoque']}],
+  ['Quero um site com produtos em destaque e um sistema de estoque.', store],
+  ['Quero um site com fotos e um sistema que mostre os itens disponíveis em estoque.', {site:['avaliacoes'],sistema:['estoque']}],
+  ['Quero um site com catálogo e estoque, mas sem reserva de produtos.', store],
+  ['Quero um catálogo e uma IA para consultar disponibilidade de horários.', {site:['catalogo'],ia:['agenda']}],
+  ['Preciso que o site e a Jade consultem a mesma agenda. Também quero catálogo e estoque.',
+    {site:['catalogo','agenda'],sistema:['estoque'],ia:['agenda']}],
   ['Tenho uma ótica. Quero montar uma vitrine online e dar baixa no estoque quando vender.',
     {site:['catalogo'], sistema:['estoque']}],
   ['Quero uma página com mapa e fotos e uma assistente que responda pelo WhatsApp.',
@@ -307,6 +348,30 @@ assert.ok(!JSON.stringify(interpret('Texto confidencial ABC35. Estoque agora, ca
 // Ferramentas já usadas e pedidos novos. Somente as chaves de uma
 // solução a contratar ou alterar devem entrar no percurso de funções.
 const tools = [
+  ['Quero atualizar o estoque e a disponibilidade no catálogo do site e uma IA que responda perguntas.',
+    {}, {...store,ia:['respostas']}],
+  ['Quero uma IA para responder dúvidas e o catálogo do site integrado ao estoque.',
+    {}, {...store,ia:['respostas']}],
+  ['Quero exibir no site os produtos disponíveis em estoque e ter uma IA para triagem.',
+    {}, {...store,ia:['triagem']}],
+  ['Quero que a IA consulte o catálogo do site e o estoque.',
+    {site:'connect'}, {sistema:['estoque'],ia:[]}, {site:['catalog']}],
+  ['Já tenho site com catálogo. Quero integrar o catálogo do site ao estoque.',
+    {site:'connect'}, {sistema:['estoque']}],
+  ['Já tenho site com catálogo. Quero integrar o catálogo ao estoque.',
+    {site:'connect'}, {sistema:['estoque']}],
+  ['Quero integrar o catálogo do meu site ao estoque.',
+    {site:'connect'}, {sistema:['estoque']}],
+  ['Quero integrar o catálogo do site ao meu sistema de estoque.',
+    {sistema:'connect'}, {site:['catalogo']}],
+  ['Já tenho um site e quero integrar o estoque ao catálogo.',
+    {site:'connect'}, {sistema:['estoque']}],
+  ['Só quero integrar o catálogo do meu site atual ao estoque.',
+    {site:'connect'}, {sistema:['estoque']}],
+  ['Quero integrar a vitrine do site existente com o estoque.',
+    {site:'connect'}, {sistema:['estoque']}],
+  ['Quero integrar o catálogo do meu site ao meu sistema de estoque.',
+    {site:'connect',sistema:'connect'}, {automacao:[]}],
   ['Preciso de uma IA no site da minha empresa.',
     {site:'connect'}, {ia:[]}],
   ['Não tenho site e nem sistema. Preciso de um sistema.',
@@ -920,6 +985,8 @@ assert.equal(interpret('Um site e um chatbot com a mesma agenda, sem aprovação
 const refusedCalendar = interpret('Agenda compartilhada entre o site e a IA, sem agenda.');
 for (const kind of ['site','ia']) assert.deepEqual([...refusedCalendar.conflicts[kind]], ['agenda']);
 assert.ok(!JSON.stringify(interpret('XYZ42. Quero que o site e a Jade usem a mesma agenda.')).toLowerCase().includes('xyz42'));
+
+assert.ok(!JSON.stringify(interpret('XYZ44. Ocultar os produtos sem estoque na vitrine do site.')).toLowerCase().includes('xyz44'));
 
 const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');
 assert.deepEqual([...schedule.conflicts.site], []);

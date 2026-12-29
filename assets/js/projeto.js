@@ -81,6 +81,11 @@
   const preset = agenda ? 'ia' : Object.hasOwn(kinds, entry) ? entry : null;
   // O fragmento indica o tipo de exemplo. Nenhum dado da simulação é lido.
   const labExamples = {
+    'catalogo-estoque': {
+      title:'Catálogo e estoque',
+      description:'Selecionamos o catálogo do site e o estoque do sistema. Reserve a última peça na prévia e veja o que muda para quem visita a loja.',
+      features:{site:['catalogo'], sistema:['estoque']},
+    },
     'labs-pedido': {
       title:'Labs · Pedidos',
       requires:{sistema:['pedidos','estoque','caixa'], ia:['aprovacao']},
@@ -214,15 +219,21 @@
     }
   }
 
-  // A prévia não escreve no orçamento. Só o botão explícito inclui um site.
+  // A prévia é ilustrativa. Somente uma escolha explícita altera o orçamento.
   const modes = byId('preview-modes');
   const individual = byId('preview-single');
   const together = byId('preview-together');
   const calendar = byId('preview-calendar');
+  const stock = byId('preview-stock');
   const addSite = byId('lab-add-site');
   const removeSite = byId('lab-remove-site');
-  let mode = lab?.features.sistema ? together : individual;
+  let mode = entry === 'catalogo-estoque' ? stock : lab?.features.sistema ? together : individual;
+  if (mode === stock && window.CMPrevia) {
+    // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
+    modes.before(byId('catalogo-estoque'));
+  }
   let siteAdded = false;
+  const sharedStock = () => has('site','catalogo') && has('sistema','estoque');
   const sharedAgenda = () => has('site','agenda') && has('ia','agenda');
   modes.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -256,6 +267,7 @@
     updateScope();
     const order = (kind === 'sistema' || kind === 'ia') &&
       has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
+    const storefront = (kind === 'site' || kind === 'sistema') && sharedStock();
     const slots = (kind === 'site' || kind === 'ia') && sharedAgenda();
     const summary = count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
     const area = {ia:'na IA', sistema:'no sistema', site:'no site', automacao:'na automação'};
@@ -269,13 +281,15 @@
     byId('calendar-option').hidden = !window.CMPrevia || !fromAgenda || combined() || !has('ia','agenda') ||
       !plainSite || !!tools.read().site || !picker.showModal;
     removeSite.hidden = !siteAdded || !slots || scope.length !== 2 || !plainSite;
-    modes.hidden = !window.CMPrevia || !(slots || order);
+    modes.hidden = !window.CMPrevia || !(slots || order || storefront);
+    stock.hidden = !storefront;
     together.hidden = !order;
     calendar.hidden = !slots;
     individual.textContent = kind === 'site' ? 'Só site' : kind === 'ia' ? 'Só Jade' : 'Só sistema';
     const selected = mode.hidden || modes.hidden ? individual : mode;
-    for (const button of [individual, calendar, together]) button.setAttribute('aria-pressed', String(button === selected));
-    byId('preview-name').textContent = selected === calendar ? 'Agenda compartilhada' :
+    for (const button of [individual, stock, calendar, together]) button.setAttribute('aria-pressed', String(button === selected));
+    byId('preview-name').textContent = selected === stock ? 'Catálogo e estoque' :
+      selected === calendar ? 'Agenda compartilhada' :
       selected === together ? 'Pedido na loja' : kinds[kind].preview;
 
     const screen = byId('preview-screen');
@@ -284,6 +298,8 @@
       note.className = 'empty-preview';
       note.textContent = count ? describe(kind, items) : 'Sua prévia aparece aqui quando você escolhe uma função.';
       screen.replaceChildren(note);
+    } else if (selected === stock) {
+      if (!screen.querySelector('.pv-stock')) window.CMPrevia('stock', []);
     } else if (selected === calendar) {
       // A troca de aba entre os dois canais preserva a confirmação pendente.
       if (!screen.querySelector('.pv-calendar')) window.CMPrevia('calendar', []);
@@ -291,7 +307,7 @@
       const previous = screen.querySelector('.pv-linked');
       if (previous?.dataset.cash !== String(has('sistema','caixa'))) window.CMPrevia('linked', active('sistema'));
     } else window.CMPrevia(kind, items, highlight);
-    syncCalendarBrief();
+    syncBriefs();
   }
 
   function updatePriorities() {
@@ -314,34 +330,51 @@
   // Um texto sobre a integração de duas soluções não deve ir para outro pedido.
   const connections = new Map();
   const connection = byId('connection-text');
-  const calendarBrief = byId('calendar-brief');
-  const includeCalendar = byId('calendar-include');
-  const calendarText = calendarBrief.querySelector('small').textContent;
-  // Só a sugestão original acompanha as funções. Texto editado pertence à pessoa.
-  function savedConnection() {
-    const value = connections.get(scope.join('+')) || '';
-    return value === calendarText && !sharedAgenda() ? '' : value;
-  }
-  function syncCalendarBrief() {
-    const value = savedConnection();
-    calendarBrief.hidden = !sharedAgenda() || !byId('preview-screen').querySelector('.pv-calendar') ||
-      (!!value && value !== calendarText);
-    includeCalendar.checked = !calendarBrief.hidden && value === calendarText;
-  }
-  includeCalendar.addEventListener('change', () => {
-    if (calendarBrief.hidden) return;
-    connections.set(scope.join('+'), includeCalendar.checked ? calendarText : '');
+  // Por combinação, guarde as sugestões marcadas ou o texto livre da pessoa.
+  // Desativar uma função só pode omitir uma sugestão que ainda não foi editada.
+  const briefs = [
+    { id:'stock', enabled:sharedStock },
+    { id:'calendar', enabled:sharedAgenda },
+  ].map(({id, enabled}) => {
+    const label = byId(id + '-brief');
+    const input = byId(id + '-include');
+    const text = label.querySelector('small').textContent;
+    input.addEventListener('change', () => {
+      if (label.hidden) return;
+      begin();
+      const key = scope.join('+');
+      const selected = connections.get(key) || new Set();
+      if (!(selected instanceof Set)) return;
+      if (input.checked) selected.add(id);
+      else selected.delete(id);
+      connections.set(key, selected);
+    });
+    return {id, enabled, label, input, text};
   });
+  function savedConnection() {
+    const value = connections.get(scope.join('+'));
+    if (typeof value === 'string') return value;
+    return briefs.filter(b => value?.has(b.id) && b.enabled()).map(b => b.text).join(' ');
+  }
+  function syncBriefs() {
+    const value = connections.get(scope.join('+'));
+    for (const brief of briefs) {
+      brief.label.hidden = (typeof value === 'string' && !!value) || !brief.enabled() ||
+        !byId('preview-screen').querySelector('.pv-' + brief.id);
+      brief.input.checked = !brief.label.hidden && value instanceof Set && value.has(brief.id);
+    }
+  }
   const examples = byId('connection-examples');
   const choices = byId('connection-choices');
   function editConnection() {
-    connections.set(scope.join('+'), connection.value);
+    const match = briefs.find(b => b.enabled() && b.text === connection.value);
+    connections.set(scope.join('+'), match ? new Set([match.id]) : connection.value);
     examples.hidden = !choices.childElementCount || !!connection.value;
   }
   connection.addEventListener('input', editConnection);
 
   function showLabNeed() {
-    const relevant = lab && Object.entries(lab.requires).every(([key, ids]) => ids.every(id => has(key, id)));
+    const relevant = lab?.requires && Object.entries(lab.requires).every(([key, ids]) => ids.every(id => has(key, id)));
     suggestion.hidden = !relevant || !!need.value;
     labNeed.textContent = relevant ? lab.need : '';
   }
@@ -359,8 +392,7 @@
     choices.replaceChildren();
     if (!combined()) return;
     const options = [
-      [has('site','catalogo') && has('sistema','estoque'), 'Mostrar no catálogo apenas os itens disponíveis em estoque.'],
-      [sharedAgenda(), calendarText],
+      ...briefs.map(b => [b.enabled(), b.text]),
       [has('sistema','pedidos') && has('automacao','alerta'), 'Avisar a equipe quando um pedido entrar no sistema.'],
       [has('sistema','estoque') && has('ia','respostas'), 'Deixar a IA consultar o estoque para responder sobre disponibilidade.'],
       [has('site','catalogo') && has('ia','respostas'), 'Usar o catálogo do site para responder a dúvidas sobre produtos.'],
@@ -748,6 +780,7 @@
     if (combined()) tip = link
       ? 'Em que momento os dados precisam ser atualizados? Quem pode consultar ou alterar essas informações?'
       : 'Que informações precisam passar de uma solução para outra? Quem usa cada parte do projeto?';
+    if (sharedStock()) tip = 'Quanto tempo a última peça pode ficar reservada? Quem pode liberar a reserva?';
     if (sharedAgenda()) tip = 'Quando alguém pede uma troca, quem confirma o novo horário e libera o anterior?';
     if (Object.values(confirmed).includes('connect')) {
       tip = 'Quais dados a nova solução precisa consultar ou atualizar nas ferramentas que você já usa?';
@@ -1009,6 +1042,7 @@
     }
   }
   byId('lab-clear').addEventListener('click', () => {
+    connections.delete(scope.join('+'));
     forgetLab();
     models.clear();
     initialize();
@@ -1091,6 +1125,7 @@
     labStart.hidden = true;
     siteAdded = false;
     if (selections.site?.includes('agenda') && selections.ia?.includes('agenda')) mode = calendar;
+    else if (selections.site?.includes('catalogo') && selections.sistema?.includes('estoque')) mode = stock;
     setScope(included, keys[0]);
     show(0);
     return () => {

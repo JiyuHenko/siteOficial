@@ -62,6 +62,10 @@ Em `/monte-seu-projeto#labs-agenda` e `/monte-seu-projeto#agenda`, o site começ
 
 Os atalhos `#site`, `#sistema`, `#automacao`, `#ia` e `#agenda` abrem sugestões específicas. Sem atalho, o configurador usa a prioridade do diagnóstico quando a personalização está ativa. As funções de cada tipo ficam na memória da página. O rascunho e os campos livres não vão para o armazenamento da sessão nem para os eventos da Custom Mind.
 
+Em `/monte-seu-projeto#catalogo-estoque`, “Site + sistema” mostra a vitrine e os saldos da equipe. O atalho também aparece na página de comércio, na pergunta sobre vender a última peça duas vezes. Reserve a unidade, tente reservar de novo e cancele. O saldo físico permanece em um. O saldo disponível cai para zero na reserva e volta a um no cancelamento. Alterne entre Site e Sistema durante a reserva. Teste também “Catálogo + estoque” nos exemplos da Jade.
+
+“Incluir no orçamento” permite selecionar as sugestões de catálogo e de agenda no mesmo projeto. Em Prioridades, remova uma das funções e confira se só a frase correspondente sai do resumo. Ao restaurar a função, a sugestão marcada deve voltar. Uma descrição editada manualmente sempre tem precedência. A simulação não consulta um estoque real e os dados da peça não vão para o orçamento.
+
 Em “Combinar soluções”, marque site e sistema. Selecione catálogo e estoque e avance para as prioridades. Teste os exemplos de integração, que só entram no resumo quando escolhidos. O texto é editável e fica na memória da página por combinação de soluções. Ao remover o sistema, a integração deve sair do novo resumo. Ao recolocá-lo, a descrição deve voltar. O botão de recomeçar apaga esse histórico. A equipe confirma a viabilidade de cada integração.
 
 Ao alterar `assets/js/projeto.js`, confira as funções em `assets/js/projeto-previa.js` e a geração do pedido. Teste a edição do texto seguida de mudança nas prioridades. A pessoa precisa poder comparar o novo resumo com o rascunho e escolher qual compartilhar. Confira também a redefinição, os atalhos da Jade e a navegação com teclado. A abertura em `assets/js/projeto-scene.js` usa `assets/img/projeto-camadas.webp` quando o canvas está indisponível.
@@ -100,7 +104,7 @@ Teste o campo livre de ferramentas com 110 caracteres antes de aplicar uma suges
 
 A interface em `assets/js/jade-projeto.js` apresenta as opções antes de aplicar. O configurador valida os códigos, mantém os campos preenchidos e oferece desfazer até a próxima edição das funções ou troca de etapa. Rode `node scripts/testar-jade.mjs` para conferir as frases de referência. Confira também a revisão de um pedido editado e o uso sem os scripts da assistente.
 
-O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas, a proteção do rascunho e os três atalhos do Labs com e sem interpretador, incluindo a quitação e o estorno de uma venda parcelada, a simulação de um pedido com e sem caixa, a passagem pelo diagnóstico e a agenda compartilhada. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
+O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium em 390 e 1.440 px. Ele serve os arquivos locais em memória, bloqueia envios e testa a edição de etapas, a proteção do rascunho e os três atalhos do Labs com e sem interpretador, incluindo a quitação e o estorno de uma venda parcelada, a simulação de um pedido com e sem caixa, a integração entre catálogo e estoque, a passagem pelo diagnóstico e a agenda compartilhada. Para preparar o ambiente, use `npm install --no-save --package-lock=false playwright` e `npx playwright install chromium`. Se já houver Chromium, indique o executável em `CHROMIUM_PATH`.
 
 ## Custom Mind Labs
 
