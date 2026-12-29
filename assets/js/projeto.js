@@ -83,12 +83,21 @@
   const labExamples = {
     'labs-pedido': {
       title:'Labs · Pedidos',
+      requires:{sistema:['pedidos','estoque','caixa'], ia:['aprovacao']},
       description:'Selecionamos pedidos, estoque e caixa, além de atendimento com IA. Confira as duas soluções e ajuste as funções.',
       features:{sistema:['pedidos','estoque','caixa'], ia:['respostas','aprovacao','humano']},
       need:'Reservar os itens após a aprovação da equipe e registrar a venda no caixa só no pagamento.',
     },
+    'labs-parcelas': {
+      title:'Labs · Vendas parceladas',
+      requires:{sistema:['pedidos','caixa']},
+      description:'Comece com pedidos, estoque, caixa e atendimento com IA. Em Prioridades, você pode incluir o controle de parcelas no orçamento.',
+      features:{sistema:['pedidos','estoque','caixa'], ia:['respostas','aprovacao','humano']},
+      need:'Separar o valor recebido do saldo a receber, identificar parcelas em atraso e estornar só o que já foi pago em caso de devolução.',
+    },
     'labs-agenda': {
       title:'Labs · Agenda',
+      requires:{ia:['agenda']},
       description:'Selecionamos a consulta de horários, a aprovação das respostas e o atendimento humano. Ajuste o que fizer sentido para sua equipe.',
       features:{ia:['agenda','aprovacao','humano']},
       need:'Manter o horário original até confirmar a troca e oferecer vagas à lista de espera após um cancelamento.',
@@ -212,7 +221,7 @@
   const calendar = byId('preview-calendar');
   const addSite = byId('lab-add-site');
   const removeSite = byId('lab-remove-site');
-  let mode = entry === 'labs-pedido' ? together : individual;
+  let mode = lab?.features.sistema ? together : individual;
   let siteAdded = false;
   const sharedAgenda = () => has('site','agenda') && has('ia','agenda');
   modes.addEventListener('click', event => {
@@ -332,9 +341,7 @@
   connection.addEventListener('input', editConnection);
 
   function showLabNeed() {
-    const relevant = lab && (lab.features.sistema
-      ? ['pedidos','estoque','caixa'].every(id => has('sistema', id)) && has('ia','aprovacao')
-      : has('ia','agenda'));
+    const relevant = lab && Object.entries(lab.requires).every(([key, ids]) => ids.every(id => has(key, id)));
     suggestion.hidden = !relevant || !!need.value;
     labNeed.textContent = relevant ? lab.need : '';
   }

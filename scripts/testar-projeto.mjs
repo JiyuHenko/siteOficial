@@ -78,22 +78,63 @@ async function test(width, manual) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const storage = await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer]));
   assert.doesNotMatch(storage, /TesteLocal|Já uso um CRM/);
-  for (const order of [true, false]) {
-    const lab = order ? 'pedido' : 'agenda';
+  async function installments() {
+    const cents = async selector => parseInt((await find(selector).innerText()).replace(/\D/g, ''), 10);
+    const receipt = async (phase, stock, cash, due) => {
+      assert.equal(await find('#order').getAttribute('data-phase'), phase);
+      assert.equal(await find('#physical').innerText(), String(stock));
+      assert.equal(await cents('#cash'), cash);
+      if (due) assert.equal(await find('#receivable').isVisible(), true);
+      assert.equal(await cents('#receivable'), due);
+    };
+    await find('#business').selectOption('saude');
+    for (const refund of [true, false]) {
+      assert.equal(await find('#payment [value=full]').isChecked(), true);
+      await click('#less');
+      await click('#payment label:has([value=split])');
+      assert.equal(await cents('#order-total'), 4500);
+      await click('#proceed');
+      assert.equal(await find('#held').innerText(), '1');
+      assert.equal(await cents('#cash'), 24000);
+      await click('#proceed');
+      await receipt('partial', 3, 26250, 2250);
+      await click('#alternative');
+      await receipt('late', 3, 26250, 2250);
+      assert.match(await find('#payments').innerText(), /em atraso/i);
+      if (refund) {
+        await click('#refund-partial');
+        await receipt('refunded', 4, 24000, 0);
+        assert.equal(await cents('#outflow dd'), 2250);
+        assert.match(await find('#payments').innerText(), /cancelada/i);
+        await click('#alternative');
+      } else {
+        await click('#proceed');
+        await receipt('paid', 3, 28500, 0);
+      }
+    }
+  }
+  for (const lab of ['pedido', 'parcelas', 'agenda']) {
+    const order = lab !== 'agenda';
     await page.goto(origin + (order ? '/labs#pedido' : '/labs-agenda#agenda'));
     assert.equal(await find('#build-from-lab').isVisible(), false);
-    await click('#proceed');
-    await click('#proceed');
-    if (!order) {
-      await click('#alternative');
+    if (lab === 'parcelas') {
+      await installments();
+    } else {
       await click('#proceed');
       await click('#proceed');
+      if (!order) {
+        await click('#alternative');
+        await click('#proceed');
+        await click('#proceed');
+      }
     }
     await click('#proceed');
-    assert.equal(await find('#discuss').getAttribute('href'), '/contato#' + lab);
+    const stored = await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer]));
+    assert.doesNotMatch(stored, /R\$|Garrafa|Luísa|22,50|262,50|285,00/i);
+    assert.equal(await find('#discuss').getAttribute('href'), order ? '/contato#pedido' : '/contato#agenda');
     await click('#build-from-lab');
     await find('#lab-start').waitFor();
-    if (order) {
+    if (lab === 'pedido') {
       const panel = find('.pv-linked');
       const next = '.pv-linked [data-pv=advance]';
       assert.equal(await panel.getAttribute('data-stage'), 'ask');
@@ -120,6 +161,12 @@ async function test(width, manual) {
       assert.deepEqual(await panel.locator('dd').allTextContents(), ['17']);
       assert.equal(await find(next).count(), 0);
       await click('#features label:has([value=caixa])');
+    } else if (lab === 'parcelas') {
+      await click('#features label:has([value=caixa])');
+      await click('#choose-order');
+      assert.equal(await find('#lab-need').isVisible(), false);
+      await click('#edit-features');
+      await click('#features label:has([value=caixa])');
     } else {
       assert.equal(await find('#preview-modes').isVisible(), false);
     }
@@ -132,14 +179,21 @@ async function test(width, manual) {
     const need = find('#project-need');
     assert.equal(await need.inputValue(), '');
     const example = await find('#lab-need').innerText();
-    assert.match(example, order ? /reservar os itens/i : /lista de espera/i);
+    if (lab === 'parcelas') {
+      assert.match(example, /parcelas em atraso/i);
+      await click('#review-build');
+      assert.doesNotMatch(await message.inputValue(), /parcelas|estornar/i);
+      await click('#edit-order');
+    } else {
+      assert.match(example, order ? /reservar os itens/i : /lista de espera/i);
+    }
     await click('#lab-need');
     assert.equal(await need.inputValue(), example);
     assert.equal(await find('#lab-need').isVisible(), false);
     await click('#review-build');
     const request = await message.inputValue();
     assert.equal(request.split(example).length, 2);
-    assert.doesNotMatch(request, /R\$|camiseta|bolsa|#281|Caio|\d{1,2}:\d{2}|TesteLocal/i);
+    assert.doesNotMatch(request, /R\$|camiseta|garrafa|bolsa|#281|Caio|Luísa|22,50|262,50|285,00|\d{1,2}:\d{2}|TesteLocal/i);
     await page.reload();
     await click('#lab-clear');
     assert.equal(page.url(), origin + '/monte-seu-projeto#montar');
@@ -221,7 +275,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas e agenda');
 }
 
 try {
