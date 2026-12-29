@@ -42,6 +42,18 @@
 .count button { border:1px solid #ffffff3b; border-radius:50%; width:42px; height:42px; font-size:22px; font-weight:500 }
 .count button:hover:enabled { background:#2c283e }
 .count button:disabled { opacity:.36; cursor:default }
+#payment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; border:0; padding:0; min-width:0; margin-bottom:22px }
+#payment legend { font-size:15px; font-weight:650; padding:0; margin-bottom:10px }
+#payment label { display:flex; align-items:center; padding:12px 14px; gap:10px; border:1px solid #ffffff36; border-radius:12px; cursor:pointer; font-size:15px; font-weight:650; line-height:1.35 }
+#payment input { margin:0; flex:none; width:16px; height:16px; accent-color:var(--mint); cursor:pointer; color-scheme:dark }
+#payment small { display:block; margin-top:2px; color:var(--muted); font-size:13px; font-weight:510; font-variant-numeric:tabular-nums }
+#payment label:hover { border-color:#ffffff83 }
+#payment label:has(:checked) { border-color:#86debf; background:#112927 }
+#payment input:checked + span small { color:var(--mint) }
+#payment label:has(:focus-visible) { outline:2px solid var(--lilac); outline-offset:3px }
+#payment input:focus-visible { outline-offset:1px }
+#refund-partial { min-height:44px; text-align:left; font-size:14px; color:var(--muted); font-weight:620 }
+#refund-partial:hover { color:white; text-decoration:underline; text-underline-offset:5px }
 .speech { width:fit-content; max-width:89%; background:#262434; border-radius:4px 18px 18px; padding:15px 20px 18px; font-size:clamp(15px,1.12vw,19px); line-height:1.5; letter-spacing:-.012em }
 .speech span:first-child { display:block; color:var(--lilac); font-size:13px; font-weight:720; margin-bottom:4px }
 .jade-reply { margin:14px 0 0 auto; border-radius:18px 4px 18px 18px; background:#13312f }
@@ -79,6 +91,18 @@
 #units i { flex:1; background:#7649bd; height:5px; border-radius:5px }
 #units .held { background:repeating-linear-gradient(115deg,#784abd 0 2px,#dbc9fa 2px 5px) }
 #units .sold { background:#ded9e7 }
+#payments { border-top:1px dashed var(--rule); margin-top:20px; padding-top:15px }
+#payments h3 { font-size:15px; font-weight:700; letter-spacing:-.025em }
+#payments ol { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:0; margin:9px 0 0; list-style:none }
+#payments li { display:grid; align-content:start; gap:3px; padding:11px; border-radius:9px; background:#ebe4f8; color:#54308b; font-size:13px; line-height:1.35; font-weight:550 }
+#payments strong { color:#211d2b; font-size:clamp(17px,1.38vw,24px); letter-spacing:-.04em }
+#payments small { font-size:12px; font-weight:700 }
+#payments [data-state=paid] { background:#d9f1e9; color:#105742 }
+#payments [data-state=late] { background:#ffead9; color:#903606 }
+#order[data-phase=late] :is(#order-status,#balance-due) { color:#903606 }
+#payments [data-state=void] { background:#eae7ee; color:#5e5669 }
+#payments #balance-due { margin-top:12px; font-weight:630 }
+#payments:not([hidden]) + .settlement { margin-top:14px }
 .settlement { border-block:1px dashed var(--rule); margin:24px 0 20px; padding:10px 0 18px }
 .slip-body .settlement div:last-child { font-weight:670; font-size:clamp(19px,1.52vw,28px); letter-spacing:-.04em; margin-top:12px }
 .slip-foot { gap:14px; font-size:11px; color:#696274 }
@@ -105,6 +129,11 @@
   .speech { max-width:96% }
 }
 @media(max-width:910px) {
+  #payment { gap:7px; margin-bottom:16px }
+  #payment label { padding:10px; gap:7px; font-size:14px }
+  #payment small { font-size:12px }
+  #payments { margin-top:15px; padding-top:12px }
+  #payments li { padding:9px; font-size:12px }
   .experiment { min-height:445px }
   .labs h1 { font-size:7.7vw; margin-top:18px }
   .experiment .eyebrow { font-size:10px }
@@ -170,6 +199,10 @@
   .lab-links small { font-size:13px }
 }
 @media(max-width:370px) {
+  #payment label { padding:9px 6px; gap:5px; font-size:13px }
+  #payment input { width:14px; height:14px }
+  #payments li { padding:8px 6px }
+  #payments strong { font-size:16px }
   .experiment .eyebrow { font-size:9px }
   .desk-top { grid-template-columns:100% }
   #desk-options { gap:8px; font-size:12px }

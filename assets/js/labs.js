@@ -17,10 +17,18 @@
   const voice = text => window.dispatchEvent(new CustomEvent('cm:voz', { detail:{ id:'ouvir-labs', text } }));
   const track = step => window.dispatchEvent(new CustomEvent('cm:labs', { detail:{ step } }));
   const statuses = {
-    draft: 'Em consulta', reserved: 'Reservado', paid: 'Pago', refunded: 'Estornado', released: 'Cancelado'
+    draft: 'Em consulta', reserved: 'Reservado', partial: '1 de 2 pagas', late: 'Em atraso',
+    paid: 'Pago', refunded: 'Estornado', released: 'Cancelado'
   };
   let sector = profile();
-  let phase, quantity, summary;
+  let phase, quantity, summary, returnedEarly, wasLate;
+  const splitPayment = () => $('payment').querySelector('input:checked').value === 'split';
+
+  function installment(row, amount, status, state) {
+    row.dataset.state = state;
+    row.querySelector('strong').textContent = currency(amount);
+    row.querySelector('small').textContent = status;
+  }
 
   // O saldo e a disponibilidade são derivados do pedido. Cada transição tem um único efeito.
   function render(announce = true) {
@@ -29,14 +37,23 @@
     const reserved = phase === 'reserved';
     const paid = phase === 'paid';
     const refunded = phase === 'refunded';
+    const split = splitPayment();
+    const late = phase === 'late';
+    const pending = phase === 'partial' || late;
+    const delivered = pending || paid;
     const unavailable = quantity > capacity;
     const item = quantity === 1 ? name.toLowerCase() : plural;
     const spoken = [null, one, two, 'três', 'quatro', 'cinco'][quantity] + ' ' + item;
     const total = quantity * price;
-    const physical = capacity - (paid ? quantity : 0);
+    // Todos os preços dos exemplos são em reais inteiros. A metade pode incluir centavos.
+    const first = split ? total / 2 : total;
+    const second = total - first;
+    const received = pending || returnedEarly ? first : (paid || refunded ? total : 0);
+    const due = pending ? second : 0;
+    const physical = capacity - (delivered ? quantity : 0);
     const held = reserved ? quantity : 0;
     const available = physical - held;
-    const cash = initialCash + (paid ? total : 0);
+    const cash = initialCash + (refunded ? 0 : received);
     const stage = draft ? 1 : reserved ? 2 : 3;
     form.dataset.phase = phase;
     $('step-name').textContent = summary ? 'Resumo do pedido' : ['','01 / Mensagem', '02 / Reserva', '03 / Fechamento'][stage];
@@ -46,12 +63,15 @@
     $('item').textContent = name;
     $('price').textContent = currency(price) + ' por unidade';
     $('quantity').value = quantity;
+    $('full-price').textContent = currency(total);
+    $('split-price').textContent = '2 × ' + currency(total / 2);
     $('less').disabled = quantity === 1;
     $('more').disabled = quantity === capacity + 1;
     $('incoming-order').textContent = 'Oi! Você consegue separar ' + spoken + ' para eu buscar hoje?';
     const reply = unavailable
       ? 'Oi, Luísa! Temos só quatro unidades disponíveis. Posso separar as quatro para você?'
-      : 'Oi, Luísa! Posso reservar ' + spoken + ' até as 17h. O total fica em ' + currency(total) + '. Você paga na retirada.';
+      : 'Oi, Luísa! Posso reservar ' + spoken + ' até as 17h. O total fica em ' + currency(total)
+        + (split ? '. Você paga metade na retirada e o restante em 30 dias.' : '. Você paga na retirada.');
     $('reply').textContent = reply;
     voice(draft ? reply : '');
     $('order-status').textContent = unavailable ? 'Falta 1 unidade' : statuses[phase];
@@ -63,28 +83,70 @@
     for (const [i, unit] of [...$('units').children].entries()) {
       unit.className = i < available ? '' : i < physical ? 'held' : 'sold';
     }
-    $('inflow').hidden = !paid && !refunded;
+    $('payments').hidden = !split || draft || phase === 'released';
+    if (!$('payments').hidden) {
+      const [a, b] = $('payments').querySelectorAll('li');
+      if (refunded) {
+        installment(a, first, 'Estornada', 'void');
+        installment(b, second, returnedEarly ? 'Cancelada' : 'Estornada', 'void');
+      } else {
+        installment(a, first, reserved ? 'Prevista' : 'Recebida', reserved ? 'due' : 'paid');
+        if (paid) installment(b, second, wasLate ? 'Recebida em atraso' : 'Recebida', 'paid');
+        else installment(b, second, late ? 'Em atraso' : reserved ? 'Prevista' : 'A vencer', late ? 'late' : 'due');
+      }
+    }
+    $('balance-due').hidden = !split || (!delivered && !refunded);
+    $('receivable').textContent = currency(due);
+    $('inflow').hidden = !received;
     $('outflow').hidden = !refunded;
-    $('inflow').querySelector('dd').textContent = '+ ' + currency(total);
-    $('outflow').querySelector('dd').textContent = '− ' + currency(total);
+    $('inflow').querySelector('dd').textContent = '+ ' + currency(received);
+    $('outflow').querySelector('dd').textContent = '− ' + currency(received);
     $('cash').textContent = currency(cash);
 
     let title, effect, detail, action, other;
     if (summary) {
       title = 'O caminho do pedido.';
       effect = 'A equipe reservou ' + spoken + '. A quantidade disponível passou de 4 para ' + (capacity - quantity) + '.';
-      detail = paid ? 'Na retirada, a cliente pagou ' + currency(total) + '. O estoque físico caiu para ' + physical + ' e o caixa subiu para ' + currency(cash) + '.'
-        : refunded ? 'A venda e o estorno de ' + currency(total) + ' se compensaram. Os produtos voltaram ao estoque e o caixa terminou em ' + currency(initialCash) + '.'
-        : 'A cliente desistiu antes de pagar. As quatro unidades voltaram a ficar disponíveis e o caixa permaneceu em ' + currency(initialCash) + '.';
+      if (paid) {
+        detail = split
+          ? 'Luísa pagou ' + currency(first) + ' na retirada e ' + currency(second) + (wasLate ? ' depois do vencimento.' : ' no vencimento.')
+          : 'Na retirada, a cliente pagou ' + currency(total) + '.';
+        detail += ' O estoque físico caiu para ' + physical + ' e o caixa subiu para ' + currency(cash) + '.';
+      } else if (refunded) {
+        detail = returnedEarly
+          ? 'A equipe estornou a entrada de ' + currency(first) + ' e cancelou a segunda parcela.'
+          : 'A cliente recebeu de volta os ' + currency(total) + ' que pagou.';
+        detail += ' O estoque voltou a quatro unidades e o caixa a ' + currency(initialCash) + '.';
+      } else {
+        detail = 'A cliente desistiu antes de pagar. As quatro unidades voltaram a ficar disponíveis e o caixa permaneceu em ' + currency(initialCash) + '.';
+      }
       other = 'Novo pedido';
     } else if (draft) {
       action = unavailable ? 'Ajustar para 4 unidades' : 'Aprovar e reservar';
     } else if (reserved) {
       title = 'A cliente vem buscar?';
       effect = 'Você separou ' + spoken + ' para Luísa. ' + (available ? 'A loja ainda pode vender ' + available + (available === 1 ? ' unidade.' : ' unidades.') : 'Por enquanto, todas as unidades estão reservadas.');
-      detail = 'O dinheiro só entra no caixa quando ela paga. Experimente uma das duas situações.';
-      action = 'Receber ' + currency(total) + ' e entregar';
+      detail = split
+        ? 'A reserva ainda não muda o caixa. Na retirada, Luísa paga ' + currency(first) + '. A segunda parcela vence 30 dias depois.'
+        : 'O dinheiro só entra no caixa quando ela paga. Experimente uma das duas situações.';
+      action = 'Receber ' + currency(first) + ' e entregar';
       other = 'Cancelar reserva';
+    } else if (pending) {
+      title = late ? 'Parcela em atraso.' : 'Metade paga.';
+      effect = late
+        ? 'Passaram os 30 dias e Luísa ainda deve ' + currency(due) + '. O caixa continua em ' + currency(cash) + '.'
+        : 'Luísa levou ' + spoken + ' e pagou ' + currency(first) + '. O caixa passou para ' + currency(cash) + '.';
+      detail = late
+        ? 'Neste exemplo, a loja não cobra juros. Se Luísa devolver a compra, a loja estorna só a entrada e cancela a parcela em aberto.'
+        : 'A loja já deu baixa no estoque. Os ' + currency(due) + ' restantes vencem em 30 dias e só entram no caixa quando a loja recebe.';
+      action = 'Receber ' + currency(due);
+      if (!late) other = 'Simular atraso';
+    } else if (paid && split) {
+      title = 'Pedido quitado.';
+      effect = 'A loja recebeu a segunda parcela de ' + currency(second) + (wasLate ? ' em atraso, sem juros.' : ' no vencimento.');
+      detail = 'O caixa agora tem ' + currency(cash) + '. O estoque continua com a mesma quantidade da retirada. Se a cliente devolver a compra, a loja estorna as duas parcelas.';
+      action = 'Ver resumo';
+      other = 'Devolver e estornar';
     } else if (paid) {
       title = 'Pedido entregue.';
       effect = 'Entraram ' + currency(total) + ' no caixa. A cliente levou ' + spoken + '.';
@@ -93,7 +155,9 @@
       other = 'Devolver e estornar';
     } else if (refunded) {
       title = 'Estorno concluído.';
-      effect = 'A cliente recebeu ' + currency(total) + ' de volta. A equipe conferiu a devolução e liberou os itens para venda.';
+      effect = returnedEarly
+        ? 'Luísa recebeu a entrada de ' + currency(first) + ' de volta. A loja cancelou a segunda parcela, que ainda estava em aberto.'
+        : 'A cliente recebeu ' + currency(received) + ' de volta. A equipe conferiu a devolução e liberou os itens para venda.';
       detail = 'O caixa e o estoque voltaram aos valores iniciais. O comprovante mostra os dois lançamentos.';
       action = 'Ver resumo';
       other = 'Novo pedido';
@@ -111,16 +175,22 @@
     $('proceed').textContent = action || '';
     $('alternative').hidden = !other;
     $('alternative').textContent = other || '';
+    $('refund-partial').hidden = !pending;
     $('build-from-lab').hidden = !summary;
+    $('build-from-lab').href = split ? '/monte-seu-projeto#labs-parcelas' : '/monte-seu-projeto#labs-pedido';
     $('discuss').hidden = !summary;
     if (announce) {
-      $('announce').textContent = (draft ? reply : effect) + ' ' + available + (available === 1 ? ' unidade disponível.' : ' unidades disponíveis.') + ' Saldo em caixa de ' + currency(cash) + '.';
+      const update = draft ? reply : summary ? detail : effect;
+      $('announce').textContent = update + ' ' + available + (available === 1 ? ' unidade disponível.' : ' unidades disponíveis.')
+        + (phase === 'partial' ? ' A receber em 30 dias, ' + currency(due) + '.' : '')
+        + (pending || summary ? '' : ' Saldo em caixa de ' + currency(cash) + '.');
     }
   }
   function reset(focus = false) {
     phase = 'draft';
     quantity = 2;
-    summary = false;
+    summary = returnedEarly = wasLate = false;
+    $('payment').querySelector('[value=full]').checked = true;
     render(focus);
     if (focus) {
       $('less').focus({ preventScroll:true });
@@ -128,6 +198,8 @@
     }
   }
   function change(next) {
+    if (next === 'late') wasLate = true;
+    if (next === 'refunded') returnedEarly = phase === 'partial' || phase === 'late';
     if (next === 'summary') summary = true;
     else phase = next;
     render();
@@ -142,6 +214,8 @@
     if ($('less').disabled) $('more').focus({preventScroll:true});
     if ($('more').disabled) $('less').focus({preventScroll:true});
   }
+  $('payment').onchange = () => render();
+  $('refund-partial').onclick = () => change('refunded');
   $('less').onclick = () => adjust(-1);
   $('more').onclick = () => adjust(1);
   $('proceed').onclick = () => {
@@ -150,11 +224,12 @@
       $('reply').scrollIntoView({block:'nearest'});
       return;
     }
-    change(phase === 'draft' ? 'reserved' : phase === 'reserved' ? 'paid' : 'summary');
+    const next = { draft:'reserved', reserved:splitPayment() ? 'partial' : 'paid', partial:'paid', late:'paid' };
+    change(next[phase] || 'summary');
   };
   $('alternative').onclick = () => {
     if (summary || phase === 'released' || phase === 'refunded') return reset(true);
-    change(phase === 'reserved' ? 'released' : 'refunded');
+    change({ reserved:'released', partial:'late', paid:'refunded' }[phase]);
   };
   $('reset-order').onclick = () => reset(true);
   business.onchange = () => {
