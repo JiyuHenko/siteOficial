@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { syncV3Css } from './sync-v3-css.mjs';
 import { checkSiteDesignManifest } from './checks/check-site-design-manifest.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -219,6 +220,11 @@ function checkSeoSurfaces() {
 
 function checkCssEntry() {
   const cssFile = path.join(root, 'assets/css/custommind-site-v3.css');
+  try {
+    syncV3Css(true);
+  } catch (error) {
+    push('ERROR', rel(cssFile), error.message);
+  }
   if (!fs.existsSync(cssFile)) return;
   const source = fs.readFileSync(cssFile, 'utf8');
   const imports = [...source.matchAll(/@import\s+url\(["']?([^"')]+)["']?\)/gi)].map(m => m[1]);

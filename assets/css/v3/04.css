@@ -31,3 +31,4 @@
 }
 @media(max-width:760px){
   .container{width:min(100% - 26px,1240px)}.section{padding:80px 0}.site-header{top:10px}.nav-shell{grid-template-columns:auto 1fr auto}.brand-pill{padding-right:10px}.brand-pill small{display:none}.menu-toggle{display:grid}
+}

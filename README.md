@@ -18,6 +18,8 @@ A abertura e as seções da home usam os módulos `assets/css/home*.css` e `asse
 
 As páginas da Custom Mind compartilham `assets/css/studio.css` e `assets/js/studio.js`. Cada área tem estilos e comportamentos próprios em `servicos`, `institucional`, `products` e `portfolio` (estilos em `portfolio-v1.css`). As páginas individuais dos clientes mantêm seus temas, a camada v3 e os canais oficiais de cada marca.
 
+A base visual dos nove perfis em `/clientes/` é gerada a partir dos arquivos numerados de `assets/css/v3/`, na ordem dos prefixos. Para alterar essa base, edite as fontes e execute `node .harness/sync-v3-css.mjs`. Inclua o arquivo gerado `assets/css/custommind-site-v3.css` no mesmo commit. As folhas próprias de cada cliente continuam separadas. O comando `node .harness/sync-v3-css.mjs --check` confere o resultado sem gravar arquivos e também faz parte da verificação do site.
+
 As ilustrações originais em `assets/img/products/<produto>/` têm versões de 720 e 1440 px. Em cada página de produto, `#produto` abre uma simulação local com exemplos fictícios. Ao testar, revise e assuma uma conversa na Jade, venda e desfaça um pedido na Loja Inteligente e combine filtros na Zuri. A Loja também permite abrir o configurador e testar a configuração em `/demo/`.
 
 Na seção `/#produtos`, os três testes compartilham a simulação da abertura. Cada exemplo mantém o estado em memória durante a visita. Confira se o botão de fechar, Esc e o botão Voltar devolvem o foco ao produto de origem, inclusive em telas pequenas. Em `/contato#jade`, `/contato#loja-inteligente` e `/contato#zuri`, o identificador do produto prevalece sobre o assunto sugerido pelo diagnóstico. Confira a troca de assunto depois de editar a mensagem.
