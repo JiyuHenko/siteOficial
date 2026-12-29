@@ -23,6 +23,7 @@
       crm: /\b(crm|oportunidades?|leads?)\b/,
       alerta: /\b(avis\w*|alert\w*|notifi\w*|(?:equipe|time|pessoal) (?:fique|fica|ficar) sabendo)\b/,
       lembrete: /\b(lembretes?|lembrar|cobrar retorno|follow up|retorno automatico)\b/,
+      reposicao: /\breposicaocliente\b/,
     },
     ia: {
       respostas: /\b(respond\w*|duvidas?|perguntas?|respostas? (?:frequentes|automaticas)|faq)\b/,
@@ -180,16 +181,56 @@
     return false;
   }
 
+  // A disponibilidade de uma peça não é um horário. O alerta interno e o
+  // aviso pedido pelo cliente também podem coexistir na mesma frase.
+  const goods = '(?:produtos?|itens|item|pecas?|mercadorias?|anel|aneis)';
+  const availability = new RegExp('\\b(?:a )?disponibilidade (?=(?:d[aeo]s? (?:uma? )?' + goods + '|no (?:catalogo|estoque)|na vitrine)\\b)', 'g');
+  const restocked = new RegExp('\\b(?:reposicao (?:d[aeo]s? )?(?:estoque|' + goods + ')|' +
+    '(?:repor|repuser) (?:o )?estoque|(?:volt\\w*|retorn\\w*) (?:ao|pro|para o|em|no) estoque|' +
+    goods + ' (?:volt\\w*|retorn\\w*|(?:ficar|estiver) disponivel de novo))\\b');
+
+  const unclearReturn = /^me (?:avis[ea]|notifique|notifica) quando voltar[.!?]*$/;
+  const unclearRecipient = /^(?:(?:quero|preciso de) )?(?:um )?aviso de reposicao(?: de estoque)?[.!?]*$/;
+
+  function inventoryMessages(text) {
+    if (!/\b(?:disponibilidade|avis\w*|alert\w*|notifi\w*|inform\w*)\b/.test(text)) return text;
+    const {yes, no} = splitRequest(text);
+    const jade = names.ia.test(yes) && !names.ia.test(no);
+    function byJade(before) {
+      // “IA para agendar e uma automação para avisar” tem dois responsáveis.
+      if (!jade) return false;
+      const start = before.search(names.ia);
+      return start >= 0 && !/\b(?:site|sistema|automacao|sem|nao|nem|quero|preciso)\b/.test(before.slice(start));
+    }
+    // Troque só o verbo da tarefa para manter as outras funções e os prazos.
+    return text.replace(/[^.;!?\n]+/g, phrase => {
+      phrase = phrase.replace(availability, (_, index) => byJade(phrase.slice(0, index)) ? 'responder ' : '');
+      const button = /\bme avise quando voltar\b/.test(phrase) && /\bestoque zerado\b/.test(phrase);
+      const replenishment = /\b(?:avisos? de|sobre a|quando houver|na) reposicao\b(?! de (?:aula|horario|consulta)s?\b)/.test(phrase);
+      if (!restocked.test(phrase) && !button && !replenishment) {
+        return phrase;
+      }
+      return phrase.replace(/\b(me )?(?:avis\w*|alert\w*|notifi\w*|inform\w*)\b/g, (verb, me, index) => {
+        const after = phrase.slice(index + verb.length);
+        const recipient = after.split(/,|\b(?:sobre|quando|se|na|no|que|assim|nao|sem|avis\w*|alert\w*|notifi\w*)\b/, 1)[0];
+        const assistant = byJade(phrase.slice(0, index));
+        const customer = me || /\b(?:clientes?|quem (?:pediu|solicitou))\b/.test(recipient);
+        if (!customer && !(assistant && /^ sobre (?:a )?reposicao\b/.test(after))) return verb;
+        const team = /\b(?:equipe|time|pessoal|vendedores?|gerente)\b/.test(recipient);
+        return (team ? 'avisar ' : '') + (assistant ? 'responder' : 'reposicaocliente');
+      });
+    });
+  }
+
   function normalizeInventory(text) {
     // “Itens sem estoque” descreve o estado dos itens. Já “catálogo sem
     // estoque” e “sem controle de estoque” continuam recusas.
     const filters = text.replace(/\bnao (?:quero |deve )?(?:exib\w+|mostr\w+) (?=(?:os )?(?:produtos|itens|pecas) sem estoque\b(?! nem\b))/g, 'ocultar ');
-    const inventory = filters
+    const inventory = inventoryMessages(filters
       .replace(/\b(produtos?|itens|item|pecas?|ficar|estiver) sem estoque\b/g,
         (match, item, index) => /\b(?:catalogo|vitrine) de $/.test(filters.slice(0, index)) ? match : item + ' com estoque zerado')
       // Reservas de mercadoria e disponibilidade no catálogo não são horários.
-      .replace(/\breservas? (?:d[aeo]s? )?(?=(?:produtos?|itens|item|pecas?|ultima unidade)\b)/g, '')
-      .replace(/\b(?:a )?disponibilidade (?=(?:d[eo]s? (?:produtos?|itens|item)|no (?:catalogo|estoque)|na vitrine)\b)/g, '');
+      .replace(/\breservas? (?:d[aeo]s? )?(?=(?:produtos?|itens|item|pecas?|ultima unidade)\b)/g, ''));
 
     // Só inferir uma vitrine quando houver um canal público. A equipe também
     // pode pedir uma lista de produtos em estoque dentro do próprio sistema.
@@ -380,7 +421,11 @@
       } else negatives.push(phrase);
     }
     const yes = positives.join(' ').replace(/\s+/g,' ').trim();
-    const no = negatives.join(' ').replace(/\s+/g,' ').trim();
+    // Recusar “avisar quando voltar ao estoque” não recusa o controle do
+    // estoque pedido em outra oração. Uma recusa direta continua valendo.
+    const no = negatives.map(part => /\b(?:reposicaocliente|avis\w*|notifi\w*|alert\w*)\b/.test(part) ?
+      part.replace(/\b(?:(?:volt\w*|retorn\w*) (?:ao|pro|para o|em|no)|reposicao d[eo]) estoque\b/g, 'reposicao') :
+      part).join(' ').replace(/\s+/g,' ').trim();
     return {yes, no};
   }
 
@@ -557,7 +602,10 @@
   function interpret(value) {
     const phrase = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
       .replace(/[^\S\n]+/g, ' ');
-    const normalized = phrase
+    // Peça contexto antes de sugerir um destinatário ou uma ferramenta.
+    const askRestock = unclearReturn.test(phrase);
+    const askRecipient = unclearRecipient.test(phrase);
+    const normalized = (askRestock || askRecipient ? '' : phrase)
       .replace(/[\ue000-\uf8ff]/g, ' ')
       .replace(/\bnunca\b(?: mais\b)?/g, 'nao')
       .replace(handoff, 'encaminhar')
@@ -626,6 +674,7 @@
     return {
       existing, goals, goalChoices, goalTiming, timing, options, hits, excluded, conflicts, combination, alternatives,
       refused: Object.keys(scores).filter(key => scores[key] < 0),
+      askRestock, askRecipient, includeStock:askRecipient && rules.sistema.estoque.test(phrase),
       askApproval: !rules.ia.aprovacao.test(yes + ' ' + no),
     };
   }

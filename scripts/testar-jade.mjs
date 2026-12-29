@@ -6,6 +6,27 @@ const window = {};
 vm.runInNewContext(readFileSync('assets/js/jade-intencao.js','utf8'), {window});
 const interpret = window.CMJadeInterpretar;
 const examples = [
+  ['Quero estoque mas sem avisar clientes quando o produto voltar ao estoque.', 'sistema', ['estoque']],
+  ['Não avise clientes sobre reposição de estoque. Quero estoque e caixa.', 'sistema', ['estoque','caixa']],
+  ['Quero estoque, sem aviso para quem pediu quando voltar ao estoque.', 'sistema', ['estoque']],
+  ['Quero controlar o estoque mas sem avisar na reposição de estoque.', 'sistema', ['estoque']],
+  ['Quero um aviso de reposição para os clientes.', 'automacao', ['reposicao']],
+  ['Quero que a Jade avise os clientes quando houver reposição.', 'ia', ['respostas'], true],
+  ['Me avise quando houver reposição.', 'automacao', ['reposicao']],
+  ['Quero aviso de reposição para clientes e para a equipe.', 'automacao', ['alerta','reposicao']],
+  ['Quero um aviso de reposição para a equipe.', 'automacao', ['alerta']],
+  ['Quero avisar clientes quando o produto voltar ao estoque, mas sem criar sistema.', 'automacao', ['reposicao']],
+  ['Quero catálogo, sem avisar os clientes na reposição de estoque, sem controlar o estoque.', 'site', ['catalogo']],
+  ['Quero que a Jade informe a disponibilidade de um produto.', 'ia', ['respostas'], true],
+  ['Quero que a Jade responda sobre a disponibilidade do produto antes de agendar uma visita.', 'ia', ['respostas','agenda'], true],
+  ['Quero que a Jade informe a disponibilidade de produtos e agende consultas.', 'ia', ['respostas','agenda'], true],
+  ['Quero que a IA responda sobre a disponibilidade de horários e a disponibilidade de peças.', 'ia', ['respostas','agenda'], true],
+  ['Quero notificar os clientes quando o item voltar a ficar disponível.', 'automacao', ['reposicao']],
+  ['Quando a peça voltar, quero notificar a cliente.', 'automacao', ['reposicao']],
+  ['Quero notificar quem pediu quando a mercadoria voltar.', 'automacao', ['reposicao']],
+  ['Quero notificar os clientes sobre a reposição de produtos, sem IA.', 'automacao', ['reposicao']],
+  ['Quero avisar clientes quando o produto voltar e avisar a equipe sobre cada pedido.', 'automacao', ['alerta','reposicao']],
+  ['Quero um sistema de estoque e não quero avisar clientes quando o produto voltar.', 'sistema', ['estoque']],
   ['Quero um catálogo sem controle de estoque.', 'site', ['catalogo']],
   ['Quero que o site mostre os produtos, sem estoque.', 'site', ['catalogo']],
   ['Catálogo de produtos sem estoque.', 'site', ['catalogo']],
@@ -84,7 +105,16 @@ for (const [phrase, kind, ids, approval] of examples) {
   assert.deepEqual([...result.conflicts[kind]], [], phrase);
   if (approval !== undefined) assert.equal(result.askApproval, approval, phrase);
 }
+assert.equal(interpret('Aviso de reposição').askRecipient, true);
+assert.equal(interpret('Aviso de reposição').includeStock, false);
+assert.equal(interpret('Aviso de reposição de estoque').includeStock, true);
+assert.equal(interpret('Quero um aviso de reposição para clientes.').askRecipient, false);
+assert.equal(interpret('Me avise quando voltar!').askRestock, true);
+assert.equal(interpret('Me avise quando voltar ao estoque.').askRestock, false);
+assert.ok(interpret('Quero apenas catálogo, sem aviso de reposição para clientes nem controle de estoque.').excluded.sistema.includes('estoque'));
 const alternatives = [
+  ['Me avise quando voltar.', []],
+  ['Quero um aviso de reposição.', []],
   ['Quero agendar horários', ['site','ia']],
   ['Quero WhatsApp', ['site','ia']],
   ['Site e sistema', ['sistema','site']],
@@ -120,6 +150,8 @@ for (const [phrase, choices] of decisions) {
   for (const [kind, ids] of Object.entries(choices)) assert.deepEqual([...result.hits[kind]], ids, phrase);
 }
 const exclusions = [
+  ['Quero estoque e alerta para a equipe. Sem avisar os clientes na reposição de produtos.', 'automacao', ['reposicao']],
+  ['Quero que a Jade responda sobre o estoque e não quero avisar clientes quando a peça voltar.', 'automacao', ['reposicao']],
   ['Quero controle de estoque, dispenso caixa e relatórios.', 'sistema', ['caixa','relatorios']],
   ['Se ela não souber, não encaminhar para a equipe. A IA deve responder dúvidas.', 'ia', ['humano']],
   ['IA sem aprovação', 'ia', ['aprovacao']],
@@ -152,7 +184,44 @@ for (const [phrase, kind, ids, pending] of conflicts) {
 }
 // Uma frente explícita pode ter menos pontos que outra ou ainda não ter funções.
 const store = {site:['catalogo'],sistema:['estoque']};
+const storeWithJade = {...store,ia:['respostas']};
+const stockWithJade = {sistema:['estoque'],ia:['respostas']};
+const stockNotice = {sistema:['estoque'],automacao:['reposicao']};
 const combinations = [
+  ['Não avisar os clientes quando o produto voltar ao estoque. Quero alerta de estoque para a equipe.',
+    {sistema:['estoque'],automacao:['alerta']}],
+  ['Quero um catálogo com estoque. Não quero que a Jade avise o cliente quando o produto voltar ao estoque.', store],
+  ['Quero avisar quem pediu quando o produto voltar ao estoque.', stockNotice],
+  ['Quero um catálogo, estoque e IA para informar sobre a disponibilidade de peças.', storeWithJade],
+  ['Quero um catálogo com estoque. Quero que a Jade consulte a disponibilidade de um anel.', storeWithJade],
+  ['Quero que a Jade responda sobre a disponibilidade das peças em estoque.', stockWithJade],
+  ['A Jade precisa conferir o estoque e responder ao cliente sobre a disponibilidade do anel.', stockWithJade],
+  ['Quero que a Jade informe a disponibilidade de uma peça no catálogo.', {site:['catalogo'],ia:['respostas']}],
+  ['Quero um catálogo com estoque e uma IA para informar a disponibilidade de produtos.', storeWithJade],
+  ['Quero que a IA consulte a disponibilidade de produtos no estoque.', stockWithJade],
+  ['Quero um catálogo com estoque e a Jade para consultar a disponibilidade de produtos.', storeWithJade],
+  ['Quero que o site exiba a disponibilidade de produtos em estoque e uma IA para consultar horários.', {...store,ia:['agenda']}],
+  ['Quero um site com catálogo e estoque. A Jade deve avisar o cliente quando o produto voltar ao estoque.', storeWithJade],
+  ['Quero um catálogo com estoque e uma IA que responda dúvidas e avise os clientes quando o produto voltar ao estoque.', storeWithJade],
+  ['Quero que a Jade avise o cliente quando a peça voltar a ficar disponível no estoque.', stockWithJade],
+  ['Quero que a Jade avise sobre a reposição de estoque.', stockWithJade],
+  ['Quero um site com catálogo e estoque. Se o produto voltar, a Jade avisa o cliente.', storeWithJade],
+  ['Quero avisar meus clientes quando o produto voltar ao estoque.', stockNotice],
+  ['Me avise quando voltar ao estoque.', stockNotice],
+  ['Avise o cliente quando houver reposição do estoque.', stockNotice],
+  ['Quero um aviso de reposição de estoque para clientes.', stockNotice],
+  ['Quero um botão “Me avise quando voltar” em produtos sem estoque.', stockNotice],
+  ['Quero um site com catálogo para avisar meus clientes quando o item voltar ao estoque.', {site:['catalogo'],...stockNotice}],
+  ['Quero avisar clientes quando um produto voltar ao estoque, sem IA.', stockNotice],
+  ['Avise minha equipe sobre reposição de estoque.', {sistema:['estoque'],automacao:['alerta']}],
+  ['Me avise quando o estoque baixar.', {sistema:['estoque'],automacao:['alerta']}],
+  ['Quero que a IA agende visitas. Avisar os clientes quando o produto voltar ao estoque.', {...stockNotice,ia:['agenda']}],
+  ['Quero uma IA para agendar consultas e uma automação para avisar o cliente quando a peça voltar ao estoque.', {...stockNotice,ia:['agenda']}],
+  ['Quero avisar os clientes e a equipe quando a peça voltar ao estoque.', {sistema:['estoque'],automacao:['alerta','reposicao']}],
+  ['Quero que a Jade avise o cliente quando o produto voltar ao estoque e avise minha equipe.',
+    {sistema:['estoque'],automacao:['alerta'],ia:['respostas']}],
+  ['Quero que a Jade responda sobre o estoque e não quero avisar clientes quando a peça voltar.', stockWithJade],
+  ['Quero estoque e alerta para a equipe. Sem avisar os clientes na reposição de produtos.', {sistema:['estoque'],automacao:['alerta']}],
   ['Quero mostrar no site só o que está em estoque.', store],
   ['Quero uma página que exiba a disponibilidade de produtos em estoque.', store],
   ['Um site com fotos e um sistema para mostrar só o que está em estoque.', {site:['avaliacoes'],sistema:['estoque']}],
@@ -243,6 +312,8 @@ for (const [phrase, expected] of combinations) {
 // A fase pode qualificar uma função ou a solução inteira (*). Um valor
 // nulo significa que não há indicação de prioridade para esse item.
 const stages = [
+  ['Quero estoque agora. Na segunda etapa, avisar clientes quando o produto voltar.',
+    {sistema:{estoque:'first'},automacao:{reposicao:'later'}}],
   ['Quero lançar meu site agora, integrar o estoque depois e colocar uma IA futuramente.',
     {site:{'*':'first'},sistema:{estoque:'later'},ia:{'*':'later'}}],
   ['Preciso começar com o catálogo agora e as fotos depois.',
@@ -987,6 +1058,12 @@ for (const kind of ['site','ia']) assert.deepEqual([...refusedCalendar.conflicts
 assert.ok(!JSON.stringify(interpret('XYZ42. Quero que o site e a Jade usem a mesma agenda.')).toLowerCase().includes('xyz42'));
 
 assert.ok(!JSON.stringify(interpret('XYZ44. Ocultar os produtos sem estoque na vitrine do site.')).toLowerCase().includes('xyz44'));
+
+const stockMessage = interpret('XYZ47. Quero que a Jade avise o cliente quando o produto voltar ao estoque sem aprovação.');
+assert.deepEqual([...stockMessage.combination], ['sistema','ia']);
+assert.deepEqual([...stockMessage.hits.ia], ['respostas']);
+assert.equal(stockMessage.askApproval, false);
+assert.ok(!JSON.stringify(stockMessage).toLowerCase().includes('xyz47'));
 
 const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');
 assert.deepEqual([...schedule.conflicts.site], []);
