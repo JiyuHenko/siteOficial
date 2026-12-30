@@ -79,7 +79,7 @@
 #preview-modes button:hover { color:white }
 #preview-modes [aria-pressed=true] { background:#302640; box-shadow:inset 0 0 0 1px #ccaefe73; color:#e4d0ff }
 #preview-screen .pv-linked { --accent:#156047; background:linear-gradient(145deg,#f6f4ff,#f9fbff 43%,#ecf7f4); color:#232039; font-variant-numeric:tabular-nums }
-.pv-linked .pv-product,.pv-update b,.pv-actions { display:flex; align-items:center; gap:.7em }
+.pv-product,.pv-update b,.pv-actions { display:flex; align-items:center; gap:.7em }
 .pv-product b,.pv-product strong { display:block; font-size:1.18em; font-weight:755; letter-spacing:-.04em }
 .pv-product strong { margin-left:auto }
 .pv-product small { font-size:.92em; color:#615c73 }
@@ -102,7 +102,7 @@
 .pv-actions button:not(.pv-btn) { width:44px; min-height:44px; color:var(--accent); border:1px solid #15604770; border-radius:10px }
 
 /* As duas formas de pagamento partem da mesma reserva. */
-.build-preview .build-anchor { scroll-margin-top:24px }
+.build-preview .build-anchor,.build-preview { scroll-margin-top:24px }
 #payment-hint { font-size:14px; line-height:1.5; margin:16px auto 0; max-width:46ch; text-align:center; text-wrap:balance; color:var(--muted) }
 .pv-payment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
 #preview-screen .pv-payment button {
@@ -118,7 +118,48 @@
 #preview-screen [data-stage=late] .pv-update,
 #preview-screen [data-stage=late] .pv-update b { color:#753909; background:#ffebcf }
 #preview-screen [data-stage=late] dl div:last-child dd { color:#94430a }
-#preview-screen .pv-late { min-height:44px; color:#56348b; font-size:1em; text-decoration:underline; text-underline-offset:4px }
+.pv-options { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-evenly; gap:0 12px; margin-top:-5px }
+#preview-screen .pv-link { border-radius:7px; min-height:44px; color:#56348b; font-size:1em; text-decoration:underline; text-underline-offset:4px }
+#preview-screen .pv-actions .pv-secondary { flex:0 1 auto; padding-inline:1em; color:#483c62; background:transparent; border:1px solid #a49db9 }
+#preview-screen .pv-actions [data-pv=reset]:not(.pv-btn) { flex:none }
+
+/* Prévia do estorno e comprovante. A cor acompanha a legenda de cada estado. */
+.pv-refund {
+  --tone:#583796;
+  scroll-margin-block:18px; padding:.9em 1.1em 1em; border-radius:12px;
+  color:#352d47; border:1px solid #dfd6ef;
+  background:linear-gradient(110deg,#f7f3ff,white 85%); box-shadow:0 4px 12px #25134508
+}
+[data-stage=returned] .pv-refund { --tone:#11624d; border-color:#acd9cc; background:linear-gradient(110deg,#e0f6ed,white 85%) }
+.pv-refund>div { display:flex; justify-content:space-between; align-items:center; gap:.55em }
+.pv-refund .pv-refund-title { justify-content:flex-start; color:var(--tone); font-weight:780; letter-spacing:-.025em; font-size:1.07em }
+.pv-refund-value { padding:.62em 0 .7em; border-bottom:1px dashed #50437352; font-weight:700 }
+.pv-refund-value small { display:block; color:#5e586f; font-size:.94em; font-weight:560 }
+.pv-refund-value b { color:var(--tone); font-size:clamp(23px,6cqw,34px); letter-spacing:-.055em; line-height:1.1; white-space:nowrap }
+.pv-refund-value~div { padding-top:.46em; font-size:.98em }
+.pv-refund .pv-destination { padding:4px; background:#eae5f5; border-radius:11px; margin-top:.72em; gap:4px }
+#preview-screen .pv-destination button {
+  flex:1; min-height:44px; border-radius:8px; font-size:1em; padding:3px; color:#423956; text-wrap:balance
+}
+#preview-screen .pv-destination [aria-pressed=true] { background:var(--tone); color:white }
+#preview-screen .pv-destination button:focus-visible { outline-offset:1px }
+.pv-refund strong { text-align:right; font-weight:750 }
+.pv-refund strong span[aria-hidden] { color:var(--tone) }
+@container (max-width:350px) {
+  #preview-screen .pv-actions [data-pv=confirm] svg,#preview-screen .pv-actions [data-pv=back] svg { display:none }
+  #preview-screen .pv-options .pv-link { gap:.35em }
+  #preview-screen .pv-options svg { width:1.12em }
+}
+@container (max-width:322px) {
+  #preview-screen .pv-options svg { display:none }
+  #preview-screen .pv-refund { padding:.8em }
+  #preview-screen .pv-actions .pv-secondary { padding-inline:.7em }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pv-refund { animation:pv-enter .2s ease-out }
+  [data-stage=returned] .pv-refund-title path { animation:pv-check .32s ease-out }
+  @keyframes pv-check { from { stroke-dasharray:20; stroke-dashoffset:20 } to { stroke-dasharray:20; stroke-dashoffset:0 } }
+}
 @container (max-width:380px) {
   #preview-screen .pv-linked dt svg { display:none }
   #preview-screen .pv-payment button { padding:7px 9px }

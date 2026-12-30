@@ -1,22 +1,24 @@
 (() => {
   'use strict';
 
-  const examples = [
-    'Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção.',
-    'Preciso controlar o estoque e o caixa e ver relatórios de vendas.',
-    'Quero um site com fotos, catálogo e um botão de WhatsApp.',
-    'Quero receber pedidos por formulário, salvar em planilha e avisar a equipe.',
-    'Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
-    'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
-    'Já tenho um site e quero uma IA para responder dúvidas.',
-    'Já uso um CRM e quero integrar uma IA para responder dúvidas, consultar o histórico e registrar a conversa.',
-    'Já uso um CRM e quero integrar uma IA para responder dúvidas. Quero consultar o histórico agora e registrar a conversa depois.',
-    'Já tenho um site e quero integrar a IA para responder perguntas. Na primeira etapa, atender visitantes e consultar o catálogo. Depois, receber contatos do formulário.',
-    'Quero que o site e a Jade usem a mesma agenda.',
-    'Quero integrar o catálogo do site ao estoque por cor e tamanho.',
-    'Quero avisar quem pediu quando o tamanho escolhido voltar ao estoque.',
-    'Quero que a Jade consulte o estoque e sugira outra cor no mesmo tamanho.',
-  ];
+  const examples = {
+    'jp-shop': 'Preciso controlar o estoque e o caixa e ver relatórios de vendas.',
+    'jp-orders': 'Quero receber pedidos por formulário, salvar em planilha e avisar a equipe.',
+    'jp-installments': 'Quero controlar vendas parceladas e acompanhar o caixa e o estoque.',
+    'jp-refund': 'Quero controlar devoluções de vendas parceladas, estornar o valor recebido no caixa e atualizar o estoque.',
+    'jp-stock': 'Quero integrar o catálogo do site ao estoque por cor e tamanho.',
+    'jp-combo': 'Quero um site com catálogo, um sistema para controlar o estoque e uma IA para responder dúvidas.',
+    'jp-restock': 'Quero avisar quem pediu quando o tamanho escolhido voltar ao estoque.',
+    'jp-alternative': 'Quero que a Jade consulte o estoque e sugira outra cor no mesmo tamanho.',
+    'jp-site': 'Quero um site com fotos, catálogo e um botão de WhatsApp.',
+    'jp-existing': 'Já tenho um site e quero uma IA para responder dúvidas.',
+    'jp-appointments': 'Quero confirmar consultas pelo WhatsApp e passar exceções para a recepção.',
+    'jp-shared': 'Quero que o site e a Jade usem a mesma agenda.',
+    'jp-integrate': 'Já uso um CRM e quero integrar uma IA para responder dúvidas, consultar o histórico e registrar a conversa.',
+    'jp-phases': 'Quero um site com catálogo agora, o estoque depois e uma IA para responder dúvidas futuramente.',
+    'jp-goal-stages': 'Já uso um CRM e quero integrar uma IA para responder dúvidas. Quero consultar o histórico agora e registrar a conversa depois.',
+    'jp-site-stages': 'Já tenho um site e quero integrar a IA para responder perguntas. Na primeira etapa, atender visitantes e consultar o catálogo. Depois, receber contatos do formulário.',
+  };
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
   // aponta para funções existentes, que a pessoa pode revisar antes de aplicar.
@@ -77,9 +79,11 @@
     const suggest = get('jp-suggest');
     const profileButton = get('jp-profile');
     const revise = get('jp-revise');
+    const restore = get('jp-restore');
+    let draft = '';
     let undo, manual = false;
     let profileStep = null;
-    let timing = {}, edits = {}, staged = null;
+    let timing = {}, edits = {}, staged = null, saleExample;
 
     function updateProfile() {
       const profile = window.CMJornada?.perfil();
@@ -109,6 +113,7 @@
 
     function write(focus = true) {
       profileStep = null;
+      saleExample = null;
       timing = {};
       changes = {};
       goalEdits = {};
@@ -203,7 +208,11 @@
       const hasEarlyTask = tools.needsAI({...tools.read(), ...changes}, keys, goalEdits);
       const deferredAI = selections.ia?.every(id => currentPhase('ia', id) === 'later');
       const timed = keys.some(key => timing[key]) || (hasEarlyTask && deferredAI);
-      const hint = multiple ? 'Abra cada solução para ajustar as funções.' : 'Confira as funções.';
+      const payment = saleExample && selections.sistema?.includes('pedidos') && selections.sistema.includes('caixa');
+      const hint = payment ? (saleExample === 'split' ?
+        'Com Pedidos e Caixa, você pode comparar uma venda à vista e em duas vezes.' :
+        'Com Pedidos e Caixa, você pode testar um estorno. Inclua a regra de devolução em Prioridades se quiser.') :
+        multiple ? 'Abra cada solução para ajustar as funções.' : 'Confira as funções.';
       const retained = keep.length ? ' As outras soluções do pedido serão mantidas.' : '';
       answer(multiple ? 'Confira as ' + keys.length + ' soluções' : kinds[keys[0]].name,
         hint + (timed ? ' A seguir, revise o que entra em cada etapa.' :
@@ -388,6 +397,7 @@
     }
     function interpret() {
       const result = window.CMJadeInterpretar(text.value);
+      saleExample = result.saleExample;
       timing = result.timing || {};
       const keys = Object.keys(result.existing || {});
       if (!keys.length) return propose(result);
@@ -500,6 +510,8 @@
     }
     function clear() {
       clearUndo();
+      draft = '';
+      restore.hidden = true;
       text.value = '';
       write(false);
     }
@@ -537,11 +549,26 @@
       else write();
     });
     text.addEventListener('input', () => { suggest.disabled = !text.value.trim(); });
-    document.querySelectorAll('#jp-samples button').forEach((button, i) => {
-      button.addEventListener('click', () => {
-        text.value = examples[i];
-        write();
-      });
+    // A frase original só existe nesta página. Testar vários exemplos em
+    // sequência não deve substituir o rascunho por outro exemplo.
+    function restoreDraft() {
+      text.value = draft;
+      draft = '';
+      restore.hidden = true;
+    }
+    restore.addEventListener('click', () => {
+      restoreDraft();
+      write();
+    });
+    get('jp-samples').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !Object.hasOwn(examples, button.id)) return;
+      if (!draft && text.value.trim() && !Object.values(examples).includes(text.value)) {
+        draft = text.value;
+        restore.hidden = false;
+      }
+      text.value = examples[button.id];
+      write();
     });
     suggest.addEventListener('click', interpret);
     plan.addEventListener('click', reviewPlan);
@@ -564,12 +591,19 @@
       const keys = Object.keys(selections);
       if (submit.disabled || !keys.length) return;
       dialog.close();
-      undo = apply(selections, phases, changes, goalEdits);
+      undo = apply(selections, phases, changes, goalEdits, saleExample);
       if (!undo) return;
-      if (!profileStep) text.value = '';
+      if (!profileStep) restoreDraft();
       notice.hidden = false;
+      get('jp-preview').hidden = !saleExample || !selections.sistema?.includes('pedidos') || !selections.sistema.includes('caixa') ||
+        !get('preview-screen').querySelector('[data-payment]');
       const label = keys.length > 1 ? keys.length + ' soluções' : kinds[keys[0]].name;
       notice.querySelector('span').textContent = phases ? 'Funções e etapas aplicadas' : 'Sugestão aplicada · ' + label;
+    });
+    get('jp-preview').addEventListener('click', () => {
+      const screen = get('preview-screen');
+      screen.querySelector('[data-payment][aria-pressed=true]')?.focus({preventScroll:true});
+      screen.closest('.build-preview').scrollIntoView({block:'start'});
     });
     get('jp-undo').addEventListener('click', () => undo?.());
     if (location.hash === '#jade') requestAnimationFrame(open);

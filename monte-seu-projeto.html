@@ -10,8 +10,8 @@
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
 <link rel="stylesheet" href="/assets/css/projeto.css?v=7">
-<link rel="stylesheet" href="/assets/css/projeto-previa.css?v=10">
-<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=12">
+<link rel="stylesheet" href="/assets/css/projeto-previa.css?v=11">
+<link rel="stylesheet" href="/assets/css/jade-projeto.css?v=13">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","inLanguage":"pt-BR","name":"Monte seu projeto e peça um orçamento | Custom Mind","url":"https://www.custommind.com.br/monte-seu-projeto","description":"Combine site, sistema, automação e atendimento com IA em um só pedido de orçamento. Teste as funções, defina prioridades e revise o projeto com a Custom Mind.","isPartOf":{"@type":"WebSite","name":"Custom Mind","url":"https://www.custommind.com.br/"}}</script>
 </head><body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -67,6 +67,7 @@
     <span class="build-anchor" id="catalogo-jade"></span>
     <span class="build-anchor" id="aviso-estoque"></span>
     <span class="build-anchor" id="agenda-compartilhada"></span>
+    <span class="build-anchor" id="devolucao"></span>
     <span class="build-anchor" id="labs-pedido"></span><span class="build-anchor" id="labs-parcelas"></span><span class="build-anchor" id="labs-agenda"></span>
     <div class="build-progress" hidden>
       <ol aria-label="Etapas do projeto">
@@ -80,7 +81,11 @@
       <h2 id="build-question" tabindex="-1">O que vamos <em>construir?</em></h2>
       <button type="button" class="jp-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 1v6m-3-3h6"/></svg>Pedir sugestão à Jade</button>
     </div>
-    <div id="jp-change" hidden><span role="status"></span><button type="button" id="jp-undo">Desfazer</button></div>
+    <div id="jp-change" hidden>
+      <span role="status"></span>
+      <button type="button" id="jp-preview" aria-controls="preview-screen" hidden>Ver simulação ↓</button>
+      <button type="button" id="jp-undo">Desfazer</button>
+    </div>
     <div id="build-fallback">
       <p>Para montar o projeto aqui, ative o JavaScript. Você também pode pedir um orçamento contando quais tarefas precisa resolver, quem vai usar a solução e o que pode ficar para depois.</p>
       <a href="/contato" class="studio-link">Preparar uma mensagem</a>
@@ -271,6 +276,7 @@
           <h3><label for="jp-text">O que você quer <em>resolver?</em></label></h3>
           <p id="jp-disclosure">A Jade usa palavras-chave. Sua frase fica no navegador e não entra no pedido.</p>
           <textarea id="jp-text" rows="4" maxlength="500" autocomplete="off" spellcheck="false" aria-describedby="jp-note" placeholder="Quero confirmar consultas pelo WhatsApp."></textarea>
+          <button type="button" id="jp-restore" hidden>Recuperar minha frase</button>
           <small id="jp-note">Evite nomes, telefones e dados de clientes.</small>
           <button type="button" id="jp-suggest" class="studio-btn" disabled>Ver sugestão <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
           <button type="button" id="jp-profile" hidden>
@@ -279,17 +285,42 @@
           </button>
           <p class="jp-label">Usar um exemplo</p>
           <div id="jp-samples">
-            <button type="button">Consultas</button><button type="button">Loja</button><button type="button">Site</button><button type="button">Pedidos</button>
-            <button type="button" id="jp-combo">Site + estoque + IA</button>
-            <button type="button" id="jp-phases">Por etapas</button>
-            <button type="button" id="jp-existing">Já tenho um site</button>
-            <button type="button" id="jp-integrate">IA no CRM</button>
-            <button type="button" id="jp-goal-stages">Etapas no CRM</button>
-            <button type="button" id="jp-site-stages">Etapas no site</button>
-            <button type="button" id="jp-shared">Agenda compartilhada</button>
-            <button type="button" id="jp-stock">Catálogo + estoque</button>
-            <button type="button" id="jp-restock">Aviso de reposição para clientes</button>
-            <button type="button" id="jp-alternative">Outra cor no mesmo tamanho</button>
+            <details name="jp-topic" id="jp-topic-sales">
+              <summary>Vendas e devoluções</summary>
+              <div>
+                <button type="button" id="jp-shop">Estoque e caixa</button>
+                <button type="button" id="jp-orders">Receber pedidos</button>
+                <button type="button" id="jp-installments">Vendas parceladas</button>
+                <button type="button" id="jp-refund">Devolução e estorno</button>
+              </div>
+            </details>
+            <details name="jp-topic" id="jp-topic-products">
+              <summary>Catálogo e estoque</summary>
+              <div>
+                <button type="button" id="jp-stock">Catálogo + estoque</button>
+                <button type="button" id="jp-combo">Site + estoque + IA</button>
+                <button type="button" id="jp-restock">Aviso de reposição</button>
+                <button type="button" id="jp-alternative">Outra cor no mesmo tamanho</button>
+              </div>
+            </details>
+            <details name="jp-topic" id="jp-topic-support">
+              <summary>Sites e atendimento</summary>
+              <div>
+                <button type="button" id="jp-site">Site com fotos</button>
+                <button type="button" id="jp-existing">Já tenho um site</button>
+                <button type="button" id="jp-appointments">Consultas</button>
+                <button type="button" id="jp-shared">Agenda compartilhada</button>
+              </div>
+            </details>
+            <details name="jp-topic" id="jp-topic-links">
+              <summary>Integrações e etapas</summary>
+              <div>
+                <button type="button" id="jp-integrate">IA no CRM</button>
+                <button type="button" id="jp-phases">Projeto por etapas</button>
+                <button type="button" id="jp-goal-stages">Etapas no CRM</button>
+                <button type="button" id="jp-site-stages">Etapas no site</button>
+              </div>
+            </details>
           </div>
         </div>
         <div id="jp-answer" hidden>
@@ -313,7 +344,7 @@
     <div class="wrap build-pair">
       <h2>Como funciona<br> <em>o orçamento?</em></h2>
       <div>
-        <p>Teste como o site e o sistema trabalham juntos. Reserve a última peça de uma cor e veja a Jade sugerir outra no mesmo tamanho, se houver estoque. Você também pode simular uma venda com a Jade ou remarcar um horário na agenda do site.</p>
+        <p>Teste como o site e o sistema trabalham juntos. Reserve a última peça de uma cor e veja a Jade sugerir outra no mesmo tamanho, se houver estoque. Simule uma venda parcelada, confira o estorno de uma devolução ou teste a remarcação de um horário na agenda do site.</p>
         <p>Com o resumo em mãos, a equipe avalia como conectar as ferramentas e o que cabe na primeira entrega. Depois dessa conversa, combinamos preço e prazo com você.</p>
         <a href="/diagnostico" class="studio-link" data-jornada-link="resultado" target="_blank" rel="noopener">Ainda não sabe por onde começar? Faça o diagnóstico <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
@@ -338,9 +369,9 @@
 </footer>
 <!-- CM:SHARED-FOOTER END -->
 <script src="/assets/js/studio.js" defer></script>
-<script src="/assets/js/projeto-previa.js?v=10" defer></script>
-<script src="/assets/js/jade-intencao.js?v=16" defer></script>
-<script src="/assets/js/jade-projeto.js?v=14" defer></script>
-<script src="/assets/js/projeto.js?v=19" defer></script>
+<script src="/assets/js/projeto-previa.js?v=11" defer></script>
+<script src="/assets/js/jade-intencao.js?v=17" defer></script>
+<script src="/assets/js/jade-projeto.js?v=15" defer></script>
+<script src="/assets/js/projeto.js?v=20" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>
