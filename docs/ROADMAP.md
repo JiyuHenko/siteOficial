@@ -1,6 +1,6 @@
 # Custom Mind · Site oficial e roadmap
 
-**Atualizado em 30 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #50](https://github.com/JiyuHenko/siteOficial/commit/2884db406b853f620d81bb0b257586bb29de255a)
+**Atualizado em 30 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #51](https://github.com/JiyuHenko/siteOficial/commit/3a6d8c10849bca6f18efea2e9d9e9c0e0e63be96)
 
 ## Onde paramos
 
@@ -19,8 +19,10 @@ Agora dá para testar uma operação e transformar o exemplo em um pedido de or�
 11. **[Outra cor no mesmo tamanho](https://www.custommind.com.br/monte-seu-projeto#aviso-estoque)** · Na [PR #49](https://github.com/JiyuHenko/siteOficial/pull/49), a Jade passa a sugerir outra cor quando há uma peça livre no mesmo aro. Escolha “Me avise quando voltar”, “Ver o azul” e “Voltar ao violeta”. A foto muda e o aviso do violeta continua ativo. Ver a outra cor mantém o saldo. Reservar ou cancelar a reserva altera a disponibilidade daquela peça. Se as duas cores estiverem reservadas, a Jade oferece o aviso de reposição.
 12. **[Avisos independentes](https://www.custommind.com.br/monte-seu-projeto#aviso-estoque)** · Com a [PR #50](https://github.com/JiyuHenko/siteOficial/pull/50), dá para administrar o aviso de uma cor sem sair da outra. Peça o aviso do violeta, escolha “Ver o azul” e reserve a última peça. O aviso do violeta continua ativo. Desative ou reative o controle ao lado da foto sem sair do azul. Volte ao violeta e cancele a reserva. A Jade prepara um único rascunho se o aviso estiver ativo.
 13. **Do portfólio à simulação** · A mesma PR acrescentou dois caminhos. Vá de [comércio](https://www.custommind.com.br/tecnologia-para-comercio) ao [exemplo de estoque](https://www.custommind.com.br/portfolio/joias-leopoldina#simulacao) ou de [saúde](https://www.custommind.com.br/sites-para-profissionais-de-saude) ao [exemplo de remarcação](https://www.custommind.com.br/portfolio/fernanda-lemos#simulacao). A [agenda compartilhada](https://www.custommind.com.br/monte-seu-projeto#agenda-compartilhada) abre com o agendamento do site e a consulta de horários da Jade. Os dois exemplos usam dados fictícios e aparecem separados das entregas documentadas.
+14. **[Guia da Jade](https://www.custommind.com.br/)** · A [PR #51](https://github.com/JiyuHenko/siteOficial/pull/51) liga o menu e as perguntas frequentes aos dois exemplos. Escolha “Agilizar o atendimento” e depois “Pedidos de compra” para [testar o aviso de estoque](https://www.custommind.com.br/monte-seu-projeto#aviso-estoque) ou “Pedidos de horário” para [simular uma remarcação](https://www.custommind.com.br/monte-seu-projeto#agenda-compartilhada). Os dois também aparecem em “Organizar a operação”. Os atalhos do Labs continuam disponíveis.
+15. **Minha prioridade** · Quem ativa “Personalizar minha visita” no [diagnóstico](https://www.custommind.com.br/diagnostico) encontra a remarcação no guia se a prioridade for agenda. Para o aviso de estoque, a combinação é comércio, conferência de pedidos e prioridade de vendas. A sugestão também vale quando a prioridade vem da opção “Quero uma sugestão”. O exemplo abre em outra aba ao montar um projeto, no diagnóstico, no contato e ao editar uma resposta da Jade. “Voltar ao meu projeto” preserva a etapa e o pedido na aba original. Os textos continuam só na página em edição.
 
-**Próximo experimento sugerido** — dar acesso às duas simulações pelo guia da Jade no menu principal. Quem escolhe “Pedidos de compra” pode testar a última peça. Quem procura “Pedidos de horário” pode experimentar a agenda do site junto com a Jade. Conservar os atalhos do Labs. Se a pessoa já estiver montando o projeto, preservar suas edições e oferecer a volta ao rascunho.
+**Próximo experimento sugerido** — criar um caminho para “Fechar as contas”. No guia, mostrar uma venda em duas vezes e perguntar quanto entrou no caixa e quanto falta receber. Usar o [Labs de pedidos](https://www.custommind.com.br/labs#pedido) para testar atraso, pagamento e devolução. Oferecer o exemplo a quem priorizou vendas e indicou dificuldade com as contas. Manter o aviso de estoque para os pedidos do comércio.
 
 ## As seis prioridades originais
 
@@ -31,7 +33,7 @@ Agora dá para testar uma operação e transformar o exemplo em um pedido de or�
 | Portfólio cinematográfico | Carrossel infinito com roda do mouse, trackpad e toque. Nove projetos com recortes para computador e celular. Dois percursos levam do portfólio ao configurador. [Exemplo da Joias Leopoldina](https://www.custommind.com.br/portfolio/joias-leopoldina#telas). | Contar a história de projetos selecionados com problema, decisões, telas e evidências aprovadas. |
 | Analytics e conversão | Eventos do diagnóstico, demonstrações, portfólio, guia, Labs, orçamento e contato na fila local de medição. Rascunho do GTM com oito tags pausadas. | Confirmar consentimento, destino e recebimento no GA4 antes de interpretar conversões. |
 | Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, estoque, venda à vista ou em duas vezes, caixa, atraso e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento e atalhos para montar um projeto. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
-| Jade no site | Guia, catorze exemplos, onze caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
+| Jade no site | Guia com simulações de estoque e remarcação, catorze exemplos no configurador, onze caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
 
 ### O que o configurador acrescentou
 
@@ -78,7 +80,9 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 - [x] Simular dois tamanhos e duas cores da mesma peça e conferir que cada aviso depende do estoque da combinação escolhida.
 - [x] Oferecer uma cor alternativa no mesmo tamanho, se houver estoque, sem fazer uma reserva automática nem perder o aviso da cor original.
 - [x] Depois da reserva da alternativa, permitir cancelar e reativar o aviso da cor original sem trocar a seleção.
-- [ ] No guia da Jade, oferecer estoque e agenda compartilhada nos assuntos correspondentes. Proteger o rascunho de quem já estiver no configurador.
+- [x] No guia da Jade, oferecer estoque e agenda compartilhada nos assuntos correspondentes. Proteger o rascunho de quem já estiver no configurador.
+- [x] Antecipar a sugestão em “Minha prioridade” com a personalização ativa e retirar o atalho ao desativá-la.
+- [ ] Ligar o guia ao exemplo de uma venda parcelada no Labs. Distinguir dinheiro em caixa, valor a receber e parcela em atraso, preservando o rascunho na volta.
 - [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
 - [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
 
@@ -217,6 +221,8 @@ A [PR #33](https://github.com/JiyuHenko/siteOficial/pull/33) reuniu as soluçõe
 
 **Validação da PR #50.** Conferimos os dez arquivos públicos de `2884db4` no domínio oficial. Testamos a reserva e os avisos nos dois sentidos e os dois percursos do portfólio em 320, 390, 768, 1024 e 1440 px localmente e em 390 e 1440 px em produção com Chromium. Confirmamos que o botão Voltar retorna ao exemplo, que o orçamento exclui nomes e dados fictícios e que o caminho de contato funciona sem JavaScript. As simulações são locais. Os 604 cenários da Jade passaram.
 
+**Validação da PR #51.** As 57 páginas e os quatro arquivos de estilo e scripts alterados em `3a6d8c1` conferiram no domínio oficial. Testamos o guia em 320, 390, 768, 1024 e 1440 px localmente e em 390 e 1440 px no site publicado. Conferimos teclado, toque, foco, Voltar, redução de movimento, personalização opcional, isolamento da nova aba, rascunhos e um único clique de saída na fila local. As 41.472 combinações de respostas verificadas mantiveram as recomendações anteriores do diagnóstico. Os 604 cenários da Jade passaram. Usamos dados fictícios e bloqueamos envios. A verificação não mede conversões no GA4.
+
 O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium com os arquivos locais, com e sem o interpretador da Jade. Consulte o README para a instalação e o uso da variável `CHROMIUM_PATH`.
 
 Para conferir uma nova alteração, execute na raiz do repositório com Node.js 22 ou superior.
@@ -237,8 +243,8 @@ node scripts/testar-jade.mjs
 git diff --check
 ```
 
-Ao retomar, confira a versão atual da `main` e as PRs posteriores à #50. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
+Ao retomar, confira a versão atual da `main` e as PRs posteriores à #51. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. A PR #50 conectou o portfólio às simulações /monte-seu-projeto#aviso-estoque e /monte-seu-projeto#agenda-compartilhada e permitiu gerenciar o aviso da cor original. Experimente levar os dois exemplos ao guia da Jade em Pedidos de compra e Pedidos de horário. Preserve a edição do rascunho, os atalhos do Labs, o modo manual e a identidade das páginas dos clientes. Teste teclado, toque, Voltar e redução de movimento. Evite coletar contatos ou enviar mensagens durante os testes. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. A PR #51 levou as simulações de estoque e remarcação ao guia da Jade e à opção Minha prioridade do diagnóstico. Experimente um caminho para quem precisa fechar as contas, com uma venda em duas vezes no Labs. Preserve a adesão opcional à personalização, os rascunhos, os exemplos atuais, o modo manual e a identidade das páginas dos clientes. Teste teclado, toque, Voltar e redução de movimento. Use dados fictícios e bloqueie envios. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
