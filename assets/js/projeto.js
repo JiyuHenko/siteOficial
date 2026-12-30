@@ -113,7 +113,7 @@
     'labs-parcelas': {
       title:'Labs · Vendas parceladas',
       requires:{sistema:['pedidos','caixa']},
-      description:'Comece com pedidos, estoque, caixa e atendimento com IA. Em Prioridades, você pode incluir o controle de parcelas no orçamento.',
+      description:'Compare o caixa da mesma venda à vista e em duas vezes. Em Prioridades, você pode incluir o controle de parcelas no orçamento.',
       features:{sistema:['pedidos','estoque','caixa'], ia:['respostas','aprovacao','humano']},
       need:'Separar o valor recebido do saldo a receber, identificar parcelas em atraso e estornar só o que já foi pago em caso de devolução.',
     },
@@ -248,9 +248,13 @@
     return {color:'violeta', size:'16', items:{'violeta-16':{held:reserved}}};
   }
   let inventory = newInventory(!!lab?.reserved);
+  const installments = labExamples['labs-parcelas'];
+  const newSale = () => ({payment:lab === installments ? 'split' : 'full', stage:'ask', full:'reserved', split:'reserved'});
+  // O balcão não pode pular a aprovação na conversa com a Jade.
+  let counterSale, linkedSale;
   let mode = lab?.features.sistema ? together : individual;
   if (lab?.features.site) mode = lab.features.site.includes('agenda') ? calendar : stock;
-  if ((mode === stock || mode === calendar) && window.CMPrevia) {
+  if ((mode === stock || mode === calendar || lab === installments) && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
     modes.before(byId(entry));
   }
@@ -290,8 +294,11 @@
     const items = active(kind);
     const count = items.length;
     updateScope();
-    const order = (kind === 'sistema' || kind === 'ia') &&
-      has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
+    const canOrder = has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
+    const order = (kind === 'sistema' || kind === 'ia') && canOrder;
+    if (!has('sistema','pedidos') || !has('sistema','caixa')) counterSale = newSale();
+    if (!canOrder) linkedSale = newSale();
+    else if (!has('sistema','caixa')) linkedSale.full = linkedSale.split = 'reserved';
     const withJade = stockJade();
     const catalog = sharedStock();
     const automated = restock();
@@ -351,8 +358,9 @@
       if (!screen.querySelector('.pv-calendar')) window.CMPrevia('calendar', []);
     } else if (selected === together) {
       const previous = screen.querySelector('.pv-linked');
-      if (previous?.dataset.cash !== String(has('sistema','caixa'))) window.CMPrevia('linked', active('sistema'));
-    } else window.CMPrevia(kind, items, highlight);
+      if (previous?.dataset.cash !== String(has('sistema','caixa'))) window.CMPrevia('linked', active('sistema'), null, linkedSale);
+    } else window.CMPrevia(kind, items, highlight, counterSale);
+    showPaymentHint();
     syncBriefs();
   }
 
@@ -430,12 +438,20 @@
   }
   connection.addEventListener('input', editConnection);
 
+  function comparingInstallments() {
+    return !!byId('preview-screen').querySelector('[data-payment=split][aria-pressed=true]');
+  }
+  function showPaymentHint() {
+    byId('payment-hint').hidden = !!need.value || !comparingInstallments();
+  }
   function showLabNeed() {
-    const relevant = lab?.requires && Object.entries(lab.requires).every(([key, ids]) => ids.every(id => has(key, id)));
-    const otherColor = !lab?.requires && stockJade();
+    const example = comparingInstallments() ? installments : lab;
+    const relevant = example?.requires && Object.entries(example.requires).every(([key, ids]) => ids.every(id => has(key, id)));
+    const otherColor = !example?.requires && stockJade();
     suggestion.hidden = !(relevant || otherColor) || !!need.value;
-    byId('lab-prompt').textContent = otherColor ? 'Usar sugestão da prévia com a Jade' : 'Usar sugestão do Labs';
-    labNeed.textContent = relevant ? lab.need : otherColor ?
+    byId('lab-prompt').textContent = example === installments ? 'Incluir o controle de parcelas no orçamento' :
+      otherColor ? 'Usar sugestão da prévia com a Jade' : 'Usar sugestão do Labs';
+    labNeed.textContent = relevant ? example.need : otherColor ?
       'Sugerir outra cor disponível no mesmo tamanho e aguardar a confirmação para reservar.' : '';
   }
   need.addEventListener('input', showLabNeed);
@@ -897,6 +913,8 @@
   }
 
   function initialize() {
+    counterSale = newSale();
+    linkedSale = newSale();
     const profile = profiles?.perfil();
     const recommended = {atrair:'site', vendas:'sistema', atender:'ia', integrar:'automacao', agenda:'ia'}[profile?.prioridade];
     profileKey = profile?.prioridade;
@@ -1006,6 +1024,7 @@
   });
   byId('preview-screen').addEventListener('click', event => {
     if (event.target.closest('button')) begin();
+    if (event.target.closest('[data-payment]')) showPaymentHint();
   });
   function setPriority(input, essential) {
     const model = models.get(input.dataset.kind);
@@ -1164,7 +1183,10 @@
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, mode, inventory:structuredClone(inventory), siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
+    const before = {
+      kind, page, scope, mode, counterSale:{...counterSale}, linkedSale:{...linkedSale}, inventory:structuredClone(inventory),
+      siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden,
+    };
     const confirmed = {...before.tools, ...changes};
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
@@ -1201,9 +1223,11 @@
       byId('prefill').hidden = before.prefill || !profiles?.perfil();
       labStart.hidden = before.labHidden;
       mode = before.mode;
+      counterSale = before.counterSale;
+      linkedSale = before.linkedSale;
       inventory = before.inventory;
       // Recrie a prévia para que os controles usem o saldo restaurado.
-      byId('preview-screen').querySelector('.pv-stock')?.remove();
+      byId('preview-screen').querySelector('.pv-stock, .pv-linked')?.remove();
       siteAdded = before.siteAdded;
       setScope(before.scope, before.kind);
       show(before.page);

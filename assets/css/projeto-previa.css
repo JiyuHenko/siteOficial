@@ -79,7 +79,7 @@
 #preview-modes button:hover { color:white }
 #preview-modes [aria-pressed=true] { background:#302640; box-shadow:inset 0 0 0 1px #ccaefe73; color:#e4d0ff }
 #preview-screen .pv-linked { --accent:#156047; background:linear-gradient(145deg,#f6f4ff,#f9fbff 43%,#ecf7f4); color:#232039; font-variant-numeric:tabular-nums }
-.pv-linked .pv-product,.pv-linked .pv-update b,.pv-linked .pv-actions { display:flex; align-items:center; gap:.7em }
+.pv-linked .pv-product,.pv-update b,.pv-actions { display:flex; align-items:center; gap:.7em }
 .pv-product b,.pv-product strong { display:block; font-size:1.18em; font-weight:755; letter-spacing:-.04em }
 .pv-product strong { margin-left:auto }
 .pv-product small { font-size:.92em; color:#615c73 }
@@ -92,7 +92,7 @@
 .pv-question,.pv-update { padding:.7em 1em; box-shadow:0 1px 3px #2410440a }
 .pv-question { align-self:flex-start; border-radius:4px 16px 16px; background:white; border:1px solid #e3deef }
 .pv-update { width:90%; max-width:42ch; align-self:flex-end; border-radius:16px 4px 16px 16px; background:#d4f0e6; color:#17352e }
-.pv-linked .pv-update b { margin-bottom:.25em; gap:.4em; color:#135d46 }
+.pv-update b { margin-bottom:.25em; gap:.4em; color:#135d46 }
 .pv-linked dl { display:flex; text-align:center; padding:8px 0; border-block:1px solid var(--rule) }
 .pv-linked dl div { flex:1 }
 .pv-linked dl div+div { border-left:1px solid var(--rule) }
@@ -100,6 +100,37 @@
 .pv-linked dd { font-size:1.35em; font-weight:780; letter-spacing:-.04em }
 #preview-screen .pv-actions .pv-btn { min-height:44px; flex:1 }
 .pv-actions button:not(.pv-btn) { width:44px; min-height:44px; color:var(--accent); border:1px solid #15604770; border-radius:10px }
+
+/* As duas formas de pagamento partem da mesma reserva. */
+.build-preview .build-anchor { scroll-margin-top:24px }
+#payment-hint { font-size:14px; line-height:1.5; margin:16px auto 0; max-width:46ch; text-align:center; text-wrap:balance; color:var(--muted) }
+.pv-payment { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+#preview-screen .pv-payment button {
+  position:relative; flex-direction:column; align-items:flex-start; gap:2px; min-height:54px; text-align:left;
+  background:#ffffffb8; border:1px solid #b9b6ce; border-radius:12px; color:#423c59; padding:8px 12px; font-size:1em
+}
+.pv-payment button::after { content:""; position:absolute; top:12px; right:12px; width:12px; height:12px; border-radius:50%; box-shadow:0 0 0 1px #948ea8 }
+#preview-screen .pv-payment [aria-pressed=true] { background:#efe9ff; border-color:#7652be; box-shadow:inset 0 0 0 1px #7652be; color:#492882 }
+.pv-payment [aria-pressed=true]::after { background:#6941ad; box-shadow:0 0 0 1px #6941ad,inset 0 0 0 2px #fff }
+.pv-payment small { font-size:.93em; font-weight:580 }
+.pv-shop .pv-update { width:100%; max-width:none; border-radius:12px }
+#preview-screen .pv-shop dd { text-align:right }
+#preview-screen [data-stage=late] .pv-update,
+#preview-screen [data-stage=late] .pv-update b { color:#753909; background:#ffebcf }
+#preview-screen [data-stage=late] dl div:last-child dd { color:#94430a }
+#preview-screen .pv-late { min-height:44px; color:#56348b; font-size:1em; text-decoration:underline; text-underline-offset:4px }
+@container (max-width:380px) {
+  #preview-screen .pv-linked dt svg { display:none }
+  #preview-screen .pv-payment button { padding:7px 9px }
+  .pv-payment button::after { top:10px; right:9px; width:10px; height:10px }
+}
+@container (max-width:300px) {
+  #preview-screen .pv-payment button::after { display:none }
+  #preview-screen .pv-payment button { align-items:center }
+  .pv-linked dt { font-size:.87em }
+  .pv-linked dd { font-size:1.18em }
+  #preview-screen .pv-actions .pv-btn svg { display:none }
+}
 @media(prefers-reduced-motion:no-preference) {
   .pv-linked .pv-update { animation:pv-enter .24s ease-out }
 }
