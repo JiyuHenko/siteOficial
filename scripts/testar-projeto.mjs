@@ -238,6 +238,79 @@ async function test(width, manual) {
       }
     }
   }
+  async function comparePayments(panel) {
+    const check = async (stage, cash, due) => {
+      const method = due === undefined ? 'full' : 'split';
+      assert.equal(await panel.getAttribute('data-stage'), stage);
+      assert.equal(await panel.locator('[data-payment][aria-pressed=true]').getAttribute('data-payment'), method);
+      const available = ['ask', 'approved'].includes(stage) ? '18' : '17';
+      const values = [available, 'R$ ' + cash];
+      if (method === 'split') values.push('R$ ' + due);
+      assert.deepEqual(await panel.locator('dl dd').allTextContents(), values);
+    };
+    const change = async method => {
+      const selector = '.pv-linked [data-payment=' + method + ']';
+      await activate(selector);
+      assert.ok(await find(selector + ':focus').isVisible());
+      assert.ok((await find('#preview-screen [role=status]').textContent()).trim());
+    };
+    const advance = () => activate('.pv-linked [data-pv=advance]');
+    await check('ask', 250, 0);
+    await advance();
+    await check('approved', 250, 0);
+    await advance();
+    await check('reserved', 250, 0);
+    // A reserva é compartilhada. Cada forma de pagamento conserva seu próprio saldo.
+    await change('full');
+    await check('reserved', 250);
+    await advance();
+    await check('paid', 340);
+    await change('split');
+    await check('reserved', 250, 0);
+    await advance();
+    await check('partial', 295, 45);
+    await activate('.pv-linked [data-pv=late]');
+    await check('late', 295, 45);
+    assert.match(await panel.innerText(), /atras/i);
+    // O balcão tem uma demonstração própria. A venda não substitui a conversa.
+    await click('#preview-single');
+    const counter = find('.pv-shop');
+    assert.equal(await counter.getAttribute('data-stage'), 'ask');
+    await activate('.pv-shop [data-pv=advance]');
+    assert.deepEqual(await counter.locator('dd').allTextContents(), ['Pagamento parcial','17 un.','R$ 295','R$ 45']);
+    await activate('.pv-shop [data-payment=full]');
+    assert.deepEqual(await counter.locator('dd').allTextContents(), ['Reservado','17 un.','R$ 250']);
+    assert.equal(await find('#payment-hint').isVisible(), false);
+    await click('#preview-together');
+    assert.equal(await find('#payment-hint').isVisible(), true);
+    await check('late', 295, 45);
+    await change('full');
+    await check('paid', 340);
+    await change('split');
+    await check('late', 295, 45);
+    await advance();
+    await check('paid', 340, 0);
+    assert.ok(await panel.locator('[data-pv=reset]:focus').isVisible());
+    assert.equal(await panel.locator('[data-pv=advance]').count(), 0);
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])),
+      /R\$|bolsa|#281|\b(split|full|partial|late|paid)\b/i);
+    // Ver a venda parcelada até o fim não inclui a sugestão no orçamento.
+    await click('#choose-order');
+    assert.equal(await find('#project-need').inputValue(), '');
+    await click('#review-build');
+    assert.doesNotMatch(await message.inputValue(), /parcelas|estornar|R\$|bolsa|#281/i);
+    await click('#edit-order');
+    await click('#edit-features');
+    await check('paid', 340, 0);
+    const cash = '#features label:has([value=caixa])';
+    await click(cash);
+    assert.deepEqual(await panel.locator('dd').allTextContents(), ['17']);
+    assert.equal(await panel.locator('[data-payment]').count(), 0);
+    await click(cash);
+    await check('reserved', 250, 0);
+    await activate('.pv-linked [data-pv=reset]');
+    await check('ask', 250, 0);
+  }
   for (const lab of ['pedido', 'parcelas', 'agenda']) {
     const order = lab !== 'agenda';
     await page.goto(origin + (order ? '/labs#pedido' : '/labs-agenda#agenda'));
@@ -259,10 +332,11 @@ async function test(width, manual) {
     assert.equal(await find('#discuss').getAttribute('href'), '/contato#' + lab);
     await click('#build-from-lab');
     await find('#lab-start').waitFor();
+    const panel = find('.pv-linked');
     if (lab === 'pedido') {
-      const panel = find('.pv-linked');
       const next = '.pv-linked [data-pv=advance]';
       assert.equal(await panel.getAttribute('data-stage'), 'ask');
+      assert.ok(await panel.locator('[data-payment=full][aria-pressed=true]').isVisible());
       await click(next);
       await click('#kind label:has([value=ia])');
       assert.equal(await panel.getAttribute('data-stage'), 'approved');
@@ -287,8 +361,10 @@ async function test(width, manual) {
       await click(next);
       assert.deepEqual(await panel.locator('dd').allTextContents(), ['17']);
       assert.equal(await find(next).count(), 0);
+      assert.equal(await panel.locator('[data-payment]').count(), 0);
       await click('#features label:has([value=caixa])');
     } else if (lab === 'parcelas') {
+      await comparePayments(panel);
       await click('#features label:has([value=caixa])');
       await click('#choose-order');
       assert.equal(await find('#lab-need').isVisible(), false);
