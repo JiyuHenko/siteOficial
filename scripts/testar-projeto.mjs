@@ -25,7 +25,8 @@ async function test(width, manual) {
       return route.abort();
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
-    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio', '/products/jade'].includes(pathname);
+    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio',
+      '/products/jade', '/portfolio/joias-leopoldina', '/portfolio/fernanda-lemos'].includes(pathname);
     if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
     const file = pathname.slice(1) + (html ? '.html' : '');
     return route.fulfill({path:fileURLToPath(new URL(file, root))});
@@ -212,6 +213,7 @@ async function test(width, manual) {
   const notice = stock.locator('.pv-restock');
   const alternative = stock.locator('button[data-pv=alternative]');
   const returnToOriginal = stock.locator('button[data-pv=return]');
+  const originalNotice = stock.locator('.pv-compare button[data-pv=original-notice]');
   await stock.waitFor();
   const checkStock = async reserved => {
     assert.equal(await find('#preview-stock').getAttribute('aria-pressed'), 'true');
@@ -312,6 +314,7 @@ async function test(width, manual) {
     assert.match(await find('#preview-screen [role=status]').textContent(), new RegExp(color, 'i'));
     assert.ok(await returnToOriginal.isVisible());
     assert.equal(await alternative.count(), 0);
+    assert.equal(await originalNotice.count(), 0);
   };
   const goBackToOriginal = async (color, size) => {
     if (mobile) await returnToOriginal.tap();
@@ -319,6 +322,7 @@ async function test(width, manual) {
     await checkVariant(color, size, stockJade.locator('p'));
     await checkStock(true);
     assert.equal(await returnToOriginal.count(), 0);
+    assert.equal(await originalNotice.count(), 0);
   };
   await checkReply(false);
   assert.equal(await find(notify).count(), 0);
@@ -380,7 +384,12 @@ async function test(width, manual) {
   assert.equal(await find(approveStock).count(), 0);
   await checkReply(true);
   await viewAlternative('azul', 16);
+  // Sem um pedido prévio para o violeta, não há aviso original a gerenciar.
+  await click('.pv-stock [data-pv=reserve]');
+  assert.equal(await originalNotice.count(), 0);
+  await click('.pv-stock [data-pv=release]');
   await goBackToOriginal('violeta', 16);
+  assert.ok(await find(notify).isVisible());
   assert.equal(await find(approveStock).count(), 0);
   await click('#features label:has([value=aprovacao])');
   assert.equal(await find('#stock-include').isChecked(), false);
@@ -393,6 +402,52 @@ async function test(width, manual) {
   const restockFaq = '.sv-options details:has(a[href="/monte-seu-projeto#aviso-estoque"])';
   await click(restockFaq + ' summary');
   await click(restockFaq + ' a');
+  await stock.waitFor();
+  // Os dois anéis podem ter avisos. O controle da cor original só afeta
+  // o aviso dela, mesmo quando a resposta da Jade já foi aprovada.
+  for (const [first, second, size, reactivate] of [
+    ['violeta', 'azul', 16, false],
+    ['azul', 'violeta', 18, true],
+  ]) {
+    if (size === 18) {
+      await selectVariant('size', 18);
+      await click('.pv-stock [data-pv=reserve]');
+    }
+    await checkVariant(first, size);
+    await click(notify);
+    await viewAlternative(second, size);
+    await click('.pv-stock [data-pv=reserve]');
+    const checkSwitch = async enabled => {
+      const name = new RegExp(first + '.*' + size, 'i');
+      assert.ok(await originalNotice.and(stock.getByRole('switch', {name})).isVisible());
+      assert.equal(await originalNotice.getAttribute('aria-checked'), String(enabled));
+      assert.ok(await originalNotice.evaluate(el => el === document.activeElement));
+    };
+    await checkSwitch(true);
+    await click(notify);
+    await click(approveStock);
+    for (const enabled of reactivate ? [false, true] : [false]) {
+      if (mobile) await originalNotice.tap();
+      else await originalNotice.press(enabled ? 'Enter' : 'Space');
+      await checkSwitch(enabled);
+      await checkVariant(second, size, stockJade);
+      await checkReply(true, true);
+      assert.ok(await stock.locator('[data-pv=unnotify]').isVisible());
+    }
+    await click('#preview-single');
+    await click('#preview-stock');
+    assert.equal(await originalNotice.getAttribute('aria-checked'), String(reactivate));
+    await goBackToOriginal(first, size);
+    assert.equal(await stock.locator('[data-pv=unnotify]').isVisible(), reactivate);
+    await click('.pv-stock [data-pv=release]');
+    await checkStock(false);
+    assert.equal(await notice.count(), reactivate ? 1 : 0);
+    if (reactivate) await checkVariant(first, size, notice);
+    await selectVariant('color', second);
+    await click('.pv-stock [data-pv=release]');
+    await checkVariant(second, size, notice);
+  }
+  await page.reload();
   await stock.waitFor();
   // Ver outra cor não cria uma reserva nem substitui o pedido de aviso.
   await checkVariant('violeta', 16, stockJade.locator('p'));
@@ -588,6 +643,35 @@ async function test(width, manual) {
     await click('#choose-order');
     assert.deepEqual(await find('#priorities input').evaluateAll(inputs => inputs.map(i => i.value)), ['estoque','reposicao']);
   }
+  // As ideias do portfólio abrem exemplos editáveis, sem levar dados do cliente.
+  for (const [slug, example, panel] of [
+    ['joias-leopoldina','aviso-estoque','.pv-stock'],
+    ['fernanda-lemos','agenda-compartilhada','.pv-calendar'],
+  ]) {
+    const route = origin + '/portfolio/' + slug;
+    await page.goto(route);
+    await click('.fp-chapters [href="#simulacao"]');
+    assert.equal(page.url(), route + '#simulacao');
+    await click('#simulacao a[data-jornada-link=configurador]');
+    await find(panel).waitFor();
+    assert.equal(page.url(), origin + '/monte-seu-projeto#' + example);
+    if (example === 'agenda-compartilhada') {
+      await click('.pv-calendar [data-time="11:30"]');
+      assert.equal(await find('.pv-calendar').getAttribute('data-current'), '09:00');
+      await click('.pv-calendar [data-pv=confirm]');
+      assert.equal(await find('.pv-calendar').getAttribute('data-current'), '11:30');
+      assert.equal(await find('#calendar-include').isChecked(), false);
+    } else {
+      await checkReply(true);
+      assert.ok(await alternative.isVisible());
+    }
+    await click('#choose-order');
+    assert.equal(await find('#connection-text').inputValue(), '');
+    await click('#review-build');
+    assert.doesNotMatch(await message.inputValue(), /09:00|11:30|15:00|aro 16|azul|violeta|Leopoldina|Fernanda/i);
+    await page.goBack();
+    assert.equal(page.url(), route + '#simulacao');
+  }
   await page.goto(origin + '/diagnostico');
   for (const answer of ['saude','whats','agenda','agenda','aberto']) {
     await click('#answers label:has([value=' + answer + '])');
@@ -662,7 +746,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas, catálogo, variações de estoque, sugestão de cor, avisos e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {

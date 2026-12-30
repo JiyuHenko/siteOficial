@@ -117,7 +117,7 @@ async function syncPortfolio() {
 <meta name="twitter:image" content="${base}${ogImage}">
 <link rel="icon" href="/assets/img/favicon-32.png" type="image/png">
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=4">
+<link rel="stylesheet" href="/assets/css/portfolio-v1.css?v=4">${project?.simulation ? '\n<link rel="stylesheet" href="/assets/css/portfolio-simulacao.css?v=1">' : ''}
 <script type="application/ld+json">${json({'@context':'https://schema.org','@graph':schema})}</script>
 ${analytics}
 </head>
@@ -337,6 +337,42 @@ ${footer}
       </div>
     </section>`;
   }
+  // Exemplos do configurador ficam fora da história e das entregas do cliente.
+  const simulations = {
+    'aviso-estoque': {
+      title:'E se a peça <em>esgotar?</em>',
+      text:'O último anel violeta já está reservado. Peça um aviso para quando ele voltar e veja se a Jade encontra outra cor no mesmo tamanho.',
+      chapter:'Simular estoque', action:'Simular uma reserva',
+      visual:`<div class="fp-rings" aria-hidden="true">
+          <div><img src="/assets/img/clients/leopoldina/anel-ametista.webp" width="680" height="593" loading="lazy" alt=""><span>Reservado</span></div>
+          <div><img src="/assets/img/projeto-anel-azul.webp" width="680" height="592" loading="lazy" alt=""><span>Disponível</span></div>
+        </div>`,
+    },
+    'agenda-compartilhada': {
+      title:'Dá para trocar <em>o horário?</em>',
+      text:'Quem marcou às 9h quer vir mais tarde. Escolha um novo horário no site e veja como a Jade mantém a reserva até a confirmação da troca.',
+      chapter:'Simular agenda', action:'Simular uma remarcação',
+      visual:`<div class="fp-times" aria-hidden="true">
+          <div><span>Reservado</span><strong>09:00</strong></div>
+          <div><span>Proposta</span><strong>11:30</strong></div>
+        </div>`,
+    },
+  };
+  function simulation(id) {
+    if(!id) return '';
+    const example = simulations[id];
+    return `
+      <section class="fp-simulation wrap" id="simulacao" aria-labelledby="fp-question">
+        <div>
+          <span class="eyebrow">Simulação da Custom Mind</span>
+          <h2 id="fp-question">${example.title}</h2>
+          <p>${esc(example.text)}</p>
+          <a class="studio-btn" href="/monte-seu-projeto#${id}" data-jornada-link="configurador">${esc(example.action)}${arrow}</a>
+          <small>Dados fictícios. Sem envio de mensagens.</small>
+        </div>
+        ${example.visual}
+      </section>`;
+  }
   function story(p) {
     const details = items=>`<ul class="fp-details">${items.map(x=>`<li><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p></li>`).join('')}</ul>`;
     const metrics = p.metrics?.length ? `<dl class="fp-metrics">${p.metrics.map(m=>`<div><dt>${esc(m.label)}</dt><dd>${esc(m.value)}</dd></div>`).join('')}</dl>` : '';
@@ -351,7 +387,9 @@ ${footer}
       ['resultado','Na prática',metrics+details(p.outcomes)+notes]
     ];
     if(evidence || profile) sections.push(['publicado','Confira o projeto',`<div class="fp-sources">${evidence}${profile}</div>`]);
-    return `<nav class="fp-chapters wrap" aria-label="Nesta história">${sections.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')}</nav>
+    if(p.simulation && !Object.hasOwn(simulations,p.simulation)) throw new Error('Unknown portfolio simulation: '+p.slug);
+    const shortcut = p.simulation ? `<a href="#simulacao">${esc(simulations[p.simulation].chapter)} <span aria-hidden="true">↓</span></a>` : '';
+    return `<nav class="fp-chapters wrap" aria-label="Nesta história">${sections.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')}${shortcut}</nav>
       <div class="fp-paper"><div class="wrap"><p class="fp-statement">${esc(p.title)}</p>
         ${sections.map(([id,title,copy,figure],i)=>`<section class="fp-chapter" id="${id}">
           <div><h2><span class="fp-number">${number(i+1)}</span>${title}</h2>${figure||''}</div><div>${copy}</div>
@@ -380,7 +418,7 @@ ${footer}
     const next=family[(family.indexOf(p)+1)%family.length];
     const asset=visual(next);
     const body = `${caseHero(p)}
-      ${screens[p.slug] ? preview(p)+'\n      ' : ''}${story(p)}
+      ${screens[p.slug] ? preview(p)+'\n      ' : ''}${story(p)}${simulation(p.simulation)}
       <section class="fp-cross wrap"><h2>Soluções relacionadas</h2><div>${links(p.services)}</div></section>
       <section class="fp-next wrap">
         <a href="${caseUrl(next)}">

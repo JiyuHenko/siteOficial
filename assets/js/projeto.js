@@ -82,9 +82,14 @@
   const preset = agenda ? 'ia' : Object.hasOwn(kinds, entry) ? entry : null;
   // O fragmento indica o tipo de exemplo. Nenhum dado da simulação é lido.
   const labExamples = {
+    'agenda-compartilhada': {
+      title:'Uma agenda para o site e a Jade',
+      description:'Escolha outro horário no site. A Jade mantém a reserva das 09:00 até você confirmar a troca. Você pode testar com dados fictícios e depois ajustar o projeto.',
+      features:{site:['agenda'], ia:['agenda']},
+    },
     'aviso-estoque': {
       title:'Me avise quando voltar',
-      description:'O violeta no aro 16 já está reservado. Peça um aviso e veja o azul que a Jade sugere. Volte ao violeta e cancele a reserva para revisar o aviso. Nenhuma mensagem será enviada.',
+      description:'Peça um aviso para o violeta no aro 16. Se reservar o azul, você pode manter ou desativar o aviso do violeta. Volte ao violeta e cancele a reserva para testar. Nenhuma mensagem será enviada.',
       features:{site:['catalogo'], sistema:['estoque'], ia:['respostas','aprovacao']},
       reserved:true,
     },
@@ -243,8 +248,9 @@
     return {color:'violeta', size:'16', items:{'violeta-16':{held:reserved}}};
   }
   let inventory = newInventory(!!lab?.reserved);
-  let mode = lab?.features.site ? stock : lab?.features.sistema ? together : individual;
-  if (mode === stock && window.CMPrevia) {
+  let mode = lab?.features.sistema ? together : individual;
+  if (lab?.features.site) mode = lab.features.site.includes('agenda') ? calendar : stock;
+  if ((mode === stock || mode === calendar) && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
     modes.before(byId(entry));
   }

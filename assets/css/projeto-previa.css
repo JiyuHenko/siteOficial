@@ -142,7 +142,7 @@
 :is(#stock-brief,#notice-brief,#calendar-brief) small { max-width:52ch; font-size:14px }
 
 /* Vitrine e balcão da mesma loja. */
-:is(#catalogo-estoque,#catalogo-jade,#aviso-estoque) { scroll-margin-top:18px }
+:is(#catalogo-estoque,#catalogo-jade,#aviso-estoque,#agenda-compartilhada) { scroll-margin-top:18px }
 #preview-screen .pv-stock { --accent:#36305f; color:#242038; background:linear-gradient(#efedf9, #fbfaff); padding-top:0; --stock-gap:clamp(9px,2.8cqw,15px); gap:var(--stock-gap) }
 .pv-stock .pv-cover { margin-inline:clamp(-22px,-5cqw,-14px); min-height:clamp(152px,37cqw,202px); padding-block:18px; color:#49311e; background:#f7e6d2 }
 .pv-stock .pv-cover img { width:63%; mask-image:linear-gradient(90deg,transparent,black 35%); object-position:50% 54% }
@@ -228,11 +228,37 @@
 .pv-reply-actions [data-pv=alternative] svg { margin-left:auto; width:1.05em }
 .pv-compare { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:0 8px; color:var(--accent) }
 #preview-screen .pv-compare button { min-height:44px; color:inherit; font-size:inherit; text-decoration:underline; text-underline-offset:3px }
-.pv-compare span { display:flex; align-items:center; gap:5px; color:#105947; font-size:.95em; font-weight:680 }
+.pv-compare>span { display:flex; align-items:center; gap:5px; color:#105947; font-size:.95em; font-weight:680 }
 @container (max-width:430px) {
   #preview-screen .pv-reply-actions button { flex-basis:100% }
   #preview-screen .pv-reply-actions [data-pv=alternative] { padding-right:16px }
   .pv-reply-actions img { width:60px }
+}
+
+/* Após a reserva, o aviso anterior continua associado à foto e ao aro originais. */
+#preview-screen .pv-compare [role=switch] {
+  flex:1 1 270px; max-width:350px; min-height:56px;
+  border-radius:11px; border:1px solid #c6bfdc; background:#fff;
+  text-decoration:none; text-align:left; padding:6px 12px 6px 6px
+}
+.pv-compare [role=switch] img { flex:none; object-fit:cover; border-radius:6px }
+.pv-compare [role=switch] small { display:block; color:#5b546e; font-size:.92em; margin-top:2px; font-weight:600 }
+.pv-compare [role=switch] i {
+  flex:none; margin-left:auto; width:40px; border-radius:22px; padding:3px;
+  background:#68627b; border:1px solid transparent
+}
+.pv-compare [role=switch] i::before { content:''; display:block; width:17px; height:17px; border-radius:50%; background:white }
+.pv-compare [aria-checked=true] small { color:#105947 }
+.pv-compare [aria-checked=true] i { background:#105947 }
+.pv-compare [aria-checked=true] i::before { transform:translateX(15px) }
+@container (max-width:320px) {
+  .pv-compare [role=switch] img { width:38px; height:36px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .pv-compare i::before { transition:transform .16s ease-out }
+}
+@media (forced-colors:active) {
+  .pv-compare [role=switch] i::before { background:ButtonText }
 }
 
 /* Pedido da pessoa na vitrine e revisão pela equipe quando o saldo volta. */

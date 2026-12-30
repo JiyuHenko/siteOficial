@@ -109,6 +109,8 @@
     },
     {
       "slug": "joias-leopoldina",
+      "updatedAt": "2026-12-30",
+      "simulation": "aviso-estoque",
       "collageImage": {
         "src": "/assets/img/portfolio/joias-leopoldina.webp",
         "alt": "Colar com pingente azul da Joias Leopoldina",
@@ -547,6 +549,8 @@
     },
     {
       "slug": "fernanda-lemos",
+      "updatedAt": "2026-12-30",
+      "simulation": "agenda-compartilhada",
       "img": "/assets/img/clients/fernanda/retrato-profissional-800.webp",
       "alt": "Retrato profissional de Fernanda Lemos, nutricionista",
       "caption": "Retrato profissional fornecido para a presença digital da Fernanda.",

@@ -175,10 +175,19 @@
       function backToOriginal() {
         const {origin, size} = inventory;
         if (!origin || !jade) return '';
-        const waiting = item(size, origin).notice === 'waiting';
+        const {color, hadNotice} = origin;
+        const waiting = item(size, color).notice === 'waiting';
+        let notice = waiting ? `<span>${icon('bell')} Aviso do ${color} mantido</span>` : '';
+        if (hadNotice && item().held) {
+          notice = `<button type="button" data-pv="original-notice" role="switch" aria-checked="${waiting}">
+            <img src="${colors[color].image}" alt="" width="50" height="42">
+            <span>Aviso do ${color} · Aro&nbsp;${size}<small aria-hidden="true">${waiting ? 'Ativo' : 'Desativado'}</small></span>
+            <i aria-hidden="true"></i>
+          </button>`;
+        }
         return `<div class="pv-compare">
-          <button type="button" data-pv="return">${icon('reset')} Voltar ao ${origin}</button>
-          ${waiting ? `<span>${icon('bell')} Aviso do ${origin} mantido</span>` : ''}
+          <button type="button" data-pv="return">${icon('reset')} Voltar ao ${color}</button>
+          ${notice}
         </div>`;
       }
 
@@ -198,10 +207,13 @@
       }
 
       function notifyControl(waiting) {
+        const color = inventory.origin ? inventory.color : '';
+        const label = color ? 'Aviso do ' + color + ' ativo' : 'Aviso solicitado';
+        const request = color ? 'Me avise quando o ' + color + ' voltar' : 'Me avise quando voltar';
         return `<div class="pv-notify">
-          ${waiting ? '<span>' + icon('ok') + 'Aviso solicitado</span>' : ''}
+          ${waiting ? '<span>' + icon('ok') + label + '</span>' : ''}
           <button type="button" data-pv="${waiting ? 'unnotify' : 'notify'}">
-            ${waiting ? 'Desistir do aviso' : icon('bell') + 'Me avise quando voltar'}
+            ${waiting ? 'Desistir do aviso' + (color ? ' do ' + color : '') : icon('bell') + request}
           </button>
         </div>`;
       }
@@ -298,21 +310,23 @@
           const availability = held ? 'Reservado.' : 'Última unidade disponível.';
           const message = waiting ? 'Aviso solicitado.' : draft ?
             (notice === 'approved' ? 'Aviso aprovado.' : 'Aviso para revisão.') : '';
-          const originalNotice = deck.querySelector('.pv-compare span')?.textContent || '';
+          const originalNotice = deck.querySelector('.pv-compare > span')?.textContent || '';
           status.textContent = [selection + '.', availability, message, originalNotice, other ? answer : ''].filter(Boolean).join(' ');
           return;
         }
         deck.classList.toggle('pv-just-held', key === 'reserve');
+        const manage = key === 'reserve' && deck.querySelector('[data-pv=original-notice]');
         const next = {
           reserve:canNotify ? 'notify' : 'release', release:draft ? 'approve-notice' : 'reserve',
           notify:'unnotify', unnotify:'notify',
         };
-        const button = deck.querySelector('[data-pv="' + (next[key] || key) + '"]');
+        const button = manage || deck.querySelector('[data-pv="' + (next[key] || key) + '"]');
         button.focus({preventScroll:true});
-        const focusArea = draft ? deck.querySelector('.pv-restock') :
+        const focusArea = manage ? deck.querySelector('.pv-compare') : draft ? deck.querySelector('.pv-restock') :
           key === 'reserve' && canNotify ? deck.querySelector('.pv-notify') : button;
         focusArea.scrollIntoView({block:'nearest'});
         const feedback = {
+          reserve:manage ? 'Reserva feita. Confira se ainda quer o aviso do ' + inventory.origin.color + '.' : '',
           approve:'Resposta aprovada na simulação.',
           notify:'Aviso solicitado. Cancele a reserva da loja para simular a volta da peça.',
           unnotify:'Pedido de aviso cancelado. A peça continua reservada.',
@@ -330,12 +344,26 @@
         if (key === 'alternative') {
           const other = alternative();
           if (!other) return;
-          inventory.origin = inventory.color;
+          // A comparação guarda se o pedido já existia. O estado atual fica na peça original.
+          inventory.origin = {color:inventory.color, hadNotice:item().notice === 'waiting'};
           inventory.color = other;
           return render(key);
         }
+        if (key === 'original-notice') {
+          const {origin, size} = inventory;
+          if (!jade || !origin?.hadNotice || !item().held) return;
+          const original = item(size, origin.color);
+          if (!original.held) return;
+          const enabled = original.notice !== 'waiting';
+          original.notice = enabled ? 'waiting' : null;
+          // O controle mantém o foco e a posição. Só o aviso original muda.
+          button.setAttribute('aria-checked', String(enabled));
+          button.querySelector('small').textContent = enabled ? 'Ativo' : 'Desativado';
+          status.textContent = `Aviso do ${origin.color} no aro ${size} ${enabled ? 'reativado' : 'desativado'}. A reserva do ${inventory.color} continua valendo.`;
+          return;
+        }
         if (key === 'return' && inventory.origin) {
-          inventory.color = inventory.origin;
+          inventory.color = inventory.origin.color;
           delete inventory.origin;
           return render(key);
         }
