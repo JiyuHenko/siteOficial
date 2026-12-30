@@ -54,15 +54,17 @@
       options: [['Vendas, estoque e caixa', 'pedidos'], ['Confirmações e remarcações', 'agenda'], ['Copiar dados entre sistemas', 'integrar']],
     },
     pedidos: {
-      title: 'Do pedido ao caixa',
-      text: 'Um item reservado ainda está na loja, mas já saiu do saldo disponível. No Labs, faça uma reserva e depois cancele para ver como o estoque muda.',
-      options: [['Simular um pedido', '/labs#pedido'], ['Testar a Loja Inteligente', '/products/loja-inteligente#produto']],
+      title: 'E se a última peça já estiver reservada?',
+      text: 'A cliente quer o anel violeta no aro 16. Veja a Jade sugerir o azul no mesmo aro e peça um aviso para quando o violeta voltar.',
+      example: {label:'Testar o aviso de estoque', hash:'aviso-estoque', image:'/assets/img/clients/leopoldina/anel-ametista.webp'},
+      options: [['Do pedido ao caixa · Labs', '/labs#pedido'], ['Testar a Loja Inteligente', '/products/loja-inteligente#produto']],
       contact: '#loja-inteligente',
     },
     agenda: {
-      title: 'E se um horário ficar livre?',
-      text: 'Experimente confirmar um horário, remarcar e depois cancelar. Veja como a equipe pode oferecer a vaga a quem está na lista de espera.',
-      options: [['Experimentar a agenda', '/labs-agenda#agenda'], ['Explorar automações', '/automacao']],
+      title: 'Dá para trocar de horário?',
+      text: 'Escolha 11h30 no site e confira a resposta da Jade. A reserva das 9h continua valendo até você confirmar a troca.',
+      example: {label:'Simular uma remarcação', hash:'agenda-compartilhada'},
+      options: [['Testar a lista de espera · Labs', '/labs-agenda#agenda'], ['Explorar automações', '/automacao']],
       contact: '#agenda',
     },
     integrar: {
@@ -122,6 +124,8 @@
   const actions = find('.jg-actions');
   const bottom = find('.jg-bottom');
   const trail = [];
+  const builder = document.querySelector('main.builder');
+  const resume = '/monte-seu-projeto#montar';
   let opener;
   let profile;
   let anchor;
@@ -140,7 +144,7 @@
     const element = document.createElement(link ? 'a' : 'button');
     if (link) {
       element.href = go;
-      element.dataset.jornadaLink = destination(go);
+      if (go !== resume) element.dataset.jornadaLink = destination(go);
     } else {
       element.type = 'button';
       element.dataset.step = go;
@@ -149,11 +153,42 @@
     return element;
   }
 
+  function exampleLink({label, hash, image}) {
+    const link = option(label, '/monte-seu-projeto#' + hash);
+    link.className = 'jg-example';
+    const copy = document.createElement('span');
+    const note = document.createElement('small');
+    note.textContent = 'Simulação';
+    // A prévia começa ao carregar a página. Não descarte um projeto ou texto em edição.
+    if (builder || document.querySelector('form.reach-compose, #plano-contato, .workbench textarea, [data-jade-draft]')) {
+      link.target = '_blank';
+      link.rel = 'noopener';
+      note.textContent = 'Abre em nova aba';
+    }
+    copy.append(note, label);
+    const visual = document.createElement('span');
+    visual.className = 'jg-preview';
+    visual.setAttribute('aria-hidden', 'true');
+    if (image) {
+      const ring = document.createElement('img');
+      ring.alt = '';
+      ring.src = image;
+      visual.append(ring);
+    } else {
+      visual.innerHTML = '<span>MAI</span>12';
+    }
+    link.replaceChildren(visual, copy);
+    return link;
+  }
+
   function render() {
     const key = trail.at(-1) || 'inicio';
+    const suggested = topics[profile?.simulacao];
     const topic = key === 'perfil' ? {
       title: profile.foco,
-      text: profile.action,
+      text: suggested?.text || profile.action,
+      example: suggested?.example,
+      contact: suggested?.contact,
       options: [profile.demo, profile.solution, profile.example, ['Ver meu diagnóstico', '/diagnostico']].filter(Boolean),
     } : topics[key];
     find('.jg-trail').hidden = !trail.length;
@@ -162,16 +197,21 @@
     answer.hidden = !topic.text;
     answer.textContent = topic.text || '';
     actions.replaceChildren();
+    if (topic.example) {
+      actions.append(exampleLink(topic.example));
+      if (builder) actions.append(option('Voltar ao meu projeto', resume));
+    }
     if (profile && key === 'inicio') actions.append(option('Minha prioridade · ' + profile.foco, 'perfil'));
-    const contact = key === 'orcamento' ? topics[trail.at(-2)]?.contact : topic.contact;
+    const previous = trail.at(-2) === 'perfil' ? profile.simulacao : trail.at(-2);
+    const contact = key === 'orcamento' ? topics[previous]?.contact : topic.contact;
     for (const [label, go] of topic.options) {
       if (go === '/monte-seu-projeto' || go === '/monte-seu-projeto#jade') {
         // Um visitante que já está montando o pedido não deve perder o rascunho.
-        if (document.querySelector('main.builder')) {
-          actions.append(option('Voltar ao meu projeto', '/monte-seu-projeto#montar'));
+        if (builder) {
+          actions.append(option('Voltar ao meu projeto', resume));
           continue;
         }
-        const from = { site:'site', pedidos:'sistema', integrar:'automacao', duvidas:'ia', agenda:'agenda' }[trail.at(-2)];
+        const from = { site:'site', pedidos:'sistema', integrar:'automacao', duvidas:'ia', agenda:'agenda' }[previous];
         if (from) {
           actions.append(option(label, go + '#' + from));
           continue;
@@ -205,8 +245,9 @@
   dialog.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (link) {
+      if (link.target === '_blank') return;
       if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        if (link.hash === '#montar' && document.querySelector('main.builder')) {
+        if (link.hash === '#montar' && builder) {
           event.preventDefault();
           anchor = document.getElementById('montar');
           anchor.scrollIntoView();

@@ -144,6 +144,8 @@ Em Prioridades, a sugestão do Labs só aparece quando as funções relevantes c
 
 O guia da Jade fica no menu compartilhado e nas perguntas frequentes da home. As opções de `assets/js/jade-guia.js` são locais e predefinidas. O guia consulta o diagnóstico apenas quando existe um perfil ativo nesta aba. Ao mudar as opções, verifique os links internos e a volta do foco ao fechar o diálogo com Escape, inclusive no menu móvel.
 
+No guia, siga “Agilizar o atendimento” ou “Organizar a operação” até o assunto de pedidos ou horários. Teste o aviso de estoque e a remarcação. Os links do Labs continuam disponíveis. Com a personalização do diagnóstico ativa, “Minha prioridade” também oferece a remarcação para quem priorizou a agenda ou o aviso de estoque para quem marcou comércio, conferência de pedidos e controle de vendas. Desativar a personalização retira o atalho “Minha prioridade”. A simulação abre em outra aba no configurador, nas páginas com rascunhos de contato e diagnóstico e ao editar uma resposta da Jade. Para testar a volta, edite o resumo de um projeto, abra um exemplo pelo guia e volte à aba original. “Voltar ao meu projeto” deve manter o texto, a etapa e a URL. Só o identificador do exemplo vai no link.
+
 A leitura opcional usa `assets/js/voz.js` em `/labs`, `/labs-agenda` e `/products/jade`. Só aparece quando o navegador fornece uma voz `pt-BR` local. Trocar a sugestão, editar o rascunho, assumir a conversa e sair da página interrompem a leitura. Nunca passe o texto editado para o evento `cm:voz`.
 
 A fila de eventos tem verificação local com `node scripts/testar-medicao.mjs`. Veja [as instruções para gerar e revisar o rascunho do GTM](docs/medicao.md#rascunho-de-importação-para-o-gtm).
