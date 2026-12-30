@@ -152,7 +152,9 @@ async function test(width, manual) {
       assert.equal(await find('.pv-jade').isVisible(), true);
       await click('#preview-together');
       await click('#features label:has([value=aprovacao])');
-      assert.equal(await find('#preview-modes').isVisible(), false);
+      assert.equal(await find('#preview-together').isVisible(), false);
+      assert.equal(await find('#preview-stock').isVisible(), true);
+      assert.equal(await find('.pv-jade').isVisible(), true);
       await click('#features label:has([value=aprovacao])');
       await click('#kind label:has([value=sistema])');
       await click('#features label:has([value=caixa])');
@@ -215,7 +217,27 @@ async function test(width, manual) {
     assert.deepEqual(await stock.locator('dl dd').allTextContents(), reserved ? ['1','1','0'] : ['1','0','1']);
     assert.match(await stock.locator('.pv-cover').innerText(), reserved ? /indisponível/i : /última unidade/i);
   };
+  const selectVariant = async (axis, value) => {
+    const button = stock.locator(`button[data-${axis}="${value}"]`);
+    if (mobile) await button.tap();
+    else await button.press('Enter');
+    assert.ok(await button.evaluate(el => el === document.activeElement));
+    assert.ok((await find('#preview-screen [role=status]').textContent()).trim());
+  };
+  const checkVariant = async (color, size, reply) => {
+    for (const [axis, selected] of [['color',color], ['size',String(size)]]) {
+      const selector = `button[data-${axis}]`;
+      assert.equal(await stock.locator(selector + '[aria-pressed=false]').count(), 1);
+      assert.equal(await stock.locator(selector + '[aria-pressed=true]').getAttribute('data-' + axis), selected);
+    }
+    if (reply) {
+      const text = await reply.innerText();
+      assert.match(text, new RegExp(color, 'i'));
+      assert.match(text, new RegExp('\\b' + size + '\\b'));
+    }
+  };
   await checkStock(false);
+  await checkVariant('violeta', 16);
   await click('.pv-stock [data-pv=reserve]');
   await checkStock(true);
   assert.equal(await find(notify).count(), 0);
@@ -233,13 +255,16 @@ async function test(width, manual) {
   assert.equal(await find('#connection-text').inputValue(), '');
   await click('#edit-features');
   await click('#stock-brief');
+  await selectVariant('color', 'azul');
+  await selectVariant('size', 18);
+  await checkVariant('azul', 18);
   await click('.pv-stock [data-pv=reserve]');
   await click('#choose-order');
   assert.equal(await find('#connection-text').inputValue(), stockText);
   await click('#review-build');
   const stockRequest = await message.inputValue();
   assert.equal(stockRequest.split(stockText).length, 2);
-  assert.doesNotMatch(stockRequest, /ametista|anel|indisponível|\d/i);
+  assert.doesNotMatch(stockRequest, /ametista|anel|indisponível|azul|violeta|\d/i);
   await click('#edit-order');
   await click('#edit-features');
   await click('#features label:has([value=pedidos])');
@@ -332,10 +357,62 @@ async function test(width, manual) {
   await click(restockFaq + ' summary');
   await click(restockFaq + ' a');
   await stock.waitFor();
-  await checkStock(true);
+  // Só o violeta 16 começa reservado. A aprovação e o aviso continuam
+  // válidos mesmo quando outra variação é reservada e liberada.
+  await checkVariant('violeta', 16, stockJade);
+  await checkReply(true);
+  await click(approveStock);
+  await click(notify);
+  await click('.pv-stock [data-pv=retry]');
+  await selectVariant('size', 18);
+  await checkVariant('violeta', 18, stockJade);
+  await checkReply(false);
+  await click('.pv-stock [data-pv=reserve]');
+  await checkReply(true);
+  assert.ok(await find(notify).isVisible());
+  assert.ok(await stock.locator('[data-pv=retry]').isEnabled());
+  await click(notify);
+  await selectVariant('color', 'azul');
+  await checkVariant('azul', 18, stockJade);
+  await checkReply(false);
+  await click('.pv-stock [data-pv=reserve]');
   await click(notify);
   await click('.pv-stock [data-pv=release]');
+  await checkVariant('azul', 18, notice);
+  await click('.pv-restock [data-pv=approve-notice]');
+  await click('#preview-single');
+  await click('#preview-stock');
+  await checkVariant('azul', 18, notice);
+  assert.equal(await notice.getAttribute('data-approved'), 'true');
+  await selectVariant('size', 16);
+  await checkVariant('azul', 16, stockJade);
+  await checkReply(false);
+  await click('.pv-stock [data-pv=reserve]');
+  await click(notify);
+  await click('.pv-stock [data-pv=unnotify]');
+  await click('.pv-stock [data-pv=release]');
+  assert.equal(await notice.count(), 0);
+  await selectVariant('color', 'violeta');
+  await checkReply(true, true);
+  assert.ok(await stock.locator('[data-pv=retry]').isDisabled());
+  assert.ok(await stock.locator('[data-pv=unnotify]').isVisible());
+  await click('.pv-stock [data-pv=release]');
   assert.equal(await notice.count(), 1);
+  await checkVariant('violeta', 16, notice);
+  assert.equal(await notice.getAttribute('data-approved'), 'false');
+  await selectVariant('size', 18);
+  await checkReply(true);
+  await click('.pv-stock [data-pv=release]');
+  await checkVariant('violeta', 18, notice);
+  await click('.pv-stock [data-pv=reserve]');
+  assert.equal(await notice.count(), 0);
+  await selectVariant('color', 'azul');
+  await checkVariant('azul', 18, notice);
+  assert.equal(await notice.getAttribute('data-approved'), 'true');
+  await selectVariant('color', 'violeta');
+  await selectVariant('size', 16);
+  await checkVariant('violeta', 16, notice);
+  assert.equal(await notice.getAttribute('data-approved'), 'false');
   assert.equal(await find('#notice-include').isChecked(), false);
   const noticeText = await find('#notice-brief small').innerText();
   await click('#notice-brief');
@@ -346,7 +423,9 @@ async function test(width, manual) {
   await click('#review-build');
   const noticeRequest = await message.inputValue();
   for (const text of [stockConnection, noticeText]) assert.equal(noticeRequest.split(text).length, 2);
-  assert.doesNotMatch(noticeRequest, /ametista|anel|me avise|disponível|\d/i);
+  assert.doesNotMatch(noticeRequest, /ametista|anel|me avise|disponível|azul|violeta|\d/i);
+  assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])),
+    /ametista|violeta|azul|aro\s*(16|18)/i);
   await click('#edit-order');
   await integration.fill('TesteLocal');
   await click('#edit-features');
@@ -355,6 +434,33 @@ async function test(width, manual) {
   assert.equal(await find('#notice-brief').isVisible(), false);
   await click('#choose-order');
   assert.equal(await integration.inputValue(), 'TesteLocal');
+  await click('#build-reset');
+  await click('#confirm-clear');
+  assert.equal(page.url(), origin + '/monte-seu-projeto#montar');
+  assert.equal(await stock.isVisible(), false);
+  await click('#combine-project');
+  await click('#combine-options label:has([value=site])');
+  await click('#combine-options label:has([value=ia])');
+  await click('#combine-apply');
+  await click('#preview-stock');
+  await checkVariant('violeta', 16, stockJade);
+  await checkReply(false);
+  await click('#combine-project');
+  await click('#combine-options label:has([value=site])');
+  await click('#combine-apply');
+  await click('#kind label:has([value=sistema])');
+  await click('#features label:has([value=pedidos])');
+  await click('.pv-stock [data-pv=reserve]');
+  await click(notify);
+  await click('#features label:has([value=pedidos])');
+  await click('#preview-together');
+  await click('#preview-stock');
+  await checkReply(true);
+  assert.ok(await stock.locator('[data-pv=unnotify]').isVisible());
+  await selectVariant('size', 18);
+  await checkReply(false);
+  await selectVariant('color', 'azul');
+  await checkReply(false);
   if (!manual) {
     await page.goto('about:blank');
     await load('jade');
@@ -374,10 +480,28 @@ async function test(width, manual) {
     await click('#jp-apply');
     await checkStock(false);
     assert.equal(await stockJade.count(), 0);
+    await selectVariant('size', 18);
+    await selectVariant('color', 'azul');
     await click('.pv-stock [data-pv=reserve]');
     await click(notify);
     await click('.pv-stock [data-pv=release]');
     assert.match(await notice.innerText(), /Automação/);
+    await checkVariant('azul', 18, notice);
+    // Desfazer precisa recuperar o estado anterior de todas as opções,
+    // mesmo depois de testar a simulação com a sugestão aplicada.
+    await click('.jp-line .jp-open');
+    await find('#jp-text').fill('Quero controlar estoque e avisar quem pediu quando o produto voltar ao estoque.');
+    await click('#jp-suggest');
+    await click('#jp-combine');
+    await click('#jp-apply');
+    await click('.pv-stock [data-pv=reserve]');
+    await selectVariant('size', 16);
+    await click('.pv-stock [data-pv=reserve]');
+    await click('#jp-undo');
+    await checkVariant('azul', 18, notice);
+    await checkStock(false);
+    await selectVariant('size', 16);
+    await checkStock(false);
     await click('#choose-order');
     assert.deepEqual(await find('#priorities input').evaluateAll(inputs => inputs.map(i => i.value)), ['estoque','reposicao']);
   }
@@ -455,7 +579,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas, catálogo e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas, catálogo, variações de estoque, avisos e agenda');
 }
 
 try {

@@ -184,10 +184,13 @@
   // A disponibilidade de uma peça não é um horário. O alerta interno e o
   // aviso pedido pelo cliente também podem coexistir na mesma frase.
   const goods = '(?:produtos?|itens|item|pecas?|mercadorias?|anel|aneis)';
+  const variant = '(?:tamanho|cor|aro)(?: (?:escolhid[oa]|selecionad[oa]|solicitad[oa]|\\d+|pp|p|m|g|gg|xg))?';
+  const attributes = '(?:tamanhos|cores|aros)';
+  const availableVariants = new RegExp('\\b(?:(?:quais|os|as) )?' + attributes + '(?: e ' + attributes + ')? (?:estao )?disponiveis\\b', 'g');
   const availability = new RegExp('\\b(?:a )?disponibilidade (?=(?:d[aeo]s? (?:uma? )?' + goods + '|no (?:catalogo|estoque)|na vitrine)\\b)', 'g');
   const restocked = new RegExp('\\b(?:reposicao (?:d[aeo]s? )?(?:estoque|' + goods + ')|' +
     '(?:repor|repuser) (?:o )?estoque|(?:volt\\w*|retorn\\w*) (?:ao|pro|para o|em|no) estoque|' +
-    goods + ' (?:volt\\w*|retorn\\w*|(?:ficar|estiver) disponivel de novo))\\b');
+    '(?:' + goods + '|' + variant + ') (?:volt\\w*|retorn\\w*|(?:ficar|estiver) disponivel de novo))\\b');
 
   const unclearReturn = /^me (?:avis[ea]|notifique|notifica) quando voltar[.!?]*$/;
   const unclearRecipient = /^(?:(?:quero|preciso de) )?(?:um )?aviso de reposicao(?: de estoque)?[.!?]*$/;
@@ -223,14 +226,19 @@
   }
 
   function normalizeInventory(text) {
+    // Mudar a cor de uma página não indica estoque. Só normalizar atributos
+    // com disponibilidade explícita e deixar o canal definir a função.
+    const variants = text.replace(availableVariants, 'a disponibilidade de produtos')
+      .replace(/\bdisponibilidade (?:d[aeo]s?|por) (?:cada )?(?:tamanhos?|cor(?:es)?|aros?)\b/g, 'disponibilidade de produtos')
+      .replace(/\b(?:tamanhos|cores|aros) sem estoque\b/g, 'produtos sem estoque');
     // “Itens sem estoque” descreve o estado dos itens. Já “catálogo sem
     // estoque” e “sem controle de estoque” continuam recusas.
-    const filters = text.replace(/\bnao (?:quero |deve )?(?:exib\w+|mostr\w+) (?=(?:os )?(?:produtos|itens|pecas) sem estoque\b(?! nem\b))/g, 'ocultar ');
+    const filters = variants.replace(/\bnao (?:quero |deve )?(?:exib\w+|mostr\w+) (?=(?:[oa]s )?(?:produtos|itens|pecas) sem estoque\b(?! nem\b))/g, 'ocultar ');
     const inventory = inventoryMessages(filters
       .replace(/\b(produtos?|itens|item|pecas?|ficar|estiver) sem estoque\b/g,
         (match, item, index) => /\b(?:catalogo|vitrine) de $/.test(filters.slice(0, index)) ? match : item + ' com estoque zerado')
       // Reservas de mercadoria e disponibilidade no catálogo não são horários.
-      .replace(/\breservas? (?:d[aeo]s? )?(?=(?:produtos?|itens|item|pecas?|ultima unidade)\b)/g, ''));
+      .replace(/\breservas? (?:d[aeo]s? )?(?=(?:produtos?|itens|item|pecas?|anel|aneis|ultima (?:unidade|peca))\b)/g, ''));
 
     // Só inferir uma vitrine quando houver um canal público. A equipe também
     // pode pedir uma lista de produtos em estoque dentro do próprio sistema.
