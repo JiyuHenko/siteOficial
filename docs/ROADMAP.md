@@ -1,6 +1,6 @@
 # Custom Mind · Site oficial e roadmap
 
-**Atualizado em 30 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #52](https://github.com/JiyuHenko/siteOficial/commit/364b6e5e06d97c8e7c699d9323c5408593964b1b)
+**Atualizado em 30 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #53](https://github.com/JiyuHenko/siteOficial/commit/d327ebfa8d1e9bfe9b3216be27a7fc1403199ca1)
 
 ## Onde paramos
 
@@ -23,8 +23,9 @@ Agora dá para testar uma operação e transformar o exemplo em um pedido de or�
 15. **Minha prioridade** · Quem ativa “Personalizar minha visita” no [diagnóstico](https://www.custommind.com.br/diagnostico) encontra a remarcação no guia se a prioridade for agenda. Para o aviso de estoque, a combinação é comércio, conferência de pedidos e prioridade de vendas. A sugestão também vale quando a prioridade vem da opção “Quero uma sugestão”. O exemplo abre em outra aba ao montar um projeto, no diagnóstico, no contato e ao editar uma resposta da Jade. “Voltar ao meu projeto” preserva a etapa e o pedido na aba original. Os textos continuam só na página em edição.
 16. **[Fechar as contas](https://www.custommind.com.br/)** · Na [PR #52](https://github.com/JiyuHenko/siteOficial/pull/52), abra Jade → Organizar a operação → Fechar as contas. A venda fictícia de R$ 160 começa com duas parcelas de R$ 80. A entrada deixa R$ 80 no caixa e R$ 80 a receber. Simular o atraso mantém esses saldos. Se a cliente devolver a compra, o guia estorna apenas o que foi pago e cancela o que estava em aberto. A simulação termina ao fechar o guia. “Minha prioridade” também oferece o exemplo quando a pessoa ativa a personalização e combina “Fechar as contas” com “Controlar vendas” ou “Quero uma sugestão”.
 17. **[Outros valores no Labs](https://www.custommind.com.br/labs#parcelas)** · O atalho inicia um novo pedido em duas vezes. O comprovante do Labs inclui o saldo inicial da loja de R$ 240. O guia mostra só o dinheiro daquela venda. As rotas /labs e /labs#pedido continuam à vista. É possível ajustar quantidade e cenário, [preparar um orçamento](https://www.custommind.com.br/monte-seu-projeto#labs-parcelas) ou [conversar sobre parcelas](https://www.custommind.com.br/contato#parcelas). Só o assunto passa pelo link. No guia, os atalhos financeiros indicam quando abrem em outra aba para preservar uma edição ou uma venda em andamento.
+18. **[Comparar pagamentos no configurador](https://www.custommind.com.br/monte-seu-projeto#labs-parcelas)** · Na [PR #53](https://github.com/JiyuHenko/siteOficial/pull/53), a pessoa aprova a resposta da Jade e reserva uma bolsa lilás de R$ 90. Há 17 unidades disponíveis nos dois cenários. À vista, o caixa passa de R$ 250 para R$ 340. Em duas vezes, a primeira parcela deixa R$ 295 no caixa e R$ 45 a receber. O atraso mantém os saldos. A quitação leva o caixa aos mesmos R$ 340. “Só sistema” também permite comparar pagamentos, com uma venda de balcão independente. O requisito de controlar parcelas é opcional em Prioridades.
 
-**Próximo experimento sugerido** — oferecer uma prévia de pagamento em duas vezes no próprio configurador quando o pedido inclui vendas e caixa. Hoje o atalho de parcelas já sugere o texto em Prioridades, mas a prévia mostra uma venda de R$ 90 com pagamento único. Permitir comparar os dois pagamentos da mesma bolsa e acompanhar o valor em aberto sem mudar o orçamento. Conservar o fluxo à vista e só incluir o controle de parcelas no pedido por escolha da pessoa.
+**Próximo experimento sugerido** — permitir devolver a bolsa depois da primeira parcela ou depois da quitação. Mostrar quanto a loja estorna, o que acontece com o saldo a receber e quando a peça volta ao estoque. Aproveitar a lógica já demonstrada no Labs. Preservar a comparação, a reserva em cada cenário e o texto do orçamento.
 
 ## As seis prioridades originais
 
@@ -35,7 +36,7 @@ Agora dá para testar uma operação e transformar o exemplo em um pedido de or�
 | Portfólio cinematográfico | Carrossel infinito com roda do mouse, trackpad e toque. Nove projetos com recortes para computador e celular. Dois percursos levam do portfólio ao configurador. [Exemplo da Joias Leopoldina](https://www.custommind.com.br/portfolio/joias-leopoldina#telas). | Contar a história de projetos selecionados com problema, decisões, telas e evidências aprovadas. |
 | Analytics e conversão | Eventos do diagnóstico, demonstrações, portfólio, guia, Labs, orçamento e contato na fila local de medição. Rascunho do GTM com oito tags pausadas. | Confirmar consentimento, destino e recebimento no GA4 antes de interpretar conversões. |
 | Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, estoque, venda à vista ou em duas vezes, caixa, atraso e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento e atalhos para montar um projeto. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
-| Jade no site | Guia com simulações de estoque, remarcação e vendas parceladas, catorze exemplos no configurador, onze caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
+| Jade no site | Guia com simulações de estoque, remarcação e vendas parceladas, comparação de pagamentos no configurador, catorze exemplos, onze caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
 
 ### O que o configurador acrescentou
 
@@ -85,7 +86,8 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 - [x] No guia da Jade, oferecer estoque e agenda compartilhada nos assuntos correspondentes. Proteger o rascunho de quem já estiver no configurador.
 - [x] Antecipar a sugestão em “Minha prioridade” com a personalização ativa e retirar o atalho ao desativá-la.
 - [x] Ligar o guia ao exemplo de uma venda parcelada no Labs. Distinguir dinheiro em caixa, valor a receber e parcela em atraso, preservando o rascunho na volta.
-- [ ] Na prévia de pedidos do configurador, comparar pagamento à vista e em duas vezes, preservar a aprovação e a reserva e mostrar o saldo a receber. Manter a inclusão desse requisito no orçamento opcional.
+- [x] Na prévia de pedidos do configurador, comparar pagamento à vista e em duas vezes, preservar a aprovação e a reserva e mostrar o saldo a receber. Manter a inclusão desse requisito no orçamento opcional.
+- [ ] Simular a devolução no configurador antes e depois da quitação. Estornar só o valor recebido, cancelar o saldo em aberto e devolver a peça uma única vez no cenário escolhido.
 - [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
 - [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
 
@@ -228,6 +230,8 @@ A [PR #33](https://github.com/JiyuHenko/siteOficial/pull/33) reuniu as soluçõe
 
 **Validação da PR #52.** Conferimos as 57 páginas e os cinco arquivos de scripts e estilo de `364b6e5` no domínio oficial. No Chromium, testamos 320, 390, 768, 1024 e 1440 px localmente e 390 e 1440 px no site publicado. Verificamos entrada, atraso, quitação, devoluções, nova aba, foco, adesão e remoção do perfil, contato, orçamento e volta ao rascunho. A comparação das 41.472 combinações do diagnóstico identificou 2.304 que passam a oferecer a simulação financeira. As recomendações anteriores foram preservadas. Esses são cenários de teste, sem dados de visitantes. Os 604 cenários da Jade e as quatro execuções do configurador passaram. Os testes bloquearam envios e usaram valores fictícios.
 
+**Validação da PR #53.** Conferimos o HTML do configurador, os dois scripts e o CSS de `d327ebf` no domínio oficial. Testamos em Chromium a 320, 390, 768, 1024 e 1440 px localmente e a 390 e 1440 px no site publicado. Verificamos aprovação, reserva, recebimento parcial, atraso, quitação, volta entre prévias, reinício, remoção de Caixa, inclusão opcional no orçamento e proteção do texto livre. A suíte local passou com e sem interpretador, além dos 604 cenários da Jade. Os testes bloquearam envios.
+
 O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium com os arquivos locais, com e sem o interpretador da Jade. Consulte o README para a instalação e o uso da variável `CHROMIUM_PATH`.
 
 Para conferir uma nova alteração, execute na raiz do repositório com Node.js 22 ou superior.
@@ -248,8 +252,8 @@ node scripts/testar-jade.mjs
 git diff --check
 ```
 
-Ao retomar, confira a versão atual da `main` e as PRs posteriores à #52. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
+Ao retomar, confira a versão atual da `main` e as PRs posteriores à #53. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e verifique a main atual. A PR #52 acrescentou a venda em duas vezes no guia da Jade, o atalho /labs#parcelas e o contato /contato#parcelas. Experimente a opção de comparar pagamento à vista e parcelado na prévia de pedidos do configurador em /monte-seu-projeto#labs-parcelas. Preserve a inclusão opcional no orçamento, os rascunhos, a personalização por adesão, o modo manual e o tema dos clientes. Teste teclado, toque, Voltar e redução de movimento. Use dados fictícios e bloqueie envios. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e confira a main atual. A PR #53 publicou a comparação de pagamentos em /monte-seu-projeto#labs-parcelas e na venda de balcão. Experimente devolver a bolsa após receber uma parcela e depois de quitar. Mostre o estoque, o estorno e o saldo a receber. Preserve as escolhas dos dois cenários, a inclusão opcional no orçamento, os rascunhos, a personalização por adesão, o modo manual e o tema dos clientes. Teste teclado, toque, Voltar e redução de movimento. Use dados fictícios e bloqueie envios. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
