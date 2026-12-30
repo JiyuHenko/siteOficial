@@ -84,13 +84,13 @@
   const labExamples = {
     'aviso-estoque': {
       title:'Me avise quando voltar',
-      description:'O anel violeta no aro 16 já está reservado. Peça um aviso e compare com o aro 18. Volte ao 16 e cancele a reserva para revisar o aviso da Jade. Nenhuma mensagem será enviada.',
+      description:'O violeta no aro 16 já está reservado. Peça um aviso e veja o azul que a Jade sugere. Volte ao violeta e cancele a reserva para revisar o aviso. Nenhuma mensagem será enviada.',
       features:{site:['catalogo'], sistema:['estoque'], ia:['respostas','aprovacao']},
       reserved:true,
     },
     'catalogo-jade': {
       title:'A Jade e a última peça',
-      description:'Escolha a cor e o aro. Aprove a resposta da Jade e reserve a última peça. Confira o que ela responde sobre esse anel e sobre os outros tamanhos.',
+      description:'Escolha uma cor e reserve a última peça. A Jade procura outra cor no mesmo aro. Abra a sugestão para conferir a foto e o estoque antes de decidir.',
       features:{site:['catalogo'], sistema:['estoque'], ia:['respostas','aprovacao']},
     },
     'catalogo-estoque': {
@@ -293,6 +293,7 @@
       ((catalog || automated || withJade) && kind === 'sistema') || (withJade && kind === 'ia');
     // Trocar de aba preserva a loja. Remover uma função afeta todos os aros e cores.
     if (!catalog && !automated && !withJade) inventory = newInventory();
+    if (!withJade) delete inventory.origin;
     for (const item of Object.values(inventory.items)) {
       if (!withJade && !automated) delete item.notice;
       if (!withJade || !has('ia','aprovacao')) item.approved = false;
@@ -425,8 +426,11 @@
 
   function showLabNeed() {
     const relevant = lab?.requires && Object.entries(lab.requires).every(([key, ids]) => ids.every(id => has(key, id)));
-    suggestion.hidden = !relevant || !!need.value;
-    labNeed.textContent = relevant ? lab.need : '';
+    const otherColor = !lab?.requires && stockJade();
+    suggestion.hidden = !(relevant || otherColor) || !!need.value;
+    byId('lab-prompt').textContent = otherColor ? 'Usar sugestão da prévia com a Jade' : 'Usar sugestão do Labs';
+    labNeed.textContent = relevant ? lab.need : otherColor ?
+      'Sugerir outra cor disponível no mesmo tamanho e aguardar a confirmação para reservar.' : '';
   }
   need.addEventListener('input', showLabNeed);
   labNeed.addEventListener('click', () => {

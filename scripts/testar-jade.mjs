@@ -6,6 +6,16 @@ const window = {};
 vm.runInNewContext(readFileSync('assets/js/jade-intencao.js','utf8'), {window});
 const interpret = window.CMJadeInterpretar;
 const examples = [
+  ['Se faltar a cor escolhida, a Jade pode oferecer outra do mesmo tamanho?', 'ia', ['respostas'], true],
+  ['Se não tiver a cor desejada, a IA deve oferecer outra no mesmo tamanho.', 'ia', ['respostas'], true],
+  ['Quero que a Jade recomende outra cor disponível.', 'ia', ['respostas'], true],
+  ['Quero que a Jade ofereça outra cor no mesmo aro sem aprovação.', 'ia', ['respostas'], false],
+  ['A IA deve sugerir outras cores no mesmo tamanho e agendar uma visita.', 'ia', ['respostas','agenda'], true],
+  ['A Jade deve sugerir outra cor no mesmo tamanho e avisar quem pediu quando o produto voltar.', 'ia', ['respostas'], true],
+  ['Quero uma IA para agendar consultas, sem sugerir outra cor no mesmo tamanho.', 'ia', ['agenda'], true],
+  ['Não quero que a Jade ofereça outra cor no mesmo tamanho. Quero só estoque.', 'sistema', ['estoque']],
+  ['Quero trocar a cor do botão do site e manter as imagens no mesmo tamanho.', 'site', ['avaliacoes']],
+  ['Quero um site para sugerir outra cor no mesmo tamanho.', 'site', []],
   ['Quero controlar o estoque por cor e tamanho.', 'sistema', ['estoque']],
   ['Quero reserva de anéis e controle de estoque por cor e tamanho.', 'sistema', ['estoque']],
   ['Quero um sistema para controlar a reserva da última peça de cada tamanho em estoque.', 'sistema', ['estoque']],
@@ -171,6 +181,8 @@ for (const [phrase, choices] of decisions) {
   for (const [kind, ids] of Object.entries(choices)) assert.deepEqual([...result.hits[kind]], ids, phrase);
 }
 const exclusions = [
+  ['Não quero estoque. Quero só que a Jade ofereça outra cor no mesmo aro.', 'sistema', ['estoque']],
+  ['Quero que a Jade sugira outra cor do mesmo tamanho, mas não avise o cliente quando a peça voltar ao estoque.', 'automacao', ['reposicao']],
   ['Não quero avisar os clientes quando o tamanho escolhido voltar. Quero estoque e alerta para a equipe.', 'automacao', ['reposicao']],
   ['Não quero estoque, só ver os tamanhos e cores no catálogo.', 'sistema', ['estoque']],
   ['Quero estoque e alerta para a equipe. Sem avisar os clientes na reposição de produtos.', 'automacao', ['reposicao']],
@@ -211,6 +223,15 @@ const storeWithJade = {...store,ia:['respostas']};
 const stockWithJade = {sistema:['estoque'],ia:['respostas']};
 const stockNotice = {sistema:['estoque'],automacao:['reposicao']};
 const combinations = [
+  ['Quero que a Jade consulte o estoque e sugira outra cor no mesmo tamanho.', stockWithJade],
+  ['Se a cor escolhida não estiver em estoque, a Jade pode oferecer outra no mesmo tamanho?', stockWithJade],
+  ['A Jade pode verificar o estoque e oferecer uma outra cor no mesmo tamanho?', stockWithJade],
+  ['Quero um catálogo e uma IA que veja o estoque e ofereça outra cor no mesmo tamanho.', storeWithJade],
+  ['Quero uma IA para sugerir outra cor para o botão do site e usar a mesma fonte no mesmo tamanho.', {site:[],ia:[]}],
+  ['Quero um site que sugira outra cor no mesmo aro e a Jade para agendar visitas.', {site:[],ia:['agenda']}],
+  ['Quero que a Jade recomende ao cliente outra cor do mesmo tamanho e avise a equipe.', {automacao:['alerta'],ia:['respostas']}],
+  ['Quero que a Jade indique outra cor no mesmo tamanho e uma automação para avisar quem pediu quando o produto voltar ao estoque.',
+    {sistema:['estoque'],automacao:['reposicao'],ia:['respostas']}],
   ['Quero integrar o catálogo do site ao estoque por cor e tamanho.', store],
   ['Quero avisar quem pediu quando o tamanho escolhido voltar ao estoque.', stockNotice],
   ['Me avise quando o anel azul no aro 16 voltar ao estoque.', stockNotice],
@@ -1106,6 +1127,10 @@ assert.ok(!JSON.stringify(stockMessage).toLowerCase().includes('xyz47'));
 
 const variantMessage = interpret('XYZ48. Me avise quando o anel azul no aro 16 voltar ao estoque.');
 assert.doesNotMatch(JSON.stringify(variantMessage), /xyz48|azul|anel|aro 16/i);
+const alternativeColor = interpret('XYZ49. A Jade deve consultar o estoque e sugerir outra cor no mesmo aro se o violeta 16 acabar.');
+assert.deepEqual([...alternativeColor.hits.ia], ['respostas']);
+assert.deepEqual([...alternativeColor.hits.automacao], []);
+assert.doesNotMatch(JSON.stringify(alternativeColor), /xyz49|violeta|aro|16/i);
 assert.ok(!interpret('Me avise quando o horário escolhido ficar disponível de novo.').hits.automacao.includes('reposicao'));
 
 const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');

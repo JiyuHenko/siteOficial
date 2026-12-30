@@ -209,6 +209,32 @@
 #preview-screen :is(.pv-stock-jade,.pv-restock) button { background:#105947; color:white; font-size:inherit; border-radius:10px; min-height:44px; margin-top:4px }
 #preview-screen :is(.pv-stock-jade,.pv-restock) [aria-disabled=true] { color:#0b5340; background:#c0ecdd; cursor:default; filter:none }
 
+.pv-stock-jade:has(.pv-reply-actions [data-pv=alternative]) { margin-top:0 }
+@container (min-width:460px) {
+  .pv-stock-jade { grid-template-columns:minmax(0,1fr) auto; align-items:center }
+  .pv-stock-jade strong { grid-column:1; grid-row:1 }
+  .pv-stock-jade strong span { margin-left:.4em }
+  .pv-stock-jade :is(p,.pv-reply-actions) { grid-column:1/-1 }
+  .pv-stock-jade p { max-width:none }
+}
+/* Comparar cores mantém o tamanho e não reserva a alternativa. */
+.build-preview .window { scroll-margin-top:12px }
+.pv-reply-actions { display:flex; flex-wrap:wrap; gap:4px 8px }
+#preview-screen .pv-reply-actions button { flex:1 1 145px; padding:6px 9px }
+#preview-screen .pv-reply-actions [data-pv=alternative] {
+  background:#fff; color:#0d5745; border:1px solid #519783; padding:4px 10px 4px 4px; justify-content:flex-start
+}
+.pv-reply-actions img { flex:none; width:46px; height:36px; border-radius:7px; object-fit:cover }
+.pv-reply-actions [data-pv=alternative] svg { margin-left:auto; width:1.05em }
+.pv-compare { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:0 8px; color:var(--accent) }
+#preview-screen .pv-compare button { min-height:44px; color:inherit; font-size:inherit; text-decoration:underline; text-underline-offset:3px }
+.pv-compare span { display:flex; align-items:center; gap:5px; color:#105947; font-size:.95em; font-weight:680 }
+@container (max-width:430px) {
+  #preview-screen .pv-reply-actions button { flex-basis:100% }
+  #preview-screen .pv-reply-actions [data-pv=alternative] { padding-right:16px }
+  .pv-reply-actions img { width:60px }
+}
+
 /* Pedido da pessoa na vitrine e revisão pela equipe quando o saldo volta. */
 .pv-notify { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 6px; color:var(--accent) }
 .pv-notify span { display:flex; align-items:center; gap:.35em; color:#105947; font-weight:720 }

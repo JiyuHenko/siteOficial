@@ -194,9 +194,10 @@
 
   const unclearReturn = /^me (?:avis[ea]|notifique|notifica) quando voltar[.!?]*$/;
   const unclearRecipient = /^(?:(?:quero|preciso de) )?(?:um )?aviso de reposicao(?: de estoque)?[.!?]*$/;
+  const colorOffer = /\b(?:sugira|sugere|sugerir|oferec(?:a|e|er)|recomend(?:a|e|ar)|indique|indicar|mostr(?:a|e|ar)) (?:ao cliente )?(?:uma )?(?:outra cor|outras cores|cor alternativa|outra(?= [dn]o mesmo (?:tamanho|aro)\b))\b/;
 
   function inventoryMessages(text) {
-    if (!/\b(?:disponibilidade|avis\w*|alert\w*|notifi\w*|inform\w*)\b/.test(text)) return text;
+    if (!/\b(?:disponibilidade|avis\w*|alert\w*|notifi\w*|inform\w*)\b/.test(text) && !colorOffer.test(text)) return text;
     const {yes, no} = splitRequest(text);
     const jade = names.ia.test(yes) && !names.ia.test(no);
     function byJade(before) {
@@ -207,6 +208,17 @@
     }
     // Troque só o verbo da tarefa para manter as outras funções e os prazos.
     return text.replace(/[^.;!?\n]+/g, phrase => {
+      // A sugestão de cor é uma resposta da Jade. O estoque só entra
+      // se for citado, e "outra" precisa se referir a uma cor.
+      if (/\b(?:estoque|mesmo (?:tamanho|aro)|outra cor disponivel)\b/.test(phrase)) {
+        phrase = phrase.replace(colorOffer, (offer, index) => {
+          const before = phrase.slice(0, index);
+          const after = phrase.slice(index + offer.length);
+          if (!byJade(before) || !/\bcor(?:es)?\b/.test(before + offer)) return offer;
+          if (/^ (?:d[ao]|para) (?:[ao] )?(?:site|pagina|fundo|botao|fonte|logo)\b/.test(after)) return offer;
+          return 'responder';
+        });
+      }
       phrase = phrase.replace(availability, (_, index) => byJade(phrase.slice(0, index)) ? 'responder ' : '');
       const button = /\bme avise quando voltar\b/.test(phrase) && /\bestoque zerado\b/.test(phrase);
       const replenishment = /\b(?:avisos? de|sobre a|quando houver|na) reposicao\b(?! de (?:aula|horario|consulta)s?\b)/.test(phrase);
@@ -229,6 +241,9 @@
     // Mudar a cor de uma página não indica estoque. Só normalizar atributos
     // com disponibilidade explícita e deixar o canal definir a função.
     const variants = text.replace(availableVariants, 'a disponibilidade de produtos')
+      // A falta de uma cor é uma condição, não uma recusa da tarefa.
+      .replace(/\b(se|quando) nao (?:tiver|houver) a cor\b/g, '$1 faltar a cor')
+      .replace(/\b(se|quando) a cor(?: escolhida| desejada)? nao estiver em estoque\b/g, '$1 faltar a cor em estoque')
       .replace(/\bdisponibilidade (?:d[aeo]s?|por) (?:cada )?(?:tamanhos?|cor(?:es)?|aros?)\b/g, 'disponibilidade de produtos')
       .replace(/\b(?:tamanhos|cores|aros) sem estoque\b/g, 'produtos sem estoque');
     // “Itens sem estoque” descreve o estado dos itens. Já “catálogo sem
