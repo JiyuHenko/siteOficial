@@ -139,7 +139,7 @@
         ${test(button)}`);
     }
 
-    // Um saldo e um único pedido de aviso, válidos apenas nesta simulação.
+    // Cada combinação tem uma única unidade e um aviso opcional nesta simulação.
     function storefront({assistant, inventory, catalog, automated}) {
       const jade = assistant !== 'none';
       const review = assistant === 'review';
@@ -147,6 +147,31 @@
       deck.dataset.assistant = assistant;
       deck.dataset.catalog = catalog;
       deck.dataset.automated = automated;
+
+      const colors = {
+        violeta:{label:'Violeta', image:picture(0)},
+        azul:{label:'Azul', image:'/assets/img/projeto-anel-azul.webp'},
+      };
+      const sizes = ['16','18'];
+      function item(size = inventory.size) {
+        const id = inventory.color + '-' + size;
+        return inventory.items[id] ??= {};
+      }
+
+      function options() {
+        const stones = Object.entries(colors).map(([color, {label}]) =>
+          `<button type="button" data-color="${color}" aria-pressed="${color === inventory.color}">${label}</button>`);
+        const rings = sizes.map(size => {
+          const held = item(size).held;
+          return `<button type="button" data-size="${size}" class="${held ? 'pv-held' : ''}" aria-pressed="${size === inventory.size}">
+            Aro ${size}<span>${held ? 'Reservado' : 'Livre'}</span>
+          </button>`;
+        });
+        return `<div class="pv-variants">
+          <div role="group" aria-label="Cor da pedra">${stones.join('')}</div>
+          <div role="group" aria-label="Aro do anel na cor ${inventory.color}">${rings.join('')}</div>
+        </div>`;
+      }
 
       function notifyControl(waiting) {
         return `<div class="pv-notify">
@@ -157,11 +182,11 @@
         </div>`;
       }
 
-      function restockMessage(approved) {
+      function restockMessage(approved, description) {
         return `<div class="pv-restock" data-approved="${approved}">
           <strong>${icon('bell')} Aviso de reposição</strong>
           <span>${jade ? 'Jade' : 'Automação'} · ${approved ? 'Aprovado na simulação' : 'Rascunho para revisão'}</span>
-          <p>O anel Ametista está disponível de novo. Quer que eu separe para você?</p>
+          <p>O anel ${description} está disponível de novo. Quer que eu separe para você?</p>
           <button type="button" data-pv="approve-notice" aria-disabled="${approved}">
             ${icon('ok')}${approved ? 'Aviso aprovado' : 'Aprovar aviso'}
           </button>
@@ -170,46 +195,51 @@
       }
 
       function render(key) {
-        const {held = false, blocked, approved = false, notice} = inventory;
+        const {color, size} = inventory;
+        const {held = false, blocked, approved = false, notice, changed} = item();
+        const description = color + ' no aro ' + size;
+        const selection = colors[color].label + ' · Aro ' + size;
         const waiting = notice === 'waiting';
         const draft = notice === 'draft' || notice === 'approved';
-        const answer = held ? 'O último anel está reservado. Quem quiser pode pedir um aviso.' :
-          'Sim, temos uma unidade disponível. Quer que eu separe para você?';
+        const answer = held ? `O anel ${description} está reservado. Posso mostrar outras opções?` :
+          `Temos um anel ${description} disponível. Quer que eu separe para você?`;
         const state = !review ? 'Resposta automática' : approved ? 'Aprovada' :
-          inventory.changed ? 'Saldo mudou · Revisar' : 'Em revisão';
+          changed ? 'Saldo mudou · Revisar' : 'Em revisão';
         let note = jade ? 'Reserve a última peça e veja a resposta da Jade mudar.' :
           automated ? 'Reserve a última peça para testar o aviso de reposição.' :
           'Reserve a última peça no sistema e veja o que muda no site.';
-        if (blocked) note = waiting ? 'Segunda reserva bloqueada. O aviso continua pendente.' :
-          'Segunda reserva bloqueada. A única peça já está reservada.';
+        const showBlock = blocked && key !== 'notify' && key !== 'unnotify';
+        if (showBlock) note = waiting ? 'Segunda reserva bloqueada. O aviso continua pendente.' :
+          'Segunda reserva bloqueada. Escolha outra cor ou outro aro.';
         else if (waiting) note = 'Cancele a reserva da loja para liberar o anel e ver o aviso.';
         else if (held) note = canNotify ? 'Peça um aviso e depois cancele a reserva da loja.' :
-          'A peça continua na loja. Outra pessoa ainda pode vê-la, mas não pode reservá-la.';
+          'Essa opção está reservada. Experimente outra cor ou outro aro.';
         else if (draft) note = 'A peça voltou ao estoque. Uma pessoa pediu o aviso.';
         else if (key === 'release') note = canNotify ? 'Peça disponível de novo. Ninguém pediu um aviso.' :
           'Reserva cancelada. A peça já está disponível de novo no site.';
         deck.dataset.stage = held ? 'reserved' : 'available';
         shell('stock', `
           <div class="pv-cover">
-            <img src="${picture(0)}" width="680" height="593" alt="">
-            <div><span>${catalog ? 'Catálogo do site' : 'Produto da loja'}</span><em>Anel<br>Ametista</em>
+            <img src="${colors[color].image}" width="680" height="${color === 'azul' ? 592 : 593}" alt="Anel com pedra ${color} em forma de coração">
+            <div><span>${catalog ? 'Catálogo do site' : 'Produto da loja'}</span><em>Anel<br>Coração</em>
               <strong>${held ? 'Indisponível' : 'Última unidade'}</strong>
             </div>
           </div>
+          ${options()}
           ${held && canNotify ? notifyControl(waiting) : ''}
-          <div class="pv-stock-head">${icon('box')} Estoque da loja</div>
+          <div class="pv-stock-head">${icon('box')} Estoque da loja <span>${selection}</span></div>
           <dl>
             <div><dt>Na loja</dt><dd>1</dd></div>
             <div><dt>Reservada</dt><dd>${Number(held)}</dd></div>
             <div><dt>Disponível</dt><dd>${Number(!held)}</dd></div>
           </dl>
-          <p class="pv-stock-note"${blocked ? ' data-blocked' : ''}>${note}</p>
+          <p class="pv-stock-note"${showBlock ? ' data-blocked' : ''}>${note}</p>
           <div class="pv-stock-actions">
             ${held ? action('Cancelar reserva', 'reset', 'release') : action('Reservar a última peça', 'box', 'reserve')}
             ${held ? '<button type="button" data-pv="retry"' + (blocked ? ' aria-disabled="true"' : '') + '>' +
               (blocked ? 'Reserva bloqueada' : 'Tentar outra reserva') + '</button>' : ''}
           </div>
-          ${draft ? restockMessage(notice === 'approved') : jade ? `<div class="pv-stock-jade" data-approved="${approved}">
+          ${draft ? restockMessage(notice === 'approved', description) : jade ? `<div class="pv-stock-jade" data-approved="${approved}">
             <q>Ainda tem esse anel?</q>
             <strong>${icon('jade')} Jade <span>${state}</span></strong>
             <p>${answer}</p>
@@ -217,6 +247,16 @@
               icon('ok') + (approved ? 'Resposta aprovada' : 'Aprovar resposta') + '</button>' : ''}
           </div>` : ''}`);
         if (!key) return;
+        if (key === 'color' || key === 'size') {
+          const choice = deck.querySelector('[data-' + key + '][aria-pressed=true]');
+          choice.focus({preventScroll:true});
+          choice.scrollIntoView({block:'nearest'});
+          const availability = held ? 'Reservado.' : 'Última unidade disponível.';
+          const message = waiting ? 'Aviso solicitado.' : draft ?
+            (notice === 'approved' ? 'Aviso aprovado.' : 'Aviso para revisão.') : '';
+          status.textContent = selection + '. ' + availability + ' ' + message;
+          return;
+        }
         deck.classList.toggle('pv-just-held', key === 'reserve');
         const next = {
           reserve:canNotify ? 'notify' : 'release', release:draft ? 'approve-notice' : 'reserve',
@@ -231,27 +271,35 @@
           unnotify:'Pedido de aviso cancelado. A peça continua reservada.',
           'approve-notice':'Aviso aprovado na simulação. Nenhuma mensagem foi enviada.',
         };
-        status.textContent = feedback[key] || (draft ? note + ' ' + deck.querySelector('.pv-restock').innerText :
-          (held ? 'Indisponível. ' : 'Última unidade. ') + note + (jade ? ' Jade. ' + state + '. ' + answer : ''));
+        const update = draft ? note + ' ' + deck.querySelector('.pv-restock p').textContent + ' Rascunho para revisão.' :
+          (held ? 'Indisponível. ' : 'Última unidade. ') + note + (jade ? ' Jade. ' + state + '. ' + answer : '');
+        status.textContent = selection + '. ' + (feedback[key] || update);
       }
       render();
       deck.addEventListener('click', event => {
-        const button = event.target.closest('button[data-pv]');
+        const button = event.target.closest('button');
         if (!button || button.getAttribute('aria-disabled') === 'true') return;
-        const key = button.dataset.pv;
-        if (key === 'reserve' || key === 'release') {
-          inventory.held = key === 'reserve';
-          inventory.blocked = false;
-          inventory.approved = false;
-          inventory.changed = true;
-          // Uma nova reserva invalida o aviso, mesmo depois da aprovação.
-          inventory.notice = key === 'release' && inventory.notice === 'waiting' ? 'draft' : null;
+        const {color, size, pv:key} = button.dataset;
+        if (color || size) {
+          if (button.getAttribute('aria-pressed') === 'true') return;
+          if (color && Object.hasOwn(colors, color)) inventory.color = color;
+          if (sizes.includes(size)) inventory.size = size;
+          return render(color ? 'color' : 'size');
         }
-        if (key === 'retry') inventory.blocked = true;
-        if (key === 'approve') inventory.approved = true;
-        if (key === 'notify') inventory.notice = 'waiting';
-        if (key === 'unnotify') inventory.notice = null;
-        if (key === 'approve-notice') inventory.notice = 'approved';
+        const current = item();
+        if (key === 'reserve' || key === 'release') {
+          current.held = key === 'reserve';
+          current.blocked = false;
+          current.approved = false;
+          current.changed = true;
+          // Uma nova reserva invalida o aviso, mesmo depois da aprovação.
+          current.notice = key === 'release' && current.notice === 'waiting' ? 'draft' : null;
+        }
+        if (key === 'retry') current.blocked = true;
+        if (key === 'approve') current.approved = true;
+        if (key === 'notify') current.notice = 'waiting';
+        if (key === 'unnotify') current.notice = null;
+        if (key === 'approve-notice') current.notice = 'approved';
         render(key);
       });
     }

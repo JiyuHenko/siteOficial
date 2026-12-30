@@ -6,6 +6,25 @@ const window = {};
 vm.runInNewContext(readFileSync('assets/js/jade-intencao.js','utf8'), {window});
 const interpret = window.CMJadeInterpretar;
 const examples = [
+  ['Quero controlar o estoque por cor e tamanho.', 'sistema', ['estoque']],
+  ['Quero reserva de anéis e controle de estoque por cor e tamanho.', 'sistema', ['estoque']],
+  ['Quero um sistema para controlar a reserva da última peça de cada tamanho em estoque.', 'sistema', ['estoque']],
+  ['Quero ver no catálogo quais tamanhos estão disponíveis.', 'site', ['catalogo']],
+  ['Quero exibir no site a disponibilidade de cada tamanho.', 'site', ['catalogo']],
+  ['Não quero estoque, só ver os tamanhos e cores no catálogo.', 'site', ['catalogo']],
+  ['Quero um site para mostrar o tamanho das imagens.', 'site', ['avaliacoes']],
+  ['Avise quem pediu quando o tamanho escolhido voltar.', 'automacao', ['reposicao']],
+  ['Notificar os clientes quando a cor escolhida estiver disponível de novo.', 'automacao', ['reposicao']],
+  ['Avise o cliente quando o tamanho M estiver disponível de novo.', 'automacao', ['reposicao']],
+  ['Me avise quando o aro 18 voltar.', 'automacao', ['reposicao']],
+  ['Avise quem solicitou quando a cor selecionada retornar.', 'automacao', ['reposicao']],
+  ['Quero um aviso para a equipe se o aro 16 voltar.', 'automacao', ['alerta']],
+  ['Quero avisar a equipe e o cliente quando o tamanho escolhido voltar.', 'automacao', ['alerta','reposicao']],
+  ['A Jade deve consultar a disponibilidade por tamanho e cor.', 'ia', ['respostas'], true],
+  ['Jade, avise o cliente quando o tamanho solicitado voltar.', 'ia', ['respostas'], true],
+  ['Quero que a Jade consulte a disponibilidade do aro 16 e agende uma visita.', 'ia', ['respostas','agenda'], true],
+  ['Quero que a IA informe a disponibilidade de horários e a disponibilidade de cores.', 'ia', ['respostas','agenda'], true],
+  ['Quero que a Jade agende o horário escolhido.', 'ia', ['agenda'], true],
   ['Quero estoque mas sem avisar clientes quando o produto voltar ao estoque.', 'sistema', ['estoque']],
   ['Não avise clientes sobre reposição de estoque. Quero estoque e caixa.', 'sistema', ['estoque','caixa']],
   ['Quero estoque, sem aviso para quem pediu quando voltar ao estoque.', 'sistema', ['estoque']],
@@ -113,6 +132,8 @@ assert.equal(interpret('Me avise quando voltar!').askRestock, true);
 assert.equal(interpret('Me avise quando voltar ao estoque.').askRestock, false);
 assert.ok(interpret('Quero apenas catálogo, sem aviso de reposição para clientes nem controle de estoque.').excluded.sistema.includes('estoque'));
 const alternatives = [
+  ['Quero trocar a cor e o tamanho da fonte.', []],
+  ['Qual é o tamanho do arquivo?', []],
   ['Me avise quando voltar.', []],
   ['Quero um aviso de reposição.', []],
   ['Quero agendar horários', ['site','ia']],
@@ -150,6 +171,8 @@ for (const [phrase, choices] of decisions) {
   for (const [kind, ids] of Object.entries(choices)) assert.deepEqual([...result.hits[kind]], ids, phrase);
 }
 const exclusions = [
+  ['Não quero avisar os clientes quando o tamanho escolhido voltar. Quero estoque e alerta para a equipe.', 'automacao', ['reposicao']],
+  ['Não quero estoque, só ver os tamanhos e cores no catálogo.', 'sistema', ['estoque']],
   ['Quero estoque e alerta para a equipe. Sem avisar os clientes na reposição de produtos.', 'automacao', ['reposicao']],
   ['Quero que a Jade responda sobre o estoque e não quero avisar clientes quando a peça voltar.', 'automacao', ['reposicao']],
   ['Quero controle de estoque, dispenso caixa e relatórios.', 'sistema', ['caixa','relatorios']],
@@ -188,6 +211,20 @@ const storeWithJade = {...store,ia:['respostas']};
 const stockWithJade = {sistema:['estoque'],ia:['respostas']};
 const stockNotice = {sistema:['estoque'],automacao:['reposicao']};
 const combinations = [
+  ['Quero integrar o catálogo do site ao estoque por cor e tamanho.', store],
+  ['Quero avisar quem pediu quando o tamanho escolhido voltar ao estoque.', stockNotice],
+  ['Me avise quando o anel azul no aro 16 voltar ao estoque.', stockNotice],
+  ['Quero um botão “Me avise quando voltar” nos tamanhos sem estoque.', stockNotice],
+  ['Quero que o site não mostre as cores sem estoque.', store],
+  ['Quero um site que mostre quais cores e tamanhos estão disponíveis em estoque.', store],
+  ['No site, mostre os tamanhos disponíveis em estoque.', store],
+  ['Quero um site que exiba a disponibilidade por cor e tamanho em estoque.', store],
+  ['Quero um site com fotos e um sistema que mostre os tamanhos disponíveis em estoque.', {site:['avaliacoes'],sistema:['estoque']}],
+  ['Não quero avisar os clientes quando o tamanho escolhido voltar. Quero estoque e alerta para a equipe.',
+    {sistema:['estoque'],automacao:['alerta']}],
+  ['Quero que a Jade informe quais tamanhos estão disponíveis em estoque.', stockWithJade],
+  ['Quero que a Jade consulte a disponibilidade de tamanhos no estoque.', stockWithJade],
+  ['Quero que a Jade consulte o estoque e avise o cliente quando o aro 16 voltar.', stockWithJade],
   ['Não avisar os clientes quando o produto voltar ao estoque. Quero alerta de estoque para a equipe.',
     {sistema:['estoque'],automacao:['alerta']}],
   ['Quero um catálogo com estoque. Não quero que a Jade avise o cliente quando o produto voltar ao estoque.', store],
@@ -312,6 +349,8 @@ for (const [phrase, expected] of combinations) {
 // A fase pode qualificar uma função ou a solução inteira (*). Um valor
 // nulo significa que não há indicação de prioridade para esse item.
 const stages = [
+  ['Quero estoque agora. Na segunda etapa, avisar clientes quando o tamanho selecionado voltar.',
+    {sistema:{estoque:'first'},automacao:{reposicao:'later'}}],
   ['Quero estoque agora. Na segunda etapa, avisar clientes quando o produto voltar.',
     {sistema:{estoque:'first'},automacao:{reposicao:'later'}}],
   ['Quero lançar meu site agora, integrar o estoque depois e colocar uma IA futuramente.',
@@ -1064,6 +1103,10 @@ assert.deepEqual([...stockMessage.combination], ['sistema','ia']);
 assert.deepEqual([...stockMessage.hits.ia], ['respostas']);
 assert.equal(stockMessage.askApproval, false);
 assert.ok(!JSON.stringify(stockMessage).toLowerCase().includes('xyz47'));
+
+const variantMessage = interpret('XYZ48. Me avise quando o anel azul no aro 16 voltar ao estoque.');
+assert.doesNotMatch(JSON.stringify(variantMessage), /xyz48|azul|anel|aro 16/i);
+assert.ok(!interpret('Me avise quando o horário escolhido ficar disponível de novo.').hits.automacao.includes('reposicao'));
 
 const schedule = interpret('Quero um site com fotos e uma IA com agenda, mas sem horários.');
 assert.deepEqual([...schedule.conflicts.site], []);

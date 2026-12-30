@@ -84,18 +84,18 @@
   const labExamples = {
     'aviso-estoque': {
       title:'Me avise quando voltar',
-      description:'A última peça já está reservada. Peça um aviso como cliente, cancele a reserva na loja e revise o texto da Jade. Nenhuma mensagem será enviada.',
+      description:'O anel violeta no aro 16 já está reservado. Peça um aviso e compare com o aro 18. Volte ao 16 e cancele a reserva para revisar o aviso da Jade. Nenhuma mensagem será enviada.',
       features:{site:['catalogo'], sistema:['estoque'], ia:['respostas','aprovacao']},
       reserved:true,
     },
     'catalogo-jade': {
       title:'A Jade e a última peça',
-      description:'Aprove a resposta da Jade e reserve a última peça. Veja como a mudança no estoque afeta a vitrine e o que a equipe precisa revisar.',
+      description:'Escolha a cor e o aro. Aprove a resposta da Jade e reserve a última peça. Confira o que ela responde sobre esse anel e sobre os outros tamanhos.',
       features:{site:['catalogo'], sistema:['estoque'], ia:['respostas','aprovacao']},
     },
     'catalogo-estoque': {
       title:'Catálogo e estoque',
-      description:'Selecionamos o catálogo do site e o estoque do sistema. Reserve a última peça na prévia e veja o que muda para quem visita a loja.',
+      description:'Escolha a cor e o aro. Reserve a última unidade e troque de tamanho para ver como a vitrine acompanha o estoque de cada opção.',
       features:{site:['catalogo'], sistema:['estoque']},
     },
     'labs-pedido': {
@@ -239,7 +239,10 @@
   const stock = byId('preview-stock');
   const addSite = byId('lab-add-site');
   const removeSite = byId('lab-remove-site');
-  let inventory = {held:!!lab?.reserved};
+  function newInventory(reserved = false) {
+    return {color:'violeta', size:'16', items:{'violeta-16':{held:reserved}}};
+  }
+  let inventory = newInventory(!!lab?.reserved);
   let mode = lab?.features.site ? stock : lab?.features.sistema ? together : individual;
   if (mode === stock && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
@@ -248,10 +251,8 @@
   let siteAdded = false;
   const sharedStock = () => has('site','catalogo') && has('sistema','estoque');
   const restock = () => has('sistema','estoque') && has('automacao','reposicao');
-  // Pedidos já têm uma simulação própria. Também ofereça a de saldo
-  // quando o pedido incluir uma vitrine ou avisos de reposição.
-  const stockJade = () => has('sistema','estoque') && has('ia','respostas') &&
-    (!has('sistema','pedidos') || sharedStock() || restock());
+  // A inclusão de Pedidos habilita outra prévia sem apagar a da loja.
+  const stockJade = () => has('sistema','estoque') && has('ia','respostas');
   const sharedAgenda = () => has('site','agenda') && has('ia','agenda');
   modes.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -290,10 +291,12 @@
     const automated = restock();
     const storefront = (catalog && kind === 'site') || (automated && kind === 'automacao') ||
       ((catalog || automated || withJade) && kind === 'sistema') || (withJade && kind === 'ia');
-    // A reserva pertence à loja, mesmo quando a pessoa troca de aba.
-    if (!catalog && !automated && !withJade) inventory = {};
-    if (!withJade && !automated) delete inventory.notice;
-    if (!withJade || !has('ia','aprovacao')) inventory.approved = false;
+    // Trocar de aba preserva a loja. Remover uma função afeta todos os aros e cores.
+    if (!catalog && !automated && !withJade) inventory = newInventory();
+    for (const item of Object.values(inventory.items)) {
+      if (!withJade && !automated) delete item.notice;
+      if (!withJade || !has('ia','aprovacao')) item.approved = false;
+    }
     const slots = (kind === 'site' || kind === 'ia') && sharedAgenda();
     const summary = count === 1 ? '1 função selecionada' : count + ' funções selecionadas';
     const area = {ia:'na IA', sistema:'no sistema', site:'no site', automacao:'na automação'};
@@ -393,7 +396,7 @@
       preview, enabled, label, input, option, description,
       get text() {
         return option() === 'stock-jade' ?
-          'Sincronizar o catálogo e a Jade com o estoque a cada reserva ou cancelamento.' : original;
+          'Sincronizar o catálogo e a Jade com o estoque por cor e tamanho.' : original;
       },
     };
   });
@@ -441,7 +444,7 @@
     const options = [
       ...briefs.map(b => [b.enabled(), b.text]),
       [has('sistema','pedidos') && has('automacao','alerta'), 'Avisar a equipe quando um pedido entrar no sistema.'],
-      [!sharedStock() && has('sistema','estoque') && has('ia','respostas'), 'Deixar a IA consultar o estoque para responder sobre disponibilidade.'],
+      [!sharedStock() && stockJade(), 'Consultar o estoque por cor e tamanho nas respostas da IA.'],
       [has('site','catalogo') && has('ia','respostas'), 'Usar o catálogo do site para responder a dúvidas sobre produtos.'],
       [has('site','agenda') && has('automacao','lembrete'), 'Enviar um lembrete antes da visita agendada pelo site.'],
       [has('site','catalogo') && has('automacao','formulario'), 'Levar o item escolhido no catálogo para o formulário de pedido.'],
@@ -1151,7 +1154,7 @@
         selections[key].every(id => Object.hasOwn(kinds[key].features, id) &&
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
-    const before = {kind, page, scope, mode, inventory:{...inventory}, siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
+    const before = {kind, page, scope, mode, inventory:structuredClone(inventory), siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden};
     const confirmed = {...before.tools, ...changes};
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
@@ -1177,7 +1180,7 @@
     if (selections.site?.includes('agenda') && selections.ia?.includes('agenda')) mode = calendar;
     else if (selections.sistema?.includes('estoque') &&
         (selections.site?.includes('catalogo') || selections.automacao?.includes('reposicao') ||
-          (selections.ia?.includes('respostas') && !selections.sistema.includes('pedidos')))) mode = stock;
+          (selections.ia?.includes('respostas') && !(selections.sistema.includes('pedidos') && selections.ia.includes('aprovacao'))))) mode = stock;
     setScope(included, keys[0]);
     show(0);
     return () => {
