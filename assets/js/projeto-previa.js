@@ -17,6 +17,8 @@
     jade: 'M10 3Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 3ZM19 1v6m-3-3h6',
     play: 'M7 4 20 12 7 20Z',
     ok: 'M5 12l5 5L20 7',
+    refund: 'M3 8h12a6 6 0 0 1 0 12H8M8 3 3 8l5 5',
+    back: 'M20 12H4m7-7-7 7 7 7',
     reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
   };
   const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
@@ -85,9 +87,24 @@
         </div><div class="pv-response" role="status" hidden></div>` : ''}`);
     }
 
+    function saleProduct() {
+      return `<div class="pv-product">
+        <div class="pv-piece" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M17 16v-5a7 7 0 0 1 14 0v5"/><path d="M12 15h24l4 26H8Z" fill="#ab84dd"/><path fill="#714799" d="m36 15 6 26h-6Z"/><path fill="#e4cafa" d="M12 15h24v10L24 30l-13-5Z"/><rect x="21" y="26" width="6" height="6" rx="2" fill="#fff0bb"/></svg>
+        </div>
+        <div><b>Bolsa lilás</b><small>${tipo === 'linked' ? 'Pedido #281 · 1 un.' : '1 unidade'}</small></div>
+        <strong>R$ 90</strong>
+      </div>`;
+    }
+
     function shop(sale) {
       function result(id, before, after) {
         if (sale) {
+          if (sale.returned) {
+            if (id === 'pedidos') return 'Devolvido';
+            if (id === 'estoque' && sale.held) return '17 un.';
+            return before;
+          }
           if (id === 'caixa') return 'R$ ' + (250 + sale.amount);
           if (id === 'estoque' && sale.reserved) return after;
           if (id === 'pedidos' && sale.open) return 'Pagamento parcial';
@@ -98,14 +115,14 @@
       const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex'];
       const chart = [45, 78, 35, 60, done ? 100 : 55];
       shell('shop', `
-        <div class="pv-name">Minha loja <span>${done ? 'Venda registrada' : 'Balcão'}</span></div>
+        ${sale?.example ? saleProduct() : `<div class="pv-name">Minha loja <span>${sale?.returned ? 'Venda estornada' : done ? 'Venda registrada' : 'Balcão'}</span></div>`}
         ${on('relatorios') ? `<div class="pv-report${mark('relatorios')}">
           <div>Vendas de hoje<strong>R$ ${done ? 200 : 110}</strong></div>
           <div class="pv-bars" aria-hidden="true">${days.map((day,i) => '<span><i style="height:' + chart[i] * .7 + '%"></i>' + day + '</span>').join('')}</div>
         </div>` : ''}
         ${sale?.payment || ''}
         <dl>${features.filter(([id]) => on(id)).map(([id, symbol, label, before, after]) => `
-          <div class="${mark(id)}"><dt>${icon(symbol)}${label}</dt><dd>${result(id, before, after)}</dd></div>`).join('')}${sale?.balance || ''}</dl>
+          <div class="${mark(id)}"><dt>${icon(symbol)}${sale?.held && id === 'estoque' ? 'Bolsas à venda' : label}</dt><dd>${result(id, before, after)}</dd></div>`).join('')}${sale?.balance || ''}</dl>
         ${sale ? sale.update + sale.actions : test('Simular venda de R$ 90', 'Desfazer venda')}`);
     }
 
@@ -488,10 +505,13 @@
     }
     if (tipo === 'calendar') return sharedCalendar();
 
-    // A reserva é única. Depois dela cada opção mostra um desfecho da mesma venda.
+    // A aprovação e a reserva são compartilhadas. A devolução afeta só a forma
+    // de pagamento em teste. Guardar a etapa permite desfazer inclusive um atraso.
     function previewSale(state) {
       const linked = tipo === 'linked';
       const cash = on('caixa');
+      // Só a confirmação altera os saldos. A escolha em revisão fica na tela atual.
+      let destination = null;
       const stages = {
         ask: ['Sugestão da Jade', 'Temos, sim! Custa R$ 90. Quer que eu separe uma?', 'Aprovar resposta', 'ok'],
         approved: ['Resposta aprovada', 'Agora a equipe pode reservar a bolsa no sistema.', 'Reservar uma bolsa', 'box'],
@@ -502,49 +522,90 @@
         paid: ['Pagamento recebido', 'A venda de R$ 90 está quitada.'],
       };
 
+      function receipt(split, received, returned, held) {
+        const early = received === 45;
+        const line = (label, value) => `<div><span>${label}</span><strong>${value}</strong></div>`;
+        const parts = early ? line('2ª parcela · R$ 45', returned ? 'Cancelada' : 'Será cancelada') : '';
+        const arrow = '<span aria-hidden="true"> → </span><span class="cm-sr"> para </span>';
+        const stock = held ? line('Em conferência', '1 un. · 17 à venda') : line('Disponíveis', '17' + arrow + '18 un.');
+        const choice = on('estoque') && !returned ? `
+          <div class="pv-destination" role="group" aria-label="Destino da peça devolvida">
+            <button type="button" data-dest="released" aria-pressed="${!held}">Voltar à venda</button>
+            <button type="button" data-dest="held" aria-pressed="${held}">Conferir depois</button>
+          </div>` : '';
+        return `<section class="pv-refund" aria-label="${returned ? 'Comprovante da simulação' : 'Revisão da devolução'}">
+          <div class="pv-refund-title">${icon(returned ? 'ok' : 'refund')}${returned ? 'Devolução concluída' : 'Conferir devolução'}</div>
+          <div class="pv-refund-value"><span>${returned ? 'Valor estornado' : 'Valor a estornar'}
+            <small>${early ? 'Só a 1ª parcela' : split ? 'As duas parcelas' : 'Pagamento à vista'}</small></span><b>R$ ${received}</b></div>
+          ${parts}
+          ${line('Saldo do caixa', 'R$ ' + (250 + received) + arrow + 'R$ 250')}
+          ${on('estoque') ? stock : ''}
+          ${choice}
+        </section>`;
+      }
+
+      function controls(stage, split, reserved, held) {
+        if (stage === 'review') return `<div class="pv-actions">
+          ${action('Voltar', 'back', 'back', 'pv-secondary')}
+          ${action('Confirmar devolução', 'ok', 'confirm')}
+        </div>`;
+        const reset = action('Reiniciar teste', 'reset', 'reset');
+        const restart = '<button type="button" data-pv="reset" aria-label="Reiniciar teste" title="Reiniciar teste">' + icon('reset') + '</button>';
+        if (stage === 'returned') return `<div class="pv-actions">
+            ${held ? action('Liberar para venda', 'box', 'release') + restart : reset}
+          </div>
+          <button type="button" class="pv-link" data-pv="undo">${icon('back')}Desfazer devolução</button>`;
+        if (reserved && !cash) return `<div class="pv-actions">${reset}</div>`;
+        const charge = split ? (stage === 'reserved' || !reserved ? 'Receber 1ª parcela de R$ 45' : 'Receber os R$ 45 restantes') :
+          linked || reserved ? 'Receber R$ 90' : 'Simular venda de R$ 90';
+        const advance = linked && !reserved ? action(stages[stage][2], stages[stage][3], 'advance') : action(charge, 'cash', 'advance');
+        const paid = stage === 'paid';
+        const open = stage === 'partial' || stage === 'late';
+        return `<div class="pv-actions">
+            ${paid ? action('Devolver compra', 'refund', 'return') : advance}
+            ${stage !== 'ask' ? restart : ''}
+          </div>
+          ${open ? `<div class="pv-options">
+            ${stage === 'partial' ? '<button type="button" class="pv-link" data-pv="late">' + icon('time') + 'Simular atraso</button>' : ''}
+            <button type="button" class="pv-link" data-pv="return">${icon('refund')}Devolver compra</button>
+          </div>` : ''}`;
+      }
+
       function renderSale() {
         const split = state.payment === 'split';
         const reserved = state.stage === 'reserved';
-        const stage = reserved ? state[state.payment] : state.stage;
-        const open = stage === 'partial' || stage === 'late';
-        const paid = stage === 'paid';
-        const amount = paid ? 90 : open ? 45 : 0;
-        const finished = paid || (reserved && !cash);
-        const [title, description, next, symbol] = stages[stage];
+        const phase = reserved ? state[state.payment] : state.stage;
+        const returned = state.returned[state.payment];
+        const held = on('estoque') && (destination || returned) === 'held';
+        const stage = destination ? 'review' : returned ? 'returned' : phase;
+        const received = phase === 'paid' ? 90 : phase === 'partial' || phase === 'late' ? 45 : 0;
+        const amount = returned ? 0 : received;
+        const open = amount === 45;
+        const [title, description] = stages[phase];
         const payment = cash ? `
           <div class="pv-payment" role="group" aria-label="Comparar formas de pagamento">
             <button type="button" data-payment="full" aria-pressed="${!split}">À vista<small>R$ 90 agora</small></button>
             <button type="button" data-payment="split" aria-pressed="${split}">Em 2 vezes<small>2 × R$ 45</small></button>
           </div>` : '';
-        const charge = split ? (open ? 'Receber os R$ 45 restantes' : 'Receber 1ª parcela de R$ 45') :
-          linked || reserved ? 'Receber R$ 90' : 'Simular venda de R$ 90';
-        const actions = `
-          <div class="pv-actions">
-            ${finished ? action('Reiniciar teste', 'reset', 'reset') :
-              linked && !reserved ? action(next, symbol, 'advance') : action(charge, 'cash', 'advance')}
-            ${stage !== 'ask' && !finished ? '<button type="button" data-pv="reset" aria-label="Reiniciar teste" title="Reiniciar teste">' + icon('reset') + '</button>' : ''}
-          </div>
-          ${stage === 'partial' ? '<button type="button" class="pv-late" data-pv="late">' + icon('time') + 'Simular atraso da 2ª parcela</button>' : ''}`;
+        const actions = controls(stage, split, reserved, held);
         const balance = split && cash ? `<div><dt>${icon('time')}A receber</dt><dd>R$ ${open ? 45 : 0}</dd></div>` : '';
-        const update = `<div class="pv-update"><b>${icon(stage === 'ask' ? 'jade' : stage === 'late' ? 'time' : 'ok')}${title}</b>
-          <p>${paid && split ? 'As duas parcelas de R$ 45 entraram no caixa. Não há saldo em aberto.' : description}</p></div>`;
+        const refund = destination || returned;
+        const update = refund ? receipt(split, received, returned, held) : `
+          <div class="pv-update"><b>${icon(stage === 'ask' ? 'jade' : stage === 'late' ? 'time' : 'ok')}${title}</b>
+          <p>${phase === 'paid' && split ? 'As duas parcelas de R$ 45 entraram no caixa. Não há saldo em aberto.' : description}</p></div>`;
         deck.dataset.stage = stage;
         deck.dataset.cash = String(cash);
         if (!linked) {
           done = amount > 0;
-          shop({payment, amount, balance, update:open ? update : '', actions, reserved, open});
+          const example = !!state.example && received > 0;
+          deck.toggleAttribute('data-return-example', example);
+          shop({payment, amount, balance, update:open || refund || example ? update : '', actions, reserved, open, returned, held, example});
           return;
         }
         const total = !cash ? 3 : split ? 5 : 4;
-        const step = {ask:1, approved:2, reserved:3, partial:4, late:4, paid:total}[stage];
+        const step = returned ? total : {ask:1, approved:2, reserved:3, partial:4, late:4, paid:total}[phase];
         shell('linked', `
-          <div class="pv-product">
-            <div class="pv-piece" aria-hidden="true">
-              <svg viewBox="0 0 48 48"><path d="M17 16v-5a7 7 0 0 1 14 0v5"/><path d="M12 15h24l4 26H8Z" fill="#ab84dd"/><path fill="#714799" d="m36 15 6 26h-6Z"/><path fill="#e4cafa" d="M12 15h24v10L24 30l-13-5Z"/><rect x="21" y="26" width="6" height="6" rx="2" fill="#fff0bb"/></svg>
-            </div>
-            <div><b>Bolsa lilás</b><small>Pedido #281 · 1 un.</small></div>
-            <strong>R$ 90</strong>
-          </div>
+          ${saleProduct()}
           <div class="pv-progress" aria-hidden="true">${Array.from({length:total}, (_,i) => '<i' + (i < step ? ' class="pv-filled"' : '') + '></i>').join('')}</div>
           ${payment}
           <div class="pv-dialogue">
@@ -552,7 +613,7 @@
             ${update}
           </div>
           <dl>
-            <div><dt>${icon('box')}Disponíveis</dt><dd>${reserved ? 17 : 18}</dd></div>
+            <div><dt>${icon('box')}Disponíveis</dt><dd>${reserved && (!returned || held) ? 17 : 18}</dd></div>
             ${cash ? '<div><dt>' + icon('cash') + 'Caixa</dt><dd>R$ ' + (250 + amount) + '</dd></div>' : ''}
             ${balance}
           </dl>
@@ -560,33 +621,62 @@
       }
 
       renderSale();
+      deck.addEventListener('keydown', event => {
+        if (destination && event.key === 'Escape') {
+          event.preventDefault();
+          deck.querySelector('[data-pv=back]').click();
+        }
+      });
       deck.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) return;
-        const {payment, pv} = button.dataset;
+        const {payment, pv, dest} = button.dataset;
         if (payment) {
           if (payment === state.payment) return;
           state.payment = payment;
         } else if (pv === 'reset') {
           state.stage = 'ask';
           state.full = state.split = 'reserved';
+          state.returned = {};
+          delete state.example;
+        } else if (pv === 'confirm' && destination) {
+          state.returned[state.payment] = destination;
+        } else if (pv === 'release' && state.returned[state.payment] === 'held') {
+          state.returned[state.payment] = 'released';
+        } else if (pv === 'undo') {
+          delete state.returned[state.payment];
         } else if (pv === 'late') {
           state.split = 'late';
-        } else if (linked && state.stage !== 'reserved') {
-          state.stage = state.stage === 'ask' ? 'approved' : 'reserved';
-        } else {
-          state.stage = 'reserved';
-          state[state.payment] = state.payment === 'split' && state.split === 'reserved' ? 'partial' : 'paid';
+        } else if (pv === 'advance') {
+          if (linked && state.stage !== 'reserved') {
+            state.stage = state.stage === 'ask' ? 'approved' : 'reserved';
+          } else {
+            state.stage = 'reserved';
+            state[state.payment] = state.payment === 'split' && state.split === 'reserved' ? 'partial' : 'paid';
+          }
         }
+        destination = pv === 'return' ? 'released' : dest || null;
         destaque = null;
         renderSale();
-        const target = deck.querySelector(payment ? '[aria-pressed=true]' : '.pv-actions button');
+        const focus = {back:'return', confirm:state.returned[state.payment] === 'held' ? 'release' : 'undo',
+          release:'undo', undo:'return'}[pv] || (deck.dataset.stage === 'paid' ? 'return' : 'advance');
+        const selector = payment ? '[data-payment][aria-pressed=true]' : destination ?
+          '[data-dest][aria-pressed=true]' : '[data-pv="' + focus + '"]';
+        const target = deck.querySelector(selector) || deck.querySelector('.pv-actions button');
         target.focus({preventScroll:true});
-        const bounds = target.getBoundingClientRect();
-        if (bounds.top < 0 || bounds.bottom > innerHeight) target.scrollIntoView({block:'nearest'});
+        const area = deck.querySelector('.pv-refund');
+        const top = area?.getBoundingClientRect().top;
+        const bottom = deck.getBoundingClientRect().bottom;
+        if (area && !payment && (top < 0 || bottom > innerHeight) && bottom - top < innerHeight - 20) {
+          area.scrollIntoView({block:'start',behavior:'instant'});
+        } else {
+          target.scrollIntoView({block:'nearest',behavior:'instant'});
+        }
         const method = !cash ? '' : state.payment === 'split' ? 'Em duas vezes. ' : 'À vista. ';
-        const text = deck.querySelector('.pv-update')?.innerText || deck.querySelector('.pv-name').innerText;
-        status.textContent = method + text + ' ' + deck.querySelector('dl').innerText;
+        const text = area ? [...area.children].filter(row => !row.matches('.pv-destination'))
+          .map(row => row.innerText.replace('→', 'para')).join('. ') :
+          (deck.querySelector('.pv-update') || deck.querySelector('.pv-name')).innerText;
+        status.textContent = method + text + '. ' + deck.querySelector('dl').innerText;
       });
     }
     if (tipo === 'linked' || (tipo === 'sistema' && on('pedidos') && on('caixa'))) return previewSale(context);

@@ -33,6 +33,11 @@ async function test(width, manual) {
   });
   const find = selector => page.locator(selector);
   const click = selector => mobile ? find(selector).tap() : find(selector).click();
+  async function sample(id) {
+    const group = '#jp-samples details:has(' + id + ')';
+    if (!await find(id).isVisible()) await click(group + ' summary');
+    await click(id);
+  }
   const stage = (id, container = '#integration-goals') => find(container + ' [data-goal-phase][data-id=' + id + ']');
   const load = hash => page.goto(origin + '/monte-seu-projeto#' + hash);
   if (manual) {
@@ -47,7 +52,7 @@ async function test(width, manual) {
     await stage('log').selectOption('later');
   } else {
     await load('jade');
-    await click('#jp-goal-stages');
+    await sample('#jp-goal-stages');
     await click('#jp-suggest');
     assert.equal(await stage('history', '#jp-options').inputValue(), 'first');
     assert.equal(await stage('log', '#jp-options').inputValue(), 'later');
@@ -243,7 +248,7 @@ async function test(width, manual) {
       const method = due === undefined ? 'full' : 'split';
       assert.equal(await panel.getAttribute('data-stage'), stage);
       assert.equal(await panel.locator('[data-payment][aria-pressed=true]').getAttribute('data-payment'), method);
-      const available = ['ask', 'approved'].includes(stage) ? '18' : '17';
+      const available = ['ask', 'approved', 'returned'].includes(stage) ? '18' : '17';
       const values = [available, 'R$ ' + cash];
       if (method === 'split') values.push('R$ ' + due);
       assert.deepEqual(await panel.locator('dl dd').allTextContents(), values);
@@ -255,11 +260,35 @@ async function test(width, manual) {
       assert.ok((await find('#preview-screen [role=status]').textContent()).trim());
     };
     const advance = () => activate('.pv-linked [data-pv=advance]');
+    async function refund(selector, amount, cancel = false) {
+      const sale = find(selector);
+      const stage = await sale.getAttribute('data-stage');
+      const balances = sale.locator('dl dd');
+      const before = await balances.allTextContents();
+      const receipt = sale.locator('.pv-refund');
+      const value = new RegExp('R\\$\\s*' + amount + '\\b');
+      await activate(selector + ' [data-pv=return]');
+      assert.equal(await sale.getAttribute('data-stage'), 'review');
+      assert.deepEqual(await balances.allTextContents(), before);
+      assert.match(await receipt.innerText(), value);
+      await activate(selector + (cancel ? ' [data-pv=back]' : ' [data-pv=confirm]'));
+      if (cancel) {
+        assert.equal(await sale.getAttribute('data-stage'), stage);
+        assert.deepEqual(await balances.allTextContents(), before);
+        return;
+      }
+      assert.equal(await sale.getAttribute('data-stage'), 'returned');
+      assert.match(await receipt.innerText(), value);
+      if (amount === 45) assert.match(await receipt.innerText(), /cancel/i);
+      assert.equal(await sale.locator('[data-pv=return], [data-pv=confirm], [data-pv=advance]').count(), 0);
+      assert.ok((await find('#preview-screen [role=status]').textContent()).trim());
+    }
     await check('ask', 250, 0);
     await advance();
     await check('approved', 250, 0);
     await advance();
     await check('reserved', 250, 0);
+    assert.equal(await panel.locator('[data-pv=return]').count(), 0);
     // A reserva é compartilhada. Cada forma de pagamento conserva seu próprio saldo.
     await change('full');
     await check('reserved', 250);
@@ -269,6 +298,7 @@ async function test(width, manual) {
     await check('reserved', 250, 0);
     await advance();
     await check('partial', 295, 45);
+    await refund('.pv-linked', 45, true);
     await activate('.pv-linked [data-pv=late]');
     await check('late', 295, 45);
     assert.match(await panel.innerText(), /atras/i);
@@ -278,29 +308,45 @@ async function test(width, manual) {
     assert.equal(await counter.getAttribute('data-stage'), 'ask');
     await activate('.pv-shop [data-pv=advance]');
     assert.deepEqual(await counter.locator('dd').allTextContents(), ['Pagamento parcial','17 un.','R$ 295','R$ 45']);
+    await refund('.pv-shop', 45);
+    assert.deepEqual(await counter.locator('dd').allTextContents(), ['Devolvido','18 un.','R$ 250','R$ 0']);
     await activate('.pv-shop [data-payment=full]');
     assert.deepEqual(await counter.locator('dd').allTextContents(), ['Reservado','17 un.','R$ 250']);
     assert.equal(await find('#payment-hint').isVisible(), false);
     await click('#preview-together');
     assert.equal(await find('#payment-hint').isVisible(), true);
     await check('late', 295, 45);
+    // Devolver em um cenário não altera o caixa nem o estoque do outro.
+    await refund('.pv-linked', 45);
+    await check('returned', 250, 0);
     await change('full');
     await check('paid', 340);
+    await refund('.pv-linked', 90);
+    await check('returned', 250);
+    await activate('.pv-linked [data-pv=undo]');
+    await check('paid', 340);
     await change('split');
+    await check('returned', 250, 0);
+    await activate('.pv-linked [data-pv=undo]');
     await check('late', 295, 45);
     await advance();
     await check('paid', 340, 0);
-    assert.ok(await panel.locator('[data-pv=reset]:focus').isVisible());
+    assert.ok(await panel.locator('[data-pv=return]:focus').isVisible());
+    assert.ok(await panel.locator('[data-pv=reset]').isVisible());
     assert.equal(await panel.locator('[data-pv=advance]').count(), 0);
+    await refund('.pv-linked', 90);
+    await check('returned', 250, 0);
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])),
-      /R\$|bolsa|#281|\b(split|full|partial|late|paid)\b/i);
-    // Ver a venda parcelada até o fim não inclui a sugestão no orçamento.
+      /R\$|bolsa|#281|estorn|devolu|\b(split|full|partial|late|paid|returned|refund)\b/i);
+    // Nem a venda nem a devolução incluem sugestões no orçamento sem permissão.
     await click('#choose-order');
     assert.equal(await find('#project-need').inputValue(), '');
     await click('#review-build');
-    assert.doesNotMatch(await message.inputValue(), /parcelas|estornar|R\$|bolsa|#281/i);
+    assert.doesNotMatch(await message.inputValue(), /parcelas|estorn|devolu|R\$|bolsa|#281/i);
     await click('#edit-order');
     await click('#edit-features');
+    await check('returned', 250, 0);
+    await activate('.pv-linked [data-pv=undo]');
     await check('paid', 340, 0);
     const cash = '#features label:has([value=caixa])';
     await click(cash);
@@ -405,6 +451,58 @@ async function test(width, manual) {
     assert.equal(await need.inputValue(), '');
   }
   await page.goto(origin + '/tecnologia-para-comercio');
+  const returnFaq = '.sv-options details:has(a[href="/monte-seu-projeto#devolucao"])';
+  await click('[aria-controls=devolucao]');
+  assert.match(await find('#devolucao').innerText(), /Valor estornado/);
+  await click(returnFaq + ' summary');
+  await click(returnFaq + ' a');
+  const shop = find('.pv-shop');
+  await shop.waitFor();
+  assert.equal(await shop.getAttribute('data-stage'), 'partial');
+  assert.match(await shop.locator('.pv-product').innerText(), /Bolsa lilás[\s\S]+R\$ 90/);
+  const shopAction = key => activate('.pv-shop [data-pv=' + key + ']');
+  await shopAction('return');
+  await activate('.pv-shop [data-dest=held]');
+  await shopAction('confirm');
+  assert.deepEqual(await shop.locator('dd').allTextContents(), ['Devolvido','17 un.','R$ 250','R$ 0']);
+  assert.match(await shop.locator('dl').innerText(), /Bolsas à venda/);
+  await shopAction('release');
+  assert.deepEqual(await shop.locator('dd').allTextContents(), ['Devolvido','18 un.','R$ 250','R$ 0']);
+  assert.equal(await shop.locator('[data-pv=release]').count(), 0);
+  await shopAction('undo');
+  await click('#features label:has([value=estoque])');
+  await shopAction('return');
+  assert.equal(await shop.locator('[data-dest]').count(), 0);
+  await shopAction('confirm');
+  await click('#choose-order');
+  const returns = await find('#lab-need').innerText();
+  assert.match(returns, /estornar.*parcelas/i);
+  assert.doesNotMatch(returns, /estoque/i);
+  await click('#lab-need');
+  await click('#review-build');
+  assert.equal((await message.inputValue()).split(returns).length, 2);
+  assert.doesNotMatch(await message.inputValue(), /R\$|bolsa|#281/i);
+  if (!manual) {
+    await page.goto('about:blank');
+    await load('jade');
+    const draft = 'Quero um site para TesteLocal';
+    await find('#jp-text').fill(draft);
+    await sample('#jp-refund');
+    await sample('#jp-installments');
+    await click('#jp-restore');
+    assert.equal(await find('#jp-text').inputValue(), draft);
+    await sample('#jp-refund');
+    await click('#jp-suggest');
+    await click('#jp-apply');
+    await activate('#jp-preview');
+    assert.equal(await shop.getAttribute('data-stage'), 'partial');
+    assert.ok(await shop.locator('[data-payment=split]:focus').isVisible());
+    await click('.jp-line .jp-open');
+    assert.equal(await find('#jp-text').inputValue(), draft);
+    await click('#jp-close');
+    assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
+  }
+  await page.goto(origin + '/tecnologia-para-comercio');
   const faq = '.sv-options details:has(a[href="/monte-seu-projeto#catalogo-estoque"])';
   await click(faq + ' summary');
   await click(faq + ' a');
@@ -484,7 +582,7 @@ async function test(width, manual) {
   assert.equal(await stock.isVisible(), false);
   if (!manual) {
     await click('.jp-line .jp-open');
-    await click('#jp-stock');
+    await sample('#jp-stock');
     await click('#jp-suggest');
     await click('#jp-combine');
     await click('#jp-apply');
@@ -784,7 +882,7 @@ async function test(width, manual) {
   if (!manual) {
     await page.goto('about:blank');
     await load('jade');
-    await click('#jp-alternative');
+    await sample('#jp-alternative');
     await click('#jp-suggest');
     await click('#jp-combine');
     await click('#jp-options button:first-child');
@@ -811,7 +909,7 @@ async function test(width, manual) {
     assert.match(await find('#jp-title').innerText(), /voltar/);
     await click('#jp-options button:last-child');
     assert.equal(await find('#jp-text').inputValue(), 'Me avise quando voltar!');
-    await click('#jp-restock');
+    await sample('#jp-restock');
     await click('#jp-suggest');
     await click('#jp-combine');
     await click('#jp-apply');
@@ -908,7 +1006,7 @@ async function test(width, manual) {
     assert.equal(await find('#jp-options button').count(), 2);
     assert.equal(await find('#jp-both-channels').count(), 0);
     await click('#jp-revise');
-    await click('#jp-shared');
+    await sample('#jp-shared');
     await click('#jp-suggest');
     await click('#jp-combine');
     await click('#jp-options button:first-child');
@@ -946,7 +1044,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {

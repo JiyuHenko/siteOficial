@@ -622,6 +622,25 @@
     return {timing, goalTiming};
   }
 
+  // Uma política de devolução ou uma dúvida sobre parcelas não pede um PDV.
+  // Só sugerir pedidos e caixa ao reconhecer uma operação da loja.
+  const refund = /\b(?:devolucao|devolucoes|estornar|estornos?|reembolsos?)\b/;
+  const splitSale = /\b(?:parcelad[oa]s?|parcelas?|parcelamento|em (?:duas|2) vezes|em 2x)\b/;
+  const saleTask = new RegExp('\\b(?:' +
+    '(?:controlar|acompanhar|registrar|gerenciar|processar|controle de|gestao de|sistema (?:de|para)) (?:[oa]s? |uma? )?' +
+    '(?:devolucao|devolucoes|estornos?|reembolsos? de (?:pedidos?|vendas?)|vendas? (?:parceladas?|em (?:duas|2) vezes|em 2x)|parcelas? (?:das?|de) vendas?)' +
+    '|estornar (?:[oa]s? |uma? )?(?:vendas?|pedidos?|pagamentos?|(?:primeira |segunda )?parcelas?|valor (?:ja )?(?:pago|recebido)))\\b');
+  function saleExample(yes, no, uncertain) {
+    if (!saleTask.test(yes) || names.sistema.test(no) || uncertain?.some(part => refund.test(part) || splitSale.test(part))) return;
+    if (/\b(?:politica de|prazo para|como|duvidas? sobre|explicar|ensinar a|tutorial|orientar)\b/.test(yes)) return;
+    // A devolução de algo emprestado não envolve necessariamente um estorno.
+    if (/\b(?:devolucao|devolucoes) (?:d[aeo]s? )?(?:equipamentos?|livros?|emprestimos?|chaves?|veiculos?)\b/.test(yes)) return;
+    const returns = refund.test(yes) && !refund.test(no);
+    const installments = splitSale.test(yes) && !splitSale.test(no);
+    if (returns) return installments ? 'refund-split' : 'refund';
+    if (installments) return 'split';
+  }
+
   function interpret(value) {
     const phrase = value.slice(0, 500).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
       .replace(/[^\S\n]+/g, ' ');
@@ -653,12 +672,14 @@
     }
     const {yes, no} = splitRequest(text);
     const hits = {}, excluded = {}, conflicts = {};
+    const example = saleExample(yes, no, uncertain);
+    const implied = example ? ['pedidos', 'caixa'].filter(id => !rules.sistema[id].test(yes + ' ' + no)) : [];
     const scores = {};
     for (const [kind, options] of Object.entries(rules)) {
       const explicit = names[kind].test(yes);
       const ids = Object.keys(options);
       excluded[kind] = ids.filter(key => options[key].test(no));
-      const requested = ids.filter(key => options[key].test(yes));
+      const requested = ids.filter(key => options[key].test(yes) || (kind === 'sistema' && implied.includes(key)));
       conflicts[kind] = requested.filter(key => excluded[kind].includes(key));
       const matches = requested.filter(key => !excluded[kind].includes(key));
       hits[kind] = matches;
@@ -693,8 +714,13 @@
     // Para comparar alternativas, espere a escolha da pessoa. Não transfira
     // o prazo de uma alternativa à outra.
     const keys = combination.length ? combination : options;
-    const {timing, goalTiming} = readTiming(text, alternatives ? [] : keys, hits, {...goals, ...goalChoices});
+    // Preserve os prazos de funções explícitas e posicione as implícitas na tarefa da venda.
+    const timed = implied.length ? text.replace(saleTask, '$& ' + implied.join(' ')) : text;
+    const {timing, goalTiming} = readTiming(timed, alternatives ? [] : keys, hits, {...goals, ...goalChoices});
+    const showSale = example && !alternatives && keys.includes('sistema') &&
+      hits.sistema.includes('pedidos') && hits.sistema.includes('caixa');
     return {
+      ...(showSale ? {saleExample:example} : {}),
       existing, goals, goalChoices, goalTiming, timing, options, hits, excluded, conflicts, combination, alternatives,
       refused: Object.keys(scores).filter(key => scores[key] < 0),
       askRestock, askRecipient, includeStock:askRecipient && rules.sistema.estoque.test(phrase),

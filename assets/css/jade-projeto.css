@@ -4,6 +4,11 @@
 .jp-open:hover, #jp-change button:hover { color:white }
 #jp-change { margin-top:18px; border-block:1px solid #92e4c53b; color:var(--mint); font-size:14px; padding:4px 0 }
 #jp-change button { text-decoration:underline; text-underline-offset:4px }
+#jp-change #jp-preview { margin-left:auto }
+@media(max-width:540px) {
+  #jp-change:has(#jp-preview:not([hidden])) span { flex-basis:100%; padding-top:8px }
+  #jp-change #jp-preview { margin-left:0 }
+}
 html:has(#jade[open]) { overflow:hidden }
 #jade { --mint:#9aead9; --edge:clamp(20px,4vw,34px); background:radial-gradient(ellipse at 98% 0%,#11372e,transparent 52%),#090f12; border:1px solid #9aead944; width:min(540px,100% - 24px); max-width:none; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); margin:auto; padding:0; border-radius:24px; color:#f4fcfa; overscroll-behavior:contain }
 #jade::backdrop { background:#030409ce; backdrop-filter:blur(8px) }
@@ -25,9 +30,21 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-profile strong { display:block; font-size:16px; color:var(--mint); font-weight:650 }
 #jp-profile svg { width:21px; flex:none; fill:none; stroke:var(--mint); stroke-width:1.6 }
 #jp-profile:hover { border-color:var(--mint) }
-#jp-samples { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:7px }
-#jp-samples button:nth-child(n+5) { grid-column:span 4; color:var(--mint); background:#9aead90b }
-#jp-samples button { grid-column:span 3; font-size:14px; border:1px solid #9aead94d; border-radius:22px; padding:8px 10px; min-height:40px }
+#jp-restore { color:var(--mint); min-height:44px; font-size:14px; text-decoration:underline; text-underline-offset:4px }
+#jp-samples details { border-top:1px solid #9aead932 }
+#jp-samples summary {
+  display:flex; align-items:center; justify-content:space-between; cursor:pointer; min-height:48px;
+  list-style:none; font-size:16px; font-weight:620; letter-spacing:-.02em
+}
+#jp-samples summary::-webkit-details-marker { display:none }
+#jp-samples summary::after { content:'+'; margin-right:6px; color:var(--mint); font-size:20px; font-weight:500 }
+#jp-samples [open] summary::after { content:'−' }
+#jp-samples summary:hover,#jp-samples [open] summary { color:var(--mint) }
+#jp-samples details>div { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:2px 0 16px }
+#jp-samples button {
+  background:#9aead90b; color:#cdf9f0; font-size:14px; border:1px solid #9aead94d; border-radius:12px;
+  padding:8px; min-height:44px; text-wrap:balance
+}
 #jade :is(button,a):not(.studio-btn):hover { color:var(--mint); background:#9aead90b }
 #jade .studio-btn { min-height:48px; margin-top:20px; background:var(--mint); width:100% }
 #jade .studio-btn:hover:enabled { background:#ccfff0 }
@@ -68,7 +85,6 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-status { color:var(--mint); font-size:14px; margin:16px 0 0 }
 #jp-status.jp-warning { color:#ffdaa7 }
 #jade :focus-visible:not(h3) { outline:2px solid var(--mint); outline-offset:3px }
-#jp-samples button:nth-child(n+11) { grid-column:span 6 }
 @media(max-width:730px) {
   .jp-line { flex-direction:column; align-items:start }
   .jp-open { font-size:14px }
@@ -83,9 +99,9 @@ html:has(#jade[open]) { overflow:hidden }
   .jp-heading strong { font-size:20px }
   .jp-body { padding-block:18px 10px }
   .jp-body p { font-size:14px; margin:12px 0 }
-  #jp-samples { grid-template-columns:1fr 1fr }
+  #jp-samples summary { min-height:46px; font-size:15px }
   .jp-tools select { width:100% }
-  #jp-samples button:nth-child(n) { grid-column:auto; padding:8px 5px; font-size:13px }
+  #jp-samples button { padding:8px 5px; font-size:13px }
   #jp-options .jp-stages label { font-size:14px; gap:8px }
   .jp-stages select { width:149px; font-size:13px; padding-inline:6px }
   #jp-options :is(button,a,label) { font-size:15px; padding:9px 0 }

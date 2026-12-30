@@ -141,6 +141,48 @@ assert.equal(interpret('Quero um aviso de reposição para clientes.').askRecipi
 assert.equal(interpret('Me avise quando voltar!').askRestock, true);
 assert.equal(interpret('Me avise quando voltar ao estoque.').askRestock, false);
 assert.ok(interpret('Quero apenas catálogo, sem aviso de reposição para clientes nem controle de estoque.').excluded.sistema.includes('estoque'));
+
+const saleFunctions = ['pedidos','caixa'];
+const sales = [
+  ['Quero controlar devoluções de vendas parceladas, estornar o valor recebido no caixa e atualizar o estoque.', 'refund-split', ['pedidos','estoque','caixa']],
+  ['Preciso registrar a devolução de uma venda em duas vezes.', 'refund-split'],
+  ['Quero estornar a primeira parcela de uma venda.', 'refund-split'],
+  ['Quero controlar as vendas parceladas sem estoque.', 'split'],
+  ['Preciso de um sistema para vendas em 2x.', 'split'],
+  ['Quero acompanhar as parcelas das vendas.', 'split'],
+  ['Controle de estornos.', 'refund'],
+  ['Preciso estornar o valor pago.', 'refund'],
+  ['Quero estornar uma venda.', 'refund'],
+  ['Preciso registrar reembolsos de pedidos.', 'refund'],
+  ['Quero gerenciar devoluções de vendas à vista.', 'refund'],
+  ['Preciso registrar devoluções sem caixa.', undefined, ['pedidos']],
+  ['Preciso estornar o valor recebido, sem pedidos.', undefined, ['caixa']],
+  ['Quero controlar vendas parceladas, mas sem estornos.', 'split'],
+  ['Quero controlar estornos, mas sem parcelamento.', 'refund'],
+  ['Não quero controlar devoluções. Quero só estoque.', undefined, ['estoque']],
+  ['Quero controlar pedidos e caixa, sem estornos.', undefined, saleFunctions],
+  ['Quero uma página com política de devolução.', undefined, []],
+  ['O atendimento tira dúvidas sobre estorno.', undefined, []],
+  ['Qual o prazo para devolver equipamento?', undefined, []],
+  ['Quero controlar a devolução de equipamentos.', undefined, []],
+  ['Gostaria de registrar reembolsos de viagens.', undefined, []],
+  ['Preciso de uma página para explicar como registrar devoluções.', undefined, []],
+  ['Quero um site para vender parcelado.', undefined, []],
+  ['Como estornar uma venda?', undefined, ['pedidos']],
+  ['Já tenho um sistema de estorno.', undefined, []],
+  ['Já uso um sistema para registrar devoluções e quero só um site.', undefined, []],
+  ['Talvez seja necessário controlar devoluções.', undefined, []],
+  ['Não sei se preciso controlar estornos.', undefined, []],
+  ['Quero um site ou um sistema para controlar estornos.', undefined, saleFunctions],
+];
+for (const [phrase, example, ids = saleFunctions] of sales) {
+  const result = interpret(phrase);
+  assert.equal(result.saleExample, example, phrase);
+  assert.deepEqual([...result.hits.sistema], ids, phrase);
+  if (example) assert.deepEqual([...result.options], ['sistema'], phrase);
+}
+assert.doesNotMatch(JSON.stringify(interpret('Quero controlar devoluções de vendas parceladas. Cliente XYZ54.')), /XYZ54|cliente/i);
+
 const alternatives = [
   ['Quero trocar a cor e o tamanho da fonte.', []],
   ['Qual é o tamanho do arquivo?', []],
@@ -370,6 +412,8 @@ for (const [phrase, expected] of combinations) {
 // A fase pode qualificar uma função ou a solução inteira (*). Um valor
 // nulo significa que não há indicação de prioridade para esse item.
 const stages = [
+  ['Estoque agora, controlar devoluções depois.', {sistema:{estoque:'first',pedidos:'later',caixa:'later'}}],
+  ['Controlar vendas parceladas agora e relatórios depois.', {sistema:{pedidos:'first',caixa:'first',relatorios:'later'}}],
   ['Quero estoque agora. Na segunda etapa, avisar clientes quando o tamanho selecionado voltar.',
     {sistema:{estoque:'first'},automacao:{reposicao:'later'}}],
   ['Quero estoque agora. Na segunda etapa, avisar clientes quando o produto voltar.',
@@ -1143,4 +1187,4 @@ assert.deepEqual([...mixed.excluded.ia], ['aprovacao']);
 assert.equal(mixed.askApproval, false);
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, controle de estoque')).includes('XYZ17'));
 assert.ok(!JSON.stringify(interpret('Exemplo privado XYZ17, site com fotos e controle de estoque')).includes('XYZ17'));
-console.log(`OK — ${examples.length + alternatives.length + decisions.length + conflicts.length + combinations.length + stages.length + tools.length + calendars.length + calendarChoices.length} cenários da Jade e saída sem reprodução do texto digitado.`);
+console.log(`OK — ${examples.length + sales.length + alternatives.length + decisions.length + conflicts.length + combinations.length + stages.length + tools.length + calendars.length + calendarChoices.length} cenários da Jade e saída sem reprodução do texto digitado.`);

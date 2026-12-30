@@ -103,17 +103,22 @@
       description:'Escolha a cor e o aro. Reserve a última unidade e troque de tamanho para ver como a vitrine acompanha o estoque de cada opção.',
       features:{site:['catalogo'], sistema:['estoque']},
     },
+    'devolucao': {
+      title:'Devolução de uma compra',
+      description:'A loja já recebeu a primeira parcela. Devolva a compra agora ou receba o restante antes de testar o estorno.',
+      features:{sistema:['pedidos','estoque','caixa']},
+    },
     'labs-pedido': {
       title:'Labs · Pedidos',
       requires:{sistema:['pedidos','estoque','caixa'], ia:['aprovacao']},
-      description:'Selecionamos pedidos, estoque e caixa, além de atendimento com IA. Confira as duas soluções e ajuste as funções.',
+      description:'Aprove a resposta da Jade, reserve a bolsa e acompanhe a venda. Depois de receber, você pode testar uma devolução.',
       features:{sistema:['pedidos','estoque','caixa'], ia:['respostas','aprovacao','humano']},
       need:'Reservar os itens após a aprovação da equipe e registrar a venda no caixa só no pagamento.',
     },
     'labs-parcelas': {
       title:'Labs · Vendas parceladas',
       requires:{sistema:['pedidos','caixa']},
-      description:'Compare o caixa da mesma venda à vista e em duas vezes. Em Prioridades, você pode incluir o controle de parcelas no orçamento.',
+      description:'Compare o caixa da mesma venda à vista e em duas vezes. Teste a devolução antes ou depois de receber a segunda parcela.',
       features:{sistema:['pedidos','estoque','caixa'], ia:['respostas','aprovacao','humano']},
       need:'Separar o valor recebido do saldo a receber, identificar parcelas em atraso e estornar só o que já foi pago em caso de devolução.',
     },
@@ -249,12 +254,22 @@
   }
   let inventory = newInventory(!!lab?.reserved);
   const installments = labExamples['labs-parcelas'];
-  const newSale = () => ({payment:lab === installments ? 'split' : 'full', stage:'ask', full:'reserved', split:'reserved'});
+  const returns = labExamples.devolucao;
+  function newSale(example) {
+    const split = example ? example !== 'refund' : lab === installments;
+    const sale = {payment:split ? 'split' : 'full', stage:'ask', full:'reserved', split:'reserved', returned:{}};
+    if (example === 'refund' || example === 'refund-split') {
+      sale.stage = 'reserved';
+      sale[sale.payment] = split ? 'partial' : 'paid';
+      sale.example = true;
+    }
+    return sale;
+  }
   // O balcão não pode pular a aprovação na conversa com a Jade.
   let counterSale, linkedSale;
-  let mode = lab?.features.sistema ? together : individual;
+  let mode = lab?.features.ia && lab.features.sistema ? together : individual;
   if (lab?.features.site) mode = lab.features.site.includes('agenda') ? calendar : stock;
-  if ((mode === stock || mode === calendar || lab === installments) && window.CMPrevia) {
+  if ((mode === stock || mode === calendar || lab === installments || lab === returns) && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
     modes.before(byId(entry));
   }
@@ -298,7 +313,12 @@
     const order = (kind === 'sistema' || kind === 'ia') && canOrder;
     if (!has('sistema','pedidos') || !has('sistema','caixa')) counterSale = newSale();
     if (!canOrder) linkedSale = newSale();
-    else if (!has('sistema','caixa')) linkedSale.full = linkedSale.split = 'reserved';
+    else if (!has('sistema','caixa')) {
+      // Retirar Caixa não deve reservar novamente a peça já devolvida.
+      if (linkedSale.returned[linkedSale.payment]) linkedSale.stage = 'ask';
+      linkedSale.full = linkedSale.split = 'reserved';
+      linkedSale.returned = {};
+    }
     const withJade = stockJade();
     const catalog = sharedStock();
     const automated = restock();
@@ -441,10 +461,27 @@
   function comparingInstallments() {
     return !!byId('preview-screen').querySelector('[data-payment=split][aria-pressed=true]');
   }
+  function testingReturn() {
+    return !!byId('preview-screen').querySelector('.pv-wrap[data-stage=returned], .pv-shop[data-return-example]');
+  }
   function showPaymentHint() {
-    byId('payment-hint').hidden = !!need.value || !comparingInstallments();
+    const hint = byId('payment-hint');
+    const refund = testingReturn();
+    hint.hidden = !!need.value || !(refund || comparingInstallments());
+    hint.textContent = refund ? 'Para incluir devoluções no orçamento, use a sugestão em Prioridades.' :
+      'Para incluir o controle de parcelas no orçamento, use a sugestão em Prioridades.';
   }
   function showLabNeed() {
+    if (testingReturn()) {
+      const split = comparingInstallments();
+      const stock = has('sistema','estoque') ? ' Devolver o item ao estoque após a conferência.' : '';
+      suggestion.hidden = !!need.value;
+      byId('lab-prompt').textContent = 'Incluir devoluções no orçamento';
+      labNeed.textContent = (split ?
+        'Nas devoluções, estornar só o valor recebido e cancelar as parcelas em aberto.' :
+        'Registrar devoluções e estornar o valor recebido no caixa.') + stock;
+      return;
+    }
     const example = comparingInstallments() ? installments : lab;
     const relevant = example?.requires && Object.entries(example.requires).every(([key, ids]) => ids.every(id => has(key, id)));
     const otherColor = !example?.requires && stockJade();
@@ -913,7 +950,7 @@
   }
 
   function initialize() {
-    counterSale = newSale();
+    counterSale = newSale(lab === returns ? 'refund-split' : null);
     linkedSale = newSale();
     const profile = profiles?.perfil();
     const recommended = {atrair:'site', vendas:'sistema', atender:'ia', integrar:'automacao', agenda:'ia'}[profile?.prioridade];
@@ -1024,7 +1061,7 @@
   });
   byId('preview-screen').addEventListener('click', event => {
     if (event.target.closest('button')) begin();
-    if (event.target.closest('[data-payment]')) showPaymentHint();
+    if (event.target.closest('[data-payment],[data-pv]')) showPaymentHint();
   });
   function setPriority(input, essential) {
     const model = models.get(input.dataset.kind);
@@ -1176,7 +1213,7 @@
 
   // A revisão só modifica a seleção ao confirmar. Guarde os modelos anteriores
   // para restaurar as prioridades de todas as soluções ao desfazer.
-  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases, changes, goalEdits) => {
+  const assistant = window.CMJadeProjeto?.(kinds, (selections, phases, changes, goalEdits, saleExample) => {
     const keys = Object.keys(selections);
     if (!keys.length || !keys.every(key => Object.hasOwn(kinds, key) &&
         Array.isArray(selections[key]) && selections[key].length &&
@@ -1184,7 +1221,7 @@
           (!phases || ['first','later'].includes(phases[key]?.[id]))))) return;
     begin();
     const before = {
-      kind, page, scope, mode, counterSale:{...counterSale}, linkedSale:{...linkedSale}, inventory:structuredClone(inventory),
+      kind, page, scope, mode, counterSale:structuredClone(counterSale), linkedSale:structuredClone(linkedSale), inventory:structuredClone(inventory),
       siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden,
     };
     const confirmed = {...before.tools, ...changes};
@@ -1209,11 +1246,16 @@
     byId('prefill').hidden = true;
     labStart.hidden = true;
     siteAdded = false;
-    if (selections.site?.includes('agenda') && selections.ia?.includes('agenda')) mode = calendar;
+    const demo = ['refund','refund-split','split'].includes(saleExample) &&
+      selections.sistema?.includes('pedidos') && selections.sistema.includes('caixa');
+    if (demo) {
+      counterSale = newSale(saleExample);
+      mode = individual;
+    } else if (selections.site?.includes('agenda') && selections.ia?.includes('agenda')) mode = calendar;
     else if (selections.sistema?.includes('estoque') &&
         (selections.site?.includes('catalogo') || selections.automacao?.includes('reposicao') ||
           (selections.ia?.includes('respostas') && !(selections.sistema.includes('pedidos') && selections.ia.includes('aprovacao'))))) mode = stock;
-    setScope(included, keys[0]);
+    setScope(included, demo ? 'sistema' : keys[0]);
     show(0);
     return () => {
       models.clear();
