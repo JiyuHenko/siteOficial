@@ -136,8 +136,12 @@
     } else if (sector === 'comercio' && ['vendas','atrair'].includes(priority)) {
       solution = ['Comércio e varejo', '/tecnologia-para-comercio'];
     }
+    // O exemplo de estoque só se aplica a pedidos no varejo, não a contas a receber.
+    let simulacao = null;
+    if (priority === 'agenda') simulacao = 'agenda';
+    if (priority === 'vendas' && sector === 'comercio' && pain === 'pedidos') simulacao = 'pedidos';
     return {
-      setor: sector, canal: channel, prioridade: priority,
+      setor: sector, canal: channel, prioridade: priority, simulacao,
       area: questions[0].options[sector], foco: questions[4].options[priority],
       plan, solution, action, example, demo,
     };

@@ -72,6 +72,7 @@
     let answer = '';
     const draft = scenario()?.[4] || 'Sim! Aos sábados, a retirada é das 9h às 12h.';
     function start() {
+      document.body.removeAttribute('data-jade-draft');
       answer = '';
       screen(
         question +
@@ -94,6 +95,8 @@
         action('answer', 'Responder', true) + action('cancel', 'Cancelar'),
         { answer: () => finish(field.value.trim(), 'Resposta manual'), cancel: start },
       );
+      // A vitrine retém a edição mesmo ao trocar de produto ou fechar o diálogo.
+      document.body.setAttribute('data-jade-draft', '');
       const field = find('text');
       field.value = answer;
       const sync = () => {
@@ -617,6 +620,7 @@
     ] : original;
     cards.forEach((card,i) => { card.textContent = texts[i]; });
     demos.clear();
+    document.body.removeAttribute('data-jade-draft');
     if (selected) {
       if (tester.open) showDemo(+tester.dataset.product, $('#quick-sim'));
       else showDemo(selected, heroSim);

@@ -17,7 +17,7 @@ async function test(width, manual) {
   });
   page.setDefaultTimeout(6000);
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/*', route => {
+  await page.context().route('**/*', route => {
     const request = route.request();
     const {origin:host, pathname} = new URL(request.url());
     if (request.method() !== 'GET' || /wa\.me|whatsapp\.com|TesteLocal/.test(request.url())) {
@@ -79,6 +79,74 @@ async function test(width, manual) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   const storage = await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer]));
   assert.doesNotMatch(storage, /TesteLocal|Já uso um CRM/);
+
+  // O guia oferece a prévia junto com o Labs. Na revisão, o pedido fica na aba atual.
+  const activate = selector => mobile ? find(selector).tap() : find(selector).press('Enter');
+  const guide = 'dialog.cm-jade[open] .jg-actions';
+  const simulations = [
+    ['pedidos', 'aviso-estoque', '/labs#pedido', '.pv-stock'],
+    ['agenda', 'agenda-compartilhada', '/labs-agenda#agenda', '.pv-calendar'],
+  ];
+  async function openGuide(section, topic) {
+    if (mobile) await click('.studio-menu');
+    await activate('#studio-nav [data-abrir-jade]');
+    await activate(guide + ' [data-step=' + section + ']');
+    if (topic) await activate(guide + ' [data-step=' + topic + ']');
+  }
+  const guideClicks = () => page.evaluate(() => window.dataLayer
+    .filter(item => item.event === 'cm_jornada_clique' && item.cm_origem === 'guia')
+    .map(item => item.cm_destino));
+  for (const [topic, hash, lab, panel] of simulations) {
+    const url = '/monte-seu-projeto#' + hash;
+    const demo = guide + ' a[data-jornada-link=configurador][href="' + url + '"]';
+    await page.goto(origin + '/tecnologia-para-comercio');
+    await openGuide('atender', topic);
+    assert.ok(await find(guide + ' a[data-jornada-link=labs][href="' + lab + '"]').isVisible());
+    await activate(demo);
+    await find(panel).waitFor();
+    assert.equal(page.url(), origin + url);
+    await click('#choose-order');
+    await click('#review-build');
+    await message.fill('TesteLocal');
+    await openGuide('organizar', topic);
+    assert.equal(await find(demo).getAttribute('target'), '_blank');
+    assert.match(await find(demo).getAttribute('rel'), /\bnoopener\b/);
+    const [preview] = await Promise.all([page.waitForEvent('popup'), activate(demo)]);
+    await preview.locator(panel).waitFor({timeout:6000});
+    assert.equal(preview.url(), origin + url);
+    assert.ok(await preview.evaluate(() => window.opener === null && !document.body.textContent.includes('TesteLocal')));
+    await preview.close();
+    await page.bringToFront();
+    await activate(guide + ' a[href="/monte-seu-projeto#montar"]');
+    await find('#montar:focus').waitFor();
+    assert.deepEqual(await guideClicks(), ['configurador']);
+    assert.equal(page.url(), origin + url);
+    assert.equal(await find('dialog.cm-jade[open]').count(), 0);
+    assert.ok(await message.isVisible());
+    assert.equal(await message.inputValue(), 'TesteLocal');
+  }
+  // O diagnóstico só orienta o guia por adesão. Fechar contas não implica vender peças.
+  await page.goto(origin + '/tecnologia-para-comercio');
+  for (const [sector, task, goal, hash] of [
+    ['comercio', 'pedidos', 'aberto', 'aviso-estoque'],
+    ['comercio', 'contas', 'vendas', null],
+    ['servicos', 'pedidos', 'vendas', null],
+    ['comercio', 'pedidos', 'atrair', null],
+    ['saude', 'agenda', 'aberto', 'agenda-compartilhada'],
+  ]) {
+    await page.evaluate(([s, t, g]) => window.CMJornada.salvar([[s], ['whats'], [t], ['nenhuma'], [g]]), [sector, task, goal]);
+    await openGuide('perfil');
+    const card = find(guide + ' .jg-example');
+    if (hash) assert.equal(await card.getAttribute('href'), '/monte-seu-projeto#' + hash);
+    else assert.equal(await card.count(), 0);
+    await activate('.jg-close');
+  }
+  await page.evaluate(() => window.CMJornada.esquecer());
+  await openGuide('organizar');
+  await activate('.jg-back');
+  assert.equal(await find(guide + ' [data-step=perfil]').count(), 0);
+  await activate('.jg-close');
+
   async function installments() {
     const cents = async selector => parseInt((await find(selector).innerText()).replace(/\D/g, ''), 10);
     const receipt = async (phase, stock, cash, due) => {
@@ -746,7 +814,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, Labs, diagnóstico, pedidos, parcelas, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {
