@@ -501,6 +501,52 @@ async function test(width, manual) {
     assert.equal(await find('#jp-text').inputValue(), draft);
     await click('#jp-close');
     assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
+
+    // A comparação acompanha as escolhas sem alterar o projeto antes de aplicar.
+    const diff = find('#jp-diff');
+    const changes = async key => (await find('#jp-diff-list [data-change=' + key + ']').allTextContents()).join(' ');
+    const toggle = id => click('#jp-options label:has([value=' + id + '])');
+    const chosen = () => find('#features input:checked').evaluateAll(inputs => inputs.map(i => i.value).sort());
+    async function compare(hash, example) {
+      await page.goto('about:blank');
+      await load(hash);
+      await click('.jp-line .jp-open');
+      assert.equal(await diff.isVisible(), false);
+      await sample(example);
+      await click('#jp-suggest');
+      if (!await diff.evaluate(el => el.open)) await activate('#jp-diff > summary');
+      assert.ok(await find('#jp-diff-list').isVisible());
+    }
+    await compare('sistema', '#jp-refund');
+    assert.match(await changes('remove'), /Relatórios/i);
+    assert.doesNotMatch(await changes('remove'), /pedidos|estoque|caixa/i);
+    await activate('#jp-diff [aria-label="Manter Relatórios"]');
+    assert.ok(await find('#jp-diff summary:focus').isVisible());
+    assert.ok(await find('#jp-options input[value=relatorios]').isChecked());
+    assert.equal(await changes('remove'), '');
+    assert.match(await changes('keep'), /Relatórios/i);
+    for (const id of ['pedidos','estoque','caixa','relatorios']) await toggle(id);
+    assert.equal(await diff.isVisible(), false);
+    await click('#jp-revise');
+    await find('#jp-text').fill('No sistema, estoque na primeira entrega, caixa só depois.');
+    await click('#jp-suggest');
+    await click('#jp-plan');
+    assert.match(await changes('move'), /Caixa/i);
+    await find('#jp-options select[data-id=caixa]').selectOption('first');
+    assert.equal(await changes('move'), '');
+    assert.match(await changes('keep'), /Caixa/i);
+
+    await compare('labs-parcelas', '#jp-shop');
+    assert.match(await changes('keep'), /Atendimento com IA/i);
+    assert.match(await changes('add'), /Relatórios/i);
+    assert.match(await changes('remove'), /Controle de pedidos/i);
+    assert.deepEqual(await chosen(), ['caixa','estoque','pedidos']);
+    await click('#jp-apply');
+    assert.deepEqual(await chosen(), ['caixa','estoque','relatorios']);
+    assert.ok(await find('#kind label:has([value=ia])').isVisible());
+    await click('#jp-undo');
+    assert.deepEqual(await chosen(), ['caixa','estoque','pedidos']);
+    assert.ok(await find('.pv-linked').isVisible());
   }
   await page.goto(origin + '/tecnologia-para-comercio');
   const faq = '.sv-options details:has(a[href="/monte-seu-projeto#catalogo-estoque"])';

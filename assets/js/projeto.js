@@ -1211,6 +1211,38 @@
     return model.later.has(id) ? 'later' : 'first';
   }
 
+  // Comparar e aplicar usam o mesmo plano. As prévias visitadas podem guardar
+  // prioridades, mas só as funções do pedido atual entram na comparação.
+  function suggestionPlan(selections, phases) {
+    const keys = Object.keys(selections);
+    const included = combined() ? [...new Set([...scope, ...keys])] : keys;
+    const updates = new Map();
+    for (const key of keys) {
+      const chosen = new Set(selections[key]);
+      const later = new Set(selections[key].filter(id =>
+        (phases?.[key][id] ?? currentPhase(key, id)) === 'later'));
+      updates.set(key, {chosen, later});
+    }
+    return {included, updates};
+  }
+
+  function compareSuggestion(selections, phases) {
+    const {included, updates} = suggestionPlan(selections, phases);
+    const result = {add:[], remove:[], move:[], keep:[]};
+    for (const [key, project] of Object.entries(kinds)) {
+      const next = updates.get(key) || models.get(key);
+      for (const [id, [label]] of Object.entries(project.features)) {
+        const from = has(key, id) ? currentPhase(key, id) : null;
+        const to = included.includes(key) && next.chosen.has(id) ?
+          (next.later.has(id) ? 'later' : 'first') : null;
+        if (!from && !to) continue;
+        const type = !from ? 'add' : !to ? 'remove' : from !== to ? 'move' : 'keep';
+        result[type].push({key, id, label, from, to});
+      }
+    }
+    return result;
+  }
+
   // A revisão só modifica a seleção ao confirmar. Guarde os modelos anteriores
   // para restaurar as prioridades de todas as soluções ao desfazer.
   const assistant = window.CMJadeProjeto?.(kinds, (selections, phases, changes, goalEdits, saleExample) => {
@@ -1228,7 +1260,7 @@
     for (const [key, role] of Object.entries(changes)) {
       if (role === 'ignore') delete confirmed[key];
     }
-    const included = combined() ? [...new Set([...scope, ...keys])] : keys;
+    const {included, updates} = suggestionPlan(selections, phases);
     goals = {...before.goals};
     for (const key of Object.keys(integrations)) {
       if (confirmed[key] !== 'connect') delete goals[key];
@@ -1237,12 +1269,7 @@
       }
     }
     setTools(confirmed);
-    for (const key of keys) {
-      const chosen = new Set(selections[key]);
-      const later = new Set(selections[key].filter(id =>
-        (phases?.[key][id] ?? currentPhase(key, id)) === 'later'));
-      models.set(key, {chosen, later});
-    }
+    for (const [key, model] of updates) models.set(key, model);
     byId('prefill').hidden = true;
     labStart.hidden = true;
     siteAdded = false;
@@ -1274,7 +1301,7 @@
       setScope(before.scope, before.kind);
       show(before.page);
     };
-  }, () => combined() ? scope : [], currentPhase, tools);
+  }, () => combined() ? scope : [], currentPhase, tools, compareSuggestion);
 
   byId('build-steps').hidden = false;
   initialize();

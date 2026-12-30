@@ -84,6 +84,23 @@ html:has(#jade[open]) { overflow:hidden }
 #jp-options .jp-goal button::after { content:'+'; font-size:18px }
 #jp-status { color:var(--mint); font-size:14px; margin:16px 0 0 }
 #jp-status.jp-warning { color:#ffdaa7 }
+#jp-diff { margin-top:14px; border:1px solid #9aead93d; border-radius:14px; background:#9aead908 }
+#jp-diff summary { padding:11px 44px 11px 14px; position:relative; cursor:pointer; list-style:none; font-size:15px; font-weight:660 }
+#jp-diff summary::-webkit-details-marker { display:none }
+#jp-diff summary::after { content:'+'; position:absolute; top:50%; right:16px; transform:translateY(-50%); font-size:21px; color:var(--mint) }
+#jp-diff[open] summary::after { content:'−' }
+#jp-diff summary:hover,#jp-diff[open] summary { color:var(--mint) }
+#jp-counts { margin-top:3px; font-size:14px; font-weight:540; color:#c3d8d3 }
+#jp-diff-list { margin:0 14px }
+#jp-diff-list>div { padding:12px 0; border-top:1px solid #9aead928; font-size:14px }
+#jp-diff-list strong { color:var(--mint); font-weight:680 }
+#jp-diff-list [data-change=remove] strong { color:#ffca9e }
+#jp-diff-list [data-change=move] strong { color:#d5c6ff }
+#jp-diff-list [data-change=keep] strong { color:#bfd2ce }
+#jp-diff-list p { font-size:14px; line-height:1.5; margin:6px 0 0 }
+#jp-diff-list b { font-size:13px; font-weight:640; color:#f4fcfa; display:block }
+#jp-diff-list p span { display:flex; align-items:center; justify-content:space-between; gap:10px }
+#jp-diff-list button { min-height:44px; padding-inline:6px; color:var(--mint); font-size:14px; font-weight:650; text-decoration:underline; text-underline-offset:4px }
 #jade :focus-visible:not(h3) { outline:2px solid var(--mint); outline-offset:3px }
 @media(max-width:730px) {
   .jp-line { flex-direction:column; align-items:start }
