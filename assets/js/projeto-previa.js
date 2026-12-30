@@ -153,9 +153,33 @@
         azul:{label:'Azul', image:'/assets/img/projeto-anel-azul.webp'},
       };
       const sizes = ['16','18'];
-      function item(size = inventory.size) {
-        const id = inventory.color + '-' + size;
+      function item(size = inventory.size, color = inventory.color) {
+        const id = color + '-' + size;
         return inventory.items[id] ??= {};
+      }
+
+      // Consulte o saldo no ato de mostrar e de abrir a sugestão.
+      function alternative() {
+        if (!jade || !item().held) return;
+        return Object.keys(colors).find(color => color !== inventory.color && !item(inventory.size, color).held);
+      }
+
+      function offer(color) {
+        return `<button type="button" data-pv="alternative">
+          <img src="${colors[color].image}" width="52" height="40" alt="">
+          Ver o ${color}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>`;
+      }
+
+      function backToOriginal() {
+        const {origin, size} = inventory;
+        if (!origin || !jade) return '';
+        const waiting = item(size, origin).notice === 'waiting';
+        return `<div class="pv-compare">
+          <button type="button" data-pv="return">${icon('reset')} Voltar ao ${origin}</button>
+          ${waiting ? `<span>${icon('bell')} Aviso do ${origin} mantido</span>` : ''}
+        </div>`;
       }
 
       function options() {
@@ -201,19 +225,25 @@
         const selection = colors[color].label + ' · Aro ' + size;
         const waiting = notice === 'waiting';
         const draft = notice === 'draft' || notice === 'approved';
-        const answer = held ? `O anel ${description} está reservado. Posso mostrar outras opções?` :
-          `Temos um anel ${description} disponível. Quer que eu separe para você?`;
+        const other = alternative();
+        let answer = `Temos um anel ${description} disponível. Quer que eu separe para você?`;
+        if (held) {
+          answer = `O anel ${description} está reservado. ` + (other ?
+            `Tenho o ${other} no mesmo tamanho. Quer ver?` :
+            'Não há outra cor nesse aro. Posso avisar quando ele voltar.');
+        }
         const state = !review ? 'Resposta automática' : approved ? 'Aprovada' :
-          changed ? 'Saldo mudou · Revisar' : 'Em revisão';
+          changed ? 'Estoque mudou · Revisar' : 'Em revisão';
         let note = jade ? 'Reserve a última peça e veja a resposta da Jade mudar.' :
           automated ? 'Reserve a última peça para testar o aviso de reposição.' :
           'Reserve a última peça no sistema e veja o que muda no site.';
         const showBlock = blocked && key !== 'notify' && key !== 'unnotify';
         if (showBlock) note = waiting ? 'Segunda reserva bloqueada. O aviso continua pendente.' :
-          'Segunda reserva bloqueada. Escolha outra cor ou outro aro.';
+          'Segunda reserva bloqueada. Esta peça já está reservada.';
         else if (waiting) note = 'Cancele a reserva da loja para liberar o anel e ver o aviso.';
+        else if (held && other) note = 'Veja o que acontece se outra pessoa tentar reservar esta peça.';
         else if (held) note = canNotify ? 'Peça um aviso e depois cancele a reserva da loja.' :
-          'Essa opção está reservada. Experimente outra cor ou outro aro.';
+          'Essa opção está reservada. Cancele a reserva para liberar a peça.';
         else if (draft) note = 'A peça voltou ao estoque. Uma pessoa pediu o aviso.';
         else if (key === 'release') note = canNotify ? 'Peça disponível de novo. Ninguém pediu um aviso.' :
           'Reserva cancelada. A peça já está disponível de novo no site.';
@@ -226,7 +256,19 @@
             </div>
           </div>
           ${options()}
+          ${backToOriginal()}
           ${held && canNotify ? notifyControl(waiting) : ''}
+          ${draft ? restockMessage(notice === 'approved', description) : jade ? `<div class="pv-stock-jade" data-approved="${approved}">
+            <q>Ainda tem esse anel?</q>
+            <strong>${icon('jade')} Jade <span>${state}</span></strong>
+            <p>${answer}</p>
+            ${other || review ? `<div class="pv-reply-actions">
+              ${other ? offer(other) : ''}
+              ${review ? `<button type="button" data-pv="approve" aria-disabled="${approved}">
+                ${icon('ok')}${approved ? 'Resposta aprovada' : 'Aprovar resposta'}
+              </button>` : ''}
+            </div>` : ''}
+          </div>` : ''}
           <div class="pv-stock-head">${icon('box')} Estoque da loja <span>${selection}</span></div>
           <dl>
             <div><dt>Na loja</dt><dd>1</dd></div>
@@ -238,23 +280,26 @@
             ${held ? action('Cancelar reserva', 'reset', 'release') : action('Reservar a última peça', 'box', 'reserve')}
             ${held ? '<button type="button" data-pv="retry"' + (blocked ? ' aria-disabled="true"' : '') + '>' +
               (blocked ? 'Reserva bloqueada' : 'Tentar outra reserva') + '</button>' : ''}
-          </div>
-          ${draft ? restockMessage(notice === 'approved', description) : jade ? `<div class="pv-stock-jade" data-approved="${approved}">
-            <q>Ainda tem esse anel?</q>
-            <strong>${icon('jade')} Jade <span>${state}</span></strong>
-            <p>${answer}</p>
-            ${review ? '<button type="button" data-pv="approve" aria-disabled="' + approved + '">' +
-              icon('ok') + (approved ? 'Resposta aprovada' : 'Aprovar resposta') + '</button>' : ''}
-          </div>` : ''}`);
+          </div>`);
         if (!key) return;
-        if (key === 'color' || key === 'size') {
-          const choice = deck.querySelector('[data-' + key + '][aria-pressed=true]');
+        const compare = key === 'alternative' || key === 'return';
+        if (compare || key === 'color' || key === 'size') {
+          const axis = compare ? 'color' : key;
+          const choice = deck.querySelector('[data-' + axis + '][aria-pressed=true]');
           choice.focus({preventScroll:true});
-          choice.scrollIntoView({block:'nearest'});
+          if (compare) {
+            // Mantenha a foto e os controles juntos, sem deslocar a página
+            // se a comparação já estiver visível.
+            const cover = deck.querySelector('.pv-cover');
+            if (cover.getBoundingClientRect().top < 0 || choice.getBoundingClientRect().bottom > innerHeight) {
+              deck.closest('.window').scrollIntoView({block:'start'});
+            }
+          } else choice.scrollIntoView({block:'nearest'});
           const availability = held ? 'Reservado.' : 'Última unidade disponível.';
           const message = waiting ? 'Aviso solicitado.' : draft ?
             (notice === 'approved' ? 'Aviso aprovado.' : 'Aviso para revisão.') : '';
-          status.textContent = selection + '. ' + availability + ' ' + message;
+          const originalNotice = deck.querySelector('.pv-compare span')?.textContent || '';
+          status.textContent = [selection + '.', availability, message, originalNotice, other ? answer : ''].filter(Boolean).join(' ');
           return;
         }
         deck.classList.toggle('pv-just-held', key === 'reserve');
@@ -264,7 +309,9 @@
         };
         const button = deck.querySelector('[data-pv="' + (next[key] || key) + '"]');
         button.focus({preventScroll:true});
-        (draft ? deck.querySelector('.pv-restock') : button).scrollIntoView({block:'nearest'});
+        const focusArea = draft ? deck.querySelector('.pv-restock') :
+          key === 'reserve' && canNotify ? deck.querySelector('.pv-notify') : button;
+        focusArea.scrollIntoView({block:'nearest'});
         const feedback = {
           approve:'Resposta aprovada na simulação.',
           notify:'Aviso solicitado. Cancele a reserva da loja para simular a volta da peça.',
@@ -280,8 +327,21 @@
         const button = event.target.closest('button');
         if (!button || button.getAttribute('aria-disabled') === 'true') return;
         const {color, size, pv:key} = button.dataset;
+        if (key === 'alternative') {
+          const other = alternative();
+          if (!other) return;
+          inventory.origin = inventory.color;
+          inventory.color = other;
+          return render(key);
+        }
+        if (key === 'return' && inventory.origin) {
+          inventory.color = inventory.origin;
+          delete inventory.origin;
+          return render(key);
+        }
         if (color || size) {
           if (button.getAttribute('aria-pressed') === 'true') return;
+          delete inventory.origin;
           if (color && Object.hasOwn(colors, color)) inventory.color = color;
           if (sizes.includes(size)) inventory.size = size;
           return render(color ? 'color' : 'size');
@@ -290,8 +350,15 @@
         if (key === 'reserve' || key === 'release') {
           current.held = key === 'reserve';
           current.blocked = false;
-          current.approved = false;
-          current.changed = true;
+          // Uma resposta sobre uma peça reservada também depende da outra
+          // cor no mesmo aro. A mudança não invalida avisos de reposição.
+          for (const color of Object.keys(colors)) {
+            const related = item(inventory.size, color);
+            if (related === current || related.held) {
+              related.approved = false;
+              related.changed = true;
+            }
+          }
           // Uma nova reserva invalida o aviso, mesmo depois da aprovação.
           current.notice = key === 'release' && current.notice === 'waiting' ? 'draft' : null;
         }

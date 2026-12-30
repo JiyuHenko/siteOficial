@@ -15,6 +15,7 @@
     'Quero que o site e a Jade usem a mesma agenda.',
     'Quero integrar o catálogo do site ao estoque por cor e tamanho.',
     'Quero avisar quem pediu quando o tamanho escolhido voltar ao estoque.',
+    'Quero que a Jade consulte o estoque e sugira outra cor no mesmo tamanho.',
   ];
 
   // Apenas a prioridade escolhida na aba orienta a pergunta. Cada resposta
