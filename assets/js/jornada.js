@@ -139,6 +139,7 @@
     // O exemplo de estoque só se aplica a pedidos no varejo, não a contas a receber.
     let simulacao = null;
     if (priority === 'agenda') simulacao = 'agenda';
+    if (priority === 'vendas' && pain === 'contas') simulacao = 'contas';
     if (priority === 'vendas' && sector === 'comercio' && pain === 'pedidos') simulacao = 'pedidos';
     return {
       setor: sector, canal: channel, prioridade: priority, simulacao,

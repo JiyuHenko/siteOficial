@@ -38,7 +38,10 @@
     const labAgenda = !manualTopic && (location.hash === '#agenda' ||
       (!location.hash && profile?.prioridade === 'agenda'));
     let generic = 'Olá, Custom Mind! ' + option.value;
-    if (labOrder) {
+    if (!manualTopic && location.hash === '#parcelas') {
+      generic = 'Olá, Custom Mind! Quero organizar as vendas parceladas e acompanhar o que já recebi, o que está em aberto e os estornos.';
+      prompt.textContent = 'Como você confere as parcelas hoje? Conte o que acontece quando um pagamento atrasa ou uma compra é devolvida.';
+    } else if (labOrder) {
       generic = 'Olá, Custom Mind! Testei a simulação do Labs e quero conectar o atendimento, as reservas e o caixa do meu negócio.';
       prompt.textContent = 'Como um pedido chega à sua equipe? Conte como vocês reservam os produtos e conferem o pagamento.';
     } else if (labAgenda) {
@@ -72,7 +75,7 @@
   function fromLink() {
     const topic = location.hash.slice(1);
     const profile = window.CMJornada?.perfil();
-    const slug = topic === 'pedido' ? 'loja-inteligente' : topic;
+    const slug = ['pedido', 'parcelas'].includes(topic) ? 'loja-inteligente' : topic;
     const priority = { atrair:0, vendas:1, integrar:2, agenda:2, atender:3 };
     let option = topics.querySelector('input:default');
     if (topic === 'agenda') option = topics.querySelectorAll('input')[priority.agenda];

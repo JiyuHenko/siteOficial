@@ -51,19 +51,26 @@
     },
     organizar: {
       title: 'Onde está o retrabalho?',
-      options: [['Vendas, estoque e caixa', 'pedidos'], ['Confirmações e remarcações', 'agenda'], ['Copiar dados entre sistemas', 'integrar']],
+      options: [['Pedidos e estoque', 'pedidos'], ['Fechar as contas', 'contas'], ['Confirmações e remarcações', 'agenda'], ['Copiar dados entre sistemas', 'integrar']],
     },
     pedidos: {
       title: 'E se a última peça já estiver reservada?',
       text: 'A cliente quer o anel violeta no aro 16. Veja a Jade sugerir o azul no mesmo aro e peça um aviso para quando o violeta voltar.',
-      example: {label:'Testar o aviso de estoque', hash:'aviso-estoque', image:'/assets/img/clients/leopoldina/anel-ametista.webp'},
+      example: {label:'Testar o aviso de estoque', url:'/monte-seu-projeto#aviso-estoque', image:'/assets/img/clients/leopoldina/anel-ametista.webp'},
       options: [['Do pedido ao caixa · Labs', '/labs#pedido'], ['Testar a Loja Inteligente', '/products/loja-inteligente#produto']],
       contact: '#loja-inteligente',
+    },
+    contas: {
+      title: 'Quanto entrou no caixa?',
+      text: 'Luísa vai pagar R$ 160 em duas vezes. Receba a entrada e veja quanto falta receber.',
+      example: {label:'Simular no Labs', url:'/labs#parcelas'},
+      options: [['Conhecer a Loja Inteligente', '/products/loja-inteligente']],
+      contact: '#parcelas',
     },
     agenda: {
       title: 'Dá para trocar de horário?',
       text: 'Escolha 11h30 no site e confira a resposta da Jade. A reserva das 9h continua valendo até você confirmar a troca.',
-      example: {label:'Simular uma remarcação', hash:'agenda-compartilhada'},
+      example: {label:'Simular uma remarcação', url:'/monte-seu-projeto#agenda-compartilhada'},
       options: [['Testar a lista de espera · Labs', '/labs-agenda#agenda'], ['Explorar automações', '/automacao']],
       contact: '#agenda',
     },
@@ -113,6 +120,18 @@
       </div>
       <h2 tabindex="-1" autofocus></h2>
       <p class="jg-answer"></p>
+      <section class="jg-sale" hidden aria-label="Venda simulada em duas parcelas">
+        <div class="jg-ticket">
+          <div class="jg-total"><span>Venda simulada</span><strong>2 × R$ 80</strong></div>
+          <div class="jg-parts"><span></span><span></span></div>
+          <dl id="jg-balance">
+            <div><dt>No caixa</dt><dd></dd></div>
+            <div><dt>A receber</dt><dd></dd></div>
+          </dl>
+        </div>
+        <p class="jg-result" tabindex="-1" aria-describedby="jg-balance"></p>
+        <div class="jg-choices"></div>
+      </section>
       <div class="jg-actions"></div>
       <div class="jg-bottom"></div>
       <p id="cm-jade-local">Respostas guiadas no navegador, sem atendimento ao vivo.</p>
@@ -121,6 +140,9 @@
   const find = selector => dialog.querySelector(selector);
   const title = find('h2');
   const answer = find('.jg-answer');
+  const sale = find('.jg-sale');
+  const result = find('.jg-result');
+  const choices = find('.jg-choices');
   const actions = find('.jg-actions');
   const bottom = find('.jg-bottom');
   const trail = [];
@@ -139,6 +161,15 @@
     if (url === '/diagnostico') return 'resultado';
     return 'servico';
   }
+  function preserveDraft(link) {
+    if (!builder && !document.querySelector('main.labs, form.reach-compose, #plano-contato, .workbench textarea, [data-jade-draft]')) return;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const notice = document.createElement('small');
+    notice.textContent = 'Abre em nova aba';
+    return notice;
+  }
+
   function option(label, go) {
     const link = go.startsWith('/');
     const element = document.createElement(link ? 'a' : 'button');
@@ -150,21 +181,67 @@
       element.dataset.step = go;
     }
     element.textContent = label;
+    if (go === '/monte-seu-projeto#labs-parcelas' || go === '/contato#parcelas') {
+      const notice = preserveDraft(element);
+      if (notice) {
+        const copy = document.createElement('span');
+        copy.append(label, notice);
+        element.replaceChildren(copy);
+      }
+    }
     return element;
   }
 
-  function exampleLink({label, hash, image}) {
-    const link = option(label, '/monte-seu-projeto#' + hash);
+  // Uma venda fictícia, sem saldo anterior. Só ações do visitante mudam as parcelas.
+  const restart = ['Recomeçar', 'start'];
+  const afterPayment = [['Devolver e estornar R$ 160', 'refunded'], restart];
+  const refund = ['Devolver e estornar a entrada', 'returned'];
+  const saleSteps = {
+    start: {paid:0, parts:['Na retirada','Em 30 dias'], actions:[['Receber entrada de R$ 80', 'partial']]},
+    partial: {paid:1, parts:['Recebida','A vencer'], text:'Você recebeu a entrada. A segunda parcela vence em 30 dias.',
+      actions:[['Receber R$ 80', 'paid'], ['Simular atraso', 'late'], refund]},
+    late: {paid:1, parts:['Recebida','Em atraso'], text:'O prazo de 30 dias passou. Os R$ 80 em aberto continuam sem juros neste exemplo.',
+      actions:[['Receber R$ 80', 'paidLate'], refund]},
+    paid: {paid:2, parts:['Recebida','Recebida'], text:'Luísa pagou as duas parcelas. A venda está quitada.', actions:afterPayment},
+    paidLate: {paid:2, parts:['Recebida','Recebida'], text:'Luísa pagou a segunda parcela em atraso. A venda está quitada.', actions:afterPayment},
+    returned: {paid:0, void:true, parts:['Estornada','Cancelada'], text:'Você devolveu R$ 80 e cancelou a parcela que ainda estava em aberto.', actions:[restart]},
+    refunded: {paid:0, void:true, parts:['Estornada','Estornada'], text:'Você devolveu os R$ 160 das duas parcelas. O saldo da venda voltou a zero.', actions:[restart]},
+  };
+  function showSale(phase, focus = false) {
+    const step = saleSteps[phase];
+    const installment = 80;
+    const cash = installment * step.paid;
+    const due = step.void ? 0 : installment * (2 - step.paid);
+    const [received, remaining] = sale.querySelectorAll('dd');
+    sale.dataset.phase = phase;
+    sale.querySelectorAll('.jg-parts span').forEach((part, i) => {
+      part.textContent = (i + 1) + 'ª · ' + step.parts[i];
+    });
+    received.textContent = 'R$ ' + cash;
+    remaining.textContent = 'R$ ' + due;
+    answer.hidden = phase !== 'start';
+    result.hidden = !step.text;
+    result.textContent = step.text || '';
+    choices.replaceChildren();
+    for (const [label, next] of step.actions) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.sale = next;
+      button.textContent = label;
+      choices.append(button);
+    }
+    if (focus) {
+      if (step.text) result.focus();
+      else title.focus();
+    }
+  }
+
+  function exampleLink({label, url, image}) {
+    const link = option(label, url);
     link.className = 'jg-example';
     const copy = document.createElement('span');
-    const note = document.createElement('small');
-    note.textContent = 'Simulação';
-    // A prévia começa ao carregar a página. Não descarte um projeto ou texto em edição.
-    if (builder || document.querySelector('form.reach-compose, #plano-contato, .workbench textarea, [data-jade-draft]')) {
-      link.target = '_blank';
-      link.rel = 'noopener';
-      note.textContent = 'Abre em nova aba';
-    }
+    const note = preserveDraft(link) || document.createElement('small');
+    if (!note.textContent) note.textContent = url === '/labs#parcelas' ? 'Outros valores e cenários' : 'Simulação';
     copy.append(note, label);
     const visual = document.createElement('span');
     visual.className = 'jg-preview';
@@ -174,6 +251,9 @@
       ring.alt = '';
       ring.src = image;
       visual.append(ring);
+    } else if (url === '/labs#parcelas') {
+      visual.classList.add('jg-split');
+      visual.textContent = '2×';
     } else {
       visual.innerHTML = '<span>MAI</span>12';
     }
@@ -196,6 +276,8 @@
     title.textContent = topic.title;
     answer.hidden = !topic.text;
     answer.textContent = topic.text || '';
+    sale.hidden = (key === 'perfil' ? profile.simulacao : key) !== 'contas';
+    if (!sale.hidden) showSale(sale.dataset.phase || 'start');
     actions.replaceChildren();
     if (topic.example) {
       actions.append(exampleLink(topic.example));
@@ -211,7 +293,7 @@
           actions.append(option('Voltar ao meu projeto', resume));
           continue;
         }
-        const from = { site:'site', pedidos:'sistema', integrar:'automacao', duvidas:'ia', agenda:'agenda' }[previous];
+        const from = { site:'site', pedidos:'sistema', contas:'labs-parcelas', integrar:'automacao', duvidas:'ia', agenda:'agenda' }[previous];
         if (from) {
           actions.append(option(label, go + '#' + from));
           continue;
@@ -231,6 +313,7 @@
       if (!dialog.isConnected) document.body.append(dialog);
       opener = button;
       profile = window.CMJornada?.perfil();
+      delete sale.dataset.phase;
       trail.length = 0;
       render();
       dialog.showModal();
@@ -258,6 +341,7 @@
     }
     const button = event.target.closest('button');
     if (button?.classList.contains('jg-close') || event.target === dialog) dialog.close();
+    else if (button?.dataset.sale) showSale(button.dataset.sale, true);
     else if (button) {
       if (button.classList.contains('jg-home')) trail.length = 0;
       else if (button.classList.contains('jg-back')) trail.pop();
