@@ -25,7 +25,7 @@ async function test(width, manual) {
       return route.abort();
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
-    const html = ['/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio',
+    const html = ['/contato', '/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio',
       '/products/jade', '/portfolio/joias-leopoldina', '/portfolio/fernanda-lemos'].includes(pathname);
     if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
     const file = pathname.slice(1) + (html ? '.html' : '');
@@ -96,17 +96,8 @@ async function test(width, manual) {
   const guideClicks = () => page.evaluate(() => window.dataLayer
     .filter(item => item.event === 'cm_jornada_clique' && item.cm_origem === 'guia')
     .map(item => item.cm_destino));
-  for (const [topic, hash, lab, panel] of simulations) {
-    const url = '/monte-seu-projeto#' + hash;
-    const demo = guide + ' a[data-jornada-link=configurador][href="' + url + '"]';
-    await page.goto(origin + '/tecnologia-para-comercio');
-    await openGuide('atender', topic);
-    assert.ok(await find(guide + ' a[data-jornada-link=labs][href="' + lab + '"]').isVisible());
-    await activate(demo);
-    await find(panel).waitFor();
-    assert.equal(page.url(), origin + url);
-    await click('#choose-order');
-    await click('#review-build');
+  async function checkDraft(topic, demo, url, panel, destination) {
+    const original = page.url();
     await message.fill('TesteLocal');
     await openGuide('organizar', topic);
     assert.equal(await find(demo).getAttribute('target'), '_blank');
@@ -119,25 +110,90 @@ async function test(width, manual) {
     await page.bringToFront();
     await activate(guide + ' a[href="/monte-seu-projeto#montar"]');
     await find('#montar:focus').waitFor();
-    assert.deepEqual(await guideClicks(), ['configurador']);
-    assert.equal(page.url(), origin + url);
+    assert.deepEqual(await guideClicks(), [destination]);
+    assert.equal(page.url(), original);
     assert.equal(await find('dialog.cm-jade[open]').count(), 0);
     assert.ok(await message.isVisible());
     assert.equal(await message.inputValue(), 'TesteLocal');
   }
+  const installmentsUrl = '/labs#parcelas';
+  const installmentsDemo = guide + ' .jg-example[data-jornada-link=labs][href="' + installmentsUrl + '"]';
+  const splitDraft = '#order[data-phase=draft] #payment [value=split]:checked';
+  await checkDraft('contas', installmentsDemo, installmentsUrl, splitDraft, 'labs');
+  await page.goto(origin + '/tecnologia-para-comercio');
+  await openGuide('organizar', 'contas');
+  const saleAction = async (next, cash, due) => {
+    await activate('.jg-choices [data-sale=' + next + ']');
+    assert.equal(await find('.jg-sale').getAttribute('data-phase'), next);
+    const values = await find('#jg-balance dd').allTextContents();
+    assert.deepEqual(values.map(text => Number(text.replace(/\D/g, ''))), [cash, due]);
+    assert.ok(await find(next === 'start' ? 'dialog.cm-jade h2:focus' : '.jg-result:focus').isVisible());
+  };
+  await saleAction('partial', 80, 80);
+  await saleAction('late', 80, 80);
+  await activate('.jg-bottom [data-step=orcamento]');
+  assert.ok(await find(guide + ' a[href="/monte-seu-projeto#labs-parcelas"]').isVisible());
+  await activate('.jg-back');
+  await saleAction('returned', 0, 0);
+  assert.match(await find('.jg-parts').innerText(), /Cancelada/);
+  await saleAction('start', 0, 160);
+  await saleAction('partial', 80, 80);
+  await saleAction('late', 80, 80);
+  await saleAction('paidLate', 160, 0);
+  await saleAction('refunded', 0, 0);
+  assert.equal(await find('.jg-parts span:has-text("Estornada")').count(), 2);
+  assert.deepEqual(await guideClicks(), []);
+  await activate(installmentsDemo);
+  await find(splitDraft).waitFor();
+  assert.equal(page.url(), origin + installmentsUrl);
+  await find('#business').selectOption('saude');
+  assert.ok(await find(splitDraft).isVisible());
+  await click('#payment label:has([value=full])');
+  await click('#reset-order');
+  assert.ok(await find(splitDraft).isVisible());
+  await page.goto(origin + '/contato#parcelas');
+  const contact = find('#mensagem');
+  assert.match(await contact.inputValue(), /vendas parceladas/);
+  assert.doesNotMatch(await contact.inputValue(), /R\$|Luísa/);
+  await contact.fill('TesteLocal');
+  await openGuide('organizar', 'contas');
+  await activate('.jg-bottom [data-step=orcamento]');
+  for (const href of ['/monte-seu-projeto#labs-parcelas', '/contato#parcelas']) {
+    const link = find(guide + ' a[href="' + href + '"]');
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.match(await link.innerText(), /nova aba/i);
+  }
+  await activate('.jg-close');
+  await click('.reach-compose label:has([data-product=jade])');
+  assert.equal(await contact.inputValue(), 'TesteLocal');
+  for (const [topic, hash, lab, panel] of simulations) {
+    const url = '/monte-seu-projeto#' + hash;
+    const demo = guide + ' a[data-jornada-link=configurador][href="' + url + '"]';
+    await page.goto(origin + '/tecnologia-para-comercio');
+    await openGuide('atender', topic);
+    assert.ok(await find(guide + ' a[data-jornada-link=labs][href="' + lab + '"]').isVisible());
+    await activate(demo);
+    await find(panel).waitFor();
+    assert.equal(page.url(), origin + url);
+    await click('#choose-order');
+    await click('#review-build');
+    await checkDraft(topic, demo, url, panel, 'configurador');
+  }
   // O diagnóstico só orienta o guia por adesão. Fechar contas não implica vender peças.
   await page.goto(origin + '/tecnologia-para-comercio');
-  for (const [sector, task, goal, hash] of [
-    ['comercio', 'pedidos', 'aberto', 'aviso-estoque'],
-    ['comercio', 'contas', 'vendas', null],
+  for (const [sector, task, goal, url] of [
+    ['comercio', 'pedidos', 'aberto', '/monte-seu-projeto#aviso-estoque'],
+    ['comercio', 'contas', 'vendas', installmentsUrl],
+    ['servicos', 'contas', 'aberto', installmentsUrl],
+    ['comercio', 'contas', 'atrair', null],
     ['servicos', 'pedidos', 'vendas', null],
     ['comercio', 'pedidos', 'atrair', null],
-    ['saude', 'agenda', 'aberto', 'agenda-compartilhada'],
+    ['saude', 'agenda', 'aberto', '/monte-seu-projeto#agenda-compartilhada'],
   ]) {
     await page.evaluate(([s, t, g]) => window.CMJornada.salvar([[s], ['whats'], [t], ['nenhuma'], [g]]), [sector, task, goal]);
     await openGuide('perfil');
     const card = find(guide + ' .jg-example');
-    if (hash) assert.equal(await card.getAttribute('href'), '/monte-seu-projeto#' + hash);
+    if (url) assert.equal(await card.getAttribute('href'), url);
     else assert.equal(await card.count(), 0);
     await activate('.jg-close');
   }
@@ -200,7 +256,7 @@ async function test(width, manual) {
     await click('#proceed');
     const stored = await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer]));
     assert.doesNotMatch(stored, /R\$|Garrafa|Luísa|22,50|262,50|285,00/i);
-    assert.equal(await find('#discuss').getAttribute('href'), order ? '/contato#pedido' : '/contato#agenda');
+    assert.equal(await find('#discuss').getAttribute('href'), '/contato#' + lab);
     await click('#build-from-lab');
     await find('#lab-start').waitFor();
     if (lab === 'pedido') {

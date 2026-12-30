@@ -22,6 +22,8 @@
   };
   let sector = profile();
   let phase, quantity, summary, returnedEarly, wasLate;
+  // Só a entrada define o padrão. Navegar pelas âncoras preserva a venda em andamento.
+  const defaultPayment = location.hash === '#parcelas' ? 'split' : 'full';
   const splitPayment = () => $('payment').querySelector('input:checked').value === 'split';
 
   function installment(row, amount, status, state) {
@@ -179,6 +181,7 @@
     $('build-from-lab').hidden = !summary;
     $('build-from-lab').href = split ? '/monte-seu-projeto#labs-parcelas' : '/monte-seu-projeto#labs-pedido';
     $('discuss').hidden = !summary;
+    $('discuss').href = split ? '/contato#parcelas' : '/contato#pedido';
     if (announce) {
       const update = draft ? reply : summary ? detail : effect;
       $('announce').textContent = update + ' ' + available + (available === 1 ? ' unidade disponível.' : ' unidades disponíveis.')
@@ -190,7 +193,7 @@
     phase = 'draft';
     quantity = 2;
     summary = returnedEarly = wasLate = false;
-    $('payment').querySelector('[value=full]').checked = true;
+    $('payment').querySelector('[value=' + defaultPayment + ']').checked = true;
     render(focus);
     if (focus) {
       $('less').focus({ preventScroll:true });
