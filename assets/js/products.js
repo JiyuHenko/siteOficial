@@ -32,9 +32,15 @@
         hint: 'Ajude a recepção a orientar sobre horários e modalidades de consulta. A equipe confere a agenda antes de confirmar.',
         rule: 'Regra da recepção',
         messages: [
-          ['Luísa · Horário', 'Tem horário para consulta na sexta?', 'A recepção confirma a disponibilidade da agenda.', 'Oi, Luísa! A recepção confirma os horários. Você prefere de manhã ou à tarde?'],
-          ['Caio · Consulta on-line', 'Como faço para entrar na videochamada?', 'O link é enviado depois da confirmação do horário.', 'Oi, Caio! Depois que o horário estiver confirmado, a recepção envia o link da videochamada.'],
-          ['Bia · Remarcação', 'Posso mudar meu horário para amanhã?', 'A equipe verifica a nova data antes de alterar a reserva.', 'Oi, Bia! Vou pedir à recepção que verifique as opções para amanhã. Seu horário atual continua reservado por enquanto.']
+          ['Luísa · Horário', 'Tem horário para consulta na sexta?', 'A recepção confirma a disponibilidade da agenda.', 'Oi, Luísa! A recepção confirma os horários. Você prefere de manhã ou à tarde?',
+            'Confirme o período de preferência antes de oferecer um horário.',
+            'Oi, Luísa! Vou conferir a agenda de sexta. Qual período funciona melhor para você?'],
+          ['Caio · Consulta on-line', 'Como faço para entrar na videochamada?', 'O link é enviado depois da confirmação do horário.', 'Oi, Caio! Depois que o horário estiver confirmado, a recepção envia o link da videochamada.',
+            'Confira se a consulta já foi confirmada antes de orientar sobre o link.',
+            'Oi, Caio! A recepção envia o link após confirmar o horário. Você já recebeu a confirmação da consulta?'],
+          ['Bia · Remarcação', 'Posso mudar meu horário para amanhã?', 'A equipe verifica a nova data antes de alterar a reserva.', 'Oi, Bia! Vou pedir à recepção que verifique as opções para amanhã. Seu horário atual continua reservado por enquanto.',
+            'Verifique a nova data antes de liberar o horário atual.',
+            'Oi, Bia! Qual período seria melhor amanhã? Vou consultar a agenda e manter seu horário atual enquanto isso.']
         ]
       },
       servicos: {
@@ -42,9 +48,15 @@
         hint: 'Confira os horários do salão, ajuste a resposta e assuma a conversa quando o pedido depender da agenda da equipe.',
         rule: 'Regra do salão',
         messages: [
-          ['Luísa · Corte', 'Vocês têm horário para corte no sábado?', 'O salão abre aos sábados das 9h às 14h. A equipe confirma as vagas.', 'Oi, Luísa! Aos sábados, atendemos das 9h às 14h. Qual horário você prefere? A equipe vai conferir a agenda.'],
-          ['Caio · Encaixe', 'Dá para me atender hoje sem agendar?', 'Encaixes dependem da disponibilidade do dia.', 'Oi, Caio! Posso pedir à equipe que verifique um encaixe para hoje. Em qual período você consegue vir?'],
-          ['Bia · Evento', 'Vocês fazem penteado no local do evento?', 'A equipe avalia deslocamentos conforme a data e o bairro.', 'Oi, Bia! Qual é a data do evento e em que bairro ele vai acontecer? A equipe vai verificar a possibilidade de ir até lá.']
+          ['Luísa · Corte', 'Vocês têm horário para corte no sábado?', 'O salão abre aos sábados das 9h às 14h. A equipe confirma as vagas.', 'Oi, Luísa! Aos sábados, atendemos das 9h às 14h. Qual horário você prefere? A equipe vai conferir a agenda.',
+            'Pergunte o horário desejado e confira as vagas para corte.',
+            'Oi, Luísa! No sábado, abrimos das 9h às 14h. Que horas seriam boas para o corte? Vou conferir se há vaga.'],
+          ['Caio · Encaixe', 'Dá para me atender hoje sem agendar?', 'Encaixes dependem da disponibilidade do dia.', 'Oi, Caio! Posso pedir à equipe que verifique um encaixe para hoje. Em qual período você consegue vir?',
+            'Confira a agenda de hoje antes de prometer um encaixe.',
+            'Oi, Caio! Que horas você poderia vir hoje? Vou verificar se algum profissional tem disponibilidade.'],
+          ['Bia · Evento', 'Vocês fazem penteado no local do evento?', 'A equipe avalia deslocamentos conforme a data e o bairro.', 'Oi, Bia! Qual é a data do evento e em que bairro ele vai acontecer? A equipe vai verificar a possibilidade de ir até lá.',
+            'Confirme data e bairro para avaliar o deslocamento.',
+            'Oi, Bia! Em qual bairro vai ser o evento e para quando você precisa do penteado? Vou verificar se conseguimos ir até lá.']
         ]
       },
       alimentos: {
@@ -52,9 +64,15 @@
         hint: 'Confira o prazo para encomendas e explique como retirar o pedido. Se a quantidade for maior, passe a conversa para a cozinha.',
         rule: 'Regra da cafeteria',
         messages: [
-          ['Luísa · Encomenda', 'Posso encomendar pão de queijo para amanhã?', 'Encomendas para o dia seguinte até as 16h.', 'Oi, Luísa! Aceitamos encomendas para amanhã até as 16h de hoje. Quantos pães de queijo você quer?'],
-          ['Caio · Retirada', 'Onde pego a minha encomenda?', 'A retirada é no balcão ao lado do caixa, com o número do pedido.', 'Oi, Caio! É só apresentar o número do pedido no balcão ao lado do caixa.'],
-          ['Bia · Evento', 'Conseguem preparar 100 unidades para uma reunião?', 'A cozinha precisa avaliar pedidos acima de 50 unidades.', 'Oi, Bia! Para qual dia e horário você precisa das 100 unidades? Vou consultar a cozinha antes de confirmar.']
+          ['Luísa · Encomenda', 'Posso encomendar pão de queijo para amanhã?', 'Encomendas para o dia seguinte até as 16h.', 'Oi, Luísa! Aceitamos encomendas para amanhã até as 16h de hoje. Quantos pães de queijo você quer?',
+            'Confira a quantidade e se ainda está dentro do prazo das 16h.',
+            'Oi, Luísa! Para amanhã, o prazo de encomenda é hoje às 16h. Quantas unidades você quer? Vou conferir se ainda conseguimos preparar.'],
+          ['Caio · Retirada', 'Onde pego a minha encomenda?', 'A retirada é no balcão ao lado do caixa, com o número do pedido.', 'Oi, Caio! É só apresentar o número do pedido no balcão ao lado do caixa.',
+            'Oriente a retirada no balcão e lembre o cliente do número do pedido.',
+            'Oi, Caio! Procure o balcão ao lado do caixa. Tenha o número do pedido em mãos para a retirada.'],
+          ['Bia · Evento', 'Conseguem preparar 100 unidades para uma reunião?', 'A cozinha precisa avaliar pedidos acima de 50 unidades.', 'Oi, Bia! Para qual dia e horário você precisa das 100 unidades? Vou consultar a cozinha antes de confirmar.',
+            'Confira com a cozinha se é possível preparar as 100 unidades a tempo.',
+            'Oi, Bia! Para qual dia e horário é a reunião? Vou verificar com a cozinha se conseguimos preparar as 100 unidades.']
         ]
       },
       industria: {
@@ -62,9 +80,15 @@
         hint: 'Oriente o comprador sobre quantidades e prazos. Quando as medidas fugirem do padrão, deixe a negociação com a equipe.',
         rule: 'Regra da fábrica',
         messages: [
-          ['Luísa · Lote mínimo', 'Qual o pedido mínimo de caixas?', 'Lotes a partir de 20 caixas do mesmo tamanho.', 'Oi, Luísa! O pedido mínimo é de 20 caixas por tamanho. Quais medidas você procura?'],
-          ['Caio · Prazo', 'Quanto tempo leva para produzir os tubos?', 'O prazo é calculado pela produção após a definição das medidas e do lote.', 'Oi, Caio! Quantos tubos você precisa e de quais medidas? Com isso, a produção consegue calcular o prazo.'],
-          ['Bia · Sob medida', 'Fazem caixas em medidas especiais?', 'Formatos especiais precisam de análise técnica.', 'Oi, Bia! Pode me passar o comprimento, a largura e a altura da caixa? A equipe técnica vai avaliar o formato.']
+          ['Luísa · Lote mínimo', 'Qual o pedido mínimo de caixas?', 'Lotes a partir de 20 caixas do mesmo tamanho.', 'Oi, Luísa! O pedido mínimo é de 20 caixas por tamanho. Quais medidas você procura?',
+            'Confirme as medidas e a quantidade por tamanho.',
+            'Oi, Luísa! Trabalhamos com lotes de pelo menos 20 caixas por tamanho. De quais medidas e quantidades você precisa?'],
+          ['Caio · Prazo', 'Quanto tempo leva para produzir os tubos?', 'O prazo é calculado pela produção após a definição das medidas e do lote.', 'Oi, Caio! Quantos tubos você precisa e de quais medidas? Com isso, a produção consegue calcular o prazo.',
+            'Peça as medidas e o volume do lote para consultar a produção.',
+            'Oi, Caio! Para calcular o prazo, preciso das medidas e da quantidade de tubos. Pode me passar esses detalhes?'],
+          ['Bia · Sob medida', 'Fazem caixas em medidas especiais?', 'Formatos especiais precisam de análise técnica.', 'Oi, Bia! Pode me passar o comprimento, a largura e a altura da caixa? A equipe técnica vai avaliar o formato.',
+            'Peça as três medidas para a equipe técnica avaliar o formato.',
+            'Oi, Bia! Quais são o comprimento, a largura e a altura da caixa? Vou levar as medidas à equipe técnica para avaliar o formato.']
         ]
       },
       comercio: {
@@ -72,9 +96,15 @@
         hint: 'Confira a resposta sobre retirada ou troca de tamanho. Se o cliente pedir um desconto, assuma a negociação.',
         rule: 'Regra da loja',
         messages: [
-          ['Luísa · Retirada', 'Oi! Posso buscar meu pedido no sábado?', 'Retiradas aos sábados, das 9h às 12h.', 'Oi, Luísa! Pode sim. No sábado, as retiradas são das 9h às 12h. Qual horário fica melhor para você?'],
-          ['Caio · Troca', 'A camiseta ficou grande. Posso trocar?', 'Para trocar o tamanho na loja, traga a peça com a etiqueta e o comprovante.', 'Oi, Caio! Para trocar o tamanho na loja, traga a camiseta com a etiqueta e o comprovante. Qual tamanho você precisa?'],
-          ['Bia · Desconto', 'Se eu levar três, dá pra fazer um desconto?', 'Somente a equipe de vendas pode negociar descontos.', 'Oi, Bia! Vou chamar a equipe de vendas para conferir as condições para três peças.']
+          ['Luísa · Retirada', 'Oi! Posso buscar meu pedido no sábado?', 'Retiradas aos sábados, das 9h às 12h.', 'Oi, Luísa! Pode sim. No sábado, as retiradas são das 9h às 12h. Qual horário fica melhor para você?',
+            'Combine um horário de retirada entre 9h e 12h.',
+            'Oi, Luísa! Você consegue passar na loja no sábado entre 9h e 12h? Me diga o horário que prefere.'],
+          ['Caio · Troca', 'A camiseta ficou grande. Posso trocar?', 'Para trocar o tamanho na loja, traga a peça com a etiqueta e o comprovante.', 'Oi, Caio! Para trocar o tamanho na loja, traga a camiseta com a etiqueta e o comprovante. Qual tamanho você precisa?',
+            'Confira a etiqueta, o comprovante e o tamanho desejado.',
+            'Oi, Caio! A camiseta está com a etiqueta e você tem o comprovante? Me diga o tamanho que procura para eu conferir na loja.'],
+          ['Bia · Desconto', 'Se eu levar três, dá pra fazer um desconto?', 'Somente a equipe de vendas pode negociar descontos.', 'Oi, Bia! Vou chamar a equipe de vendas para conferir as condições para três peças.',
+            'Confira com vendas se há desconto para as três peças.',
+            'Oi, Bia! Quais são as três peças que você escolheu? Vou conferir as condições com a equipe de vendas antes de confirmar o valor.']
         ]
       }
     };
@@ -83,6 +113,8 @@
     const approve = get('#approve');
     const answer = get('#answer');
     const next = get('#next-chat');
+    const note = get('#team-note');
+    const useExample = get('#team-draft');
     let chats;
     const current = () => chats[inbox.selectedIndex];
     const voice = text => window.dispatchEvent(new CustomEvent('cm:voz', { detail: { id:'ouvir-jade', text } }));
@@ -91,6 +123,11 @@
       get('#incoming').textContent = question;
       get('#policy').textContent = rule;
       get('.draft').classList.toggle('manual', manual);
+      note.hidden = !manual || done;
+      get('#team-next').textContent = current().task;
+      useExample.hidden = note.hidden || !!human;
+      if (note.hidden) answer.removeAttribute('aria-describedby');
+      else answer.setAttribute('aria-describedby', 'team-next');
       get('.seal').hidden = !done;
       if (changed) {
         if (motion.matches && !done && !manual && get('.typing').getAnimations) {
@@ -123,15 +160,30 @@
     answer.oninput = () => {
       voice('');
       const chat = current();
-      if (chat.manual) chat.human = answer.value;
-      else chat.draft = answer.value;
+      if (chat.manual) {
+        chat.human = answer.value;
+        useExample.hidden = !!answer.value;
+      } else chat.draft = answer.value;
       approve.disabled = !answer.value.trim();
+    };
+    useExample.onclick = () => {
+      const chat = current();
+      if (chat.done || !chat.manual || answer.value) return;
+      chat.human = chat.example;
+      load();
+      answer.focus();
+      answer.setSelectionRange(0, 0);
+      status('Exemplo inserido. Ajuste a resposta antes de concluir.');
     };
     take.onclick = () => {
       const chat = current();
       chat.manual = !chat.manual;
       load();
-      answer.focus();
+      // Mostre a pendência sem abrir o teclado. Tab leva ao campo de resposta.
+      if (chat.manual && !chat.human) {
+        useExample.focus({preventScroll:true});
+        useExample.scrollIntoView({block:'center', behavior:'instant'});
+      } else answer.focus();
     };
     approve.onclick = () => {
       current().done = true;
@@ -151,8 +203,8 @@
       heading.textContent = sector ? example.desk : defaultHeading;
       hint.textContent = sector ? example.hint : defaultHint;
       get('.context b').textContent = example.rule;
-      chats = example.messages.map(([title, question, rule, draft]) => ({
-        title, question, rule, draft, original: draft, human: '', manual: false, done: false
+      chats = example.messages.map(([title, question, rule, draft, task, example]) => ({
+        title, question, rule, draft, task, example, original: draft, human: '', manual: false, done: false
       }));
       chats.forEach(({ title }, i) => { inbox.options[i].text = title; });
       inbox.selectedIndex = 0;

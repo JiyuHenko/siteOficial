@@ -129,7 +129,18 @@
 .typing { border-radius:18px 18px 18px 4px; gap:3px; width:42px }
 .typing i { background:white; width:5px; height:5px; border-radius:50% }
 .draft.manual .typing,.byline:has(.seal:not([hidden])) .typing { display:none }
-.draft.manual textarea:not(:read-only) { border-color:var(--deep); background:white }
+.jade-theme .draft.manual { color:#55368b }
+.jade-theme .draft.manual textarea { background:#f8f6fd; border-color:#9c85c6 }
+#team-note { margin:0 0 14px; padding:13px 15px; background:#f0eafa; color:#35254e; border-radius:4px 14px 14px 14px; font-size:14px; scroll-margin-top:16px }
+#team-note b { display:flex; align-items:center; gap:8px; color:#503082; font-size:13px; margin-bottom:4px }
+#team-note b svg { flex:none }
+#team-next { color:inherit; line-height:1.46; font-size:15px }
+#team-note:has(#team-draft:not([hidden])) { padding-bottom:4px }
+#team-draft { color:#55368b; font-size:14px; font-weight:680; min-height:44px; text-decoration:underline; text-underline-offset:4px; border-radius:8px }
+#team-draft:focus-visible { outline-offset:1px }
+#team-draft:hover { color:#352052; background:transparent }
+.jade-theme .workbench textarea { field-sizing:content; max-height:260px }
+.jade-theme .lab-top button,.jade-theme .lab .studio-link { min-height:44px }
 .seal { position:relative; width:28px; border-radius:50%; order:-1 }
 .seal svg { width:19px; height:19px }
 .seal::before,.seal::after {

@@ -83,7 +83,7 @@
 .pv-version-note { font-size:.94em; text-align:center; color:#406158; text-wrap:balance }
 .pv-tools-demo .pv-message { display:flex; gap:.75em; align-items:flex-start; padding:1em; background:white; border-radius:4px 17px 17px 17px; border:1px solid #17362f14 }
 .pv-initial { width:2.35em; height:2.35em; flex:none; display:grid; place-items:center; border-radius:50%; background:#e4d9fa; color:#532e83; font-weight:800 }
-.pv-tools-demo b { display:block; font-weight:750; margin-bottom:.18em }
+:is(.pv-tools-demo,.pv-jade) b { display:block; font-weight:750; margin-bottom:.18em }
 .pv-tools-demo .pv-message b { color:#553c80; font-size:.92em }
 .pv-tools-demo :is(.pv-sources,.pv-writes) { border:1px solid #774db42e; border-radius:12px; background:#ffffffb5; padding-inline:.9em }
 .pv-record { display:flex; gap:.75em; align-items:center; font-size:.94em; padding:.68em 0 }
@@ -103,7 +103,50 @@
   .pv-versions button { text-wrap:balance }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .pv-tools-demo .pv-proposal,.pv-tools-demo .pv-outcome { animation:pv-enter .22s ease-out }
+  :is(.pv-tools-demo,.pv-jade) :is(.pv-proposal,.pv-outcome,.pv-handoff) { animation:pv-enter .22s ease-out }
+}
+
+/* Na transferência, o atendimento passa do verde da Jade ao lilás da equipe. */
+.pv-handoff {
+  border:1px solid #c6b7e8; border-radius:14px; background:#ffffffea;
+  padding:0 1em; scroll-margin-block:12px; color:#30244b; box-shadow:0 4px 16px #462a7009
+}
+.pv-owner,.pv-owner span,.pv-waiting { display:flex; gap:.55em; align-items:center }
+.pv-owner {
+  justify-content:space-between; flex-wrap:wrap; font-weight:760; color:#54388b;
+  padding:.8em 1em; margin-inline:-1em; background:#eee8fc; border-radius:13px 13px 0 0
+}
+.pv-owner span { gap:.45em }
+.pv-owner span svg:first-child { color:#135c48 }
+.pv-owner small { font-size:.89em; font-weight:650 }
+.pv-brief { padding:.83em 0; border-bottom:1px solid var(--rule) }
+.pv-brief b { font-size:.94em; color:#63517c }
+.pv-brief strong { font-size:1.22em; font-weight:760; line-height:1.2; letter-spacing:-.035em }
+.pv-handoff .pv-pending { color:#753e11 }
+.pv-pending svg,.pv-pending span { color:inherit }
+.pv-routes { display:flex; padding:4px; border-radius:12px; background:#e6e2f3; gap:4px }
+#preview-screen .pv-routes button {
+  flex:1; border-radius:9px; min-height:44px; color:#513790; padding:6px 4px; text-wrap:balance
+}
+#preview-screen .pv-routes [aria-pressed=true] { color:#442378; background:white; box-shadow:0 1px 4px #2716381a,inset 0 0 0 1.5px #7c5bb5 }
+.pv-proposal.pv-human { background:#e6ddfb; color:#32214e }
+.pv-proposal.pv-human b,.pv-waiting { color:#553686 }
+.pv-waiting { font-weight:660; font-size:.96em }
+#preview-screen :is(.pv-tools-demo,.pv-jade) .pv-alt { background:transparent; border:1px solid #8c77b8; color:#513484 }
+#preview-screen :is(.pv-tools-demo,.pv-jade) [data-pv=reply] { background:#56388b }
+:is(.pv-tools-demo,.pv-jade) .pv-actions { scroll-margin-block:12px }
+#preview-screen :is(.pv-tools-demo,.pv-jade) button { scroll-margin-block:10px }
+@container (max-width:455px) {
+  :is(.pv-tools-demo,.pv-jade) .pv-actions:has(.pv-alt) { display:grid; grid-template-columns:1fr }
+  .pv-tools-demo .pv-actions:has([data-pv=handoff]) { grid-template-columns:1fr auto }
+  :is(.pv-tools-demo,.pv-jade) .pv-actions:has(.pv-alt) .pv-btn:first-child,
+  :is(.pv-tools-demo,.pv-jade) [data-pv=back] { grid-column:1/-1 }
+}
+@container (max-width:310px) {
+  .pv-owner span { gap:.3em }
+  .pv-handoff { padding-inline:.8em }
+  .pv-owner { margin-inline:-.8em; padding-inline:.8em }
+  .pv-brief strong { font-size:1.12em }
 }
 
 /* O pedido compartilhado entre atendimento e loja */
