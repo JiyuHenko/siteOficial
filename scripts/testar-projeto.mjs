@@ -659,11 +659,53 @@ async function test(width, manual) {
   assert.match(await find('.pv-human').innerText(), /retirar/);
   await teamAction('reply');
   assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
+  await teamAction('customer');
+  assert.match(await integrationDemo.locator('.pv-message').innerText(), /15h/);
+  await teamAction('check');
+  assert.equal(await integrationDemo.locator('[data-offer]').count(), 0);
+  await teamAction('offer');
+  await teamAction('decision');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'won');
+  assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
   await teamAction('restart');
   await activate('[data-delivery=all]');
-  assert.equal(await integrationDemo.getAttribute('data-stage'), 'replied');
-  assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+
+  // O prazo recusado e a nova proposta pertencem à mesma cotação.
+  async function checkQuote(expectedStage) {
+    assert.equal(await integrationDemo.getAttribute('data-stage'), expectedStage);
+    assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+    const records = await integrationDemo.locator('.pv-writes').innerText();
+    assert.equal(records.match(/#042/g)?.length, 1);
+    if (expectedStage === 'lost') assert.match(records, /Prazo recusado/);
+    if (expectedStage === 'won') assert.match(records, /Venda ganha/);
+  }
+  await checkQuote('replied');
+  await teamAction('customer');
+  await checkQuote('customer');
+  const liaReply = await integrationDemo.locator('.pv-message').innerText();
+  assert.match(liaReply, /CEP/);
+  assert.match(liaReply, /sexta/i);
+  assert.equal(await integrationDemo.locator('input,textarea,a,[data-pv=offer]').count(), 0);
+  await teamAction('check');
+  await checkQuote('checked');
+  assert.equal(await find('[data-offer=pickup]').getAttribute('aria-pressed'), 'true');
+  await activate('[data-offer=delivery]');
+  await teamAction('offer');
+  await checkQuote('offered');
+  assert.match(await find('.pv-human').innerText(), /segunda/i);
+  await teamAction('decision');
+  await checkQuote('lost');
+  await teamAction('retry');
+  await checkQuote('checked');
+  assert.equal(await find('[data-offer=pickup]').getAttribute('aria-pressed'), 'true');
+  assert.ok(await find('[data-offer=delivery]').isDisabled());
+  await teamAction('offer');
+  assert.match(await find('.pv-human').innerText(), /sexta/i);
+  await teamAction('decision');
+  await checkQuote('won');
   await teamAction('restart');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'start');
+  assert.doesNotMatch(await integrationDemo.innerText(), /#042/);
   await activate(advance);
   await activate(advance);
   assert.equal(await integrationDemo.getAttribute('data-stage'), 'done');
@@ -676,10 +718,15 @@ async function test(width, manual) {
   await teamAction('reply');
   assert.match(await find('.pv-writes').innerText(), /equipe sugeriu a retirada/);
   assert.doesNotMatch(await find('.pv-writes').innerText(), /CEP/);
-  assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+  await checkQuote('replied');
+  await teamAction('customer');
+  await teamAction('check');
+  await teamAction('offer');
+  await teamAction('decision');
+  await checkQuote('won');
   await click('#choose-order');
   await click('#review-build');
-  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade/i);
+  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade|#042|\bLia\b|retirada|sexta|15h/i);
 
   await page.goto('about:blank');
   await load('jade-crm');
@@ -1267,7 +1314,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, transferência para a equipe, caixa de entrada, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, transferência para a equipe, negociação, caixa de entrada, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {

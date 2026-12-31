@@ -166,10 +166,14 @@
     function focusAction(selector, showSummary) {
       const target = deck.querySelector(selector);
       target.focus({preventScroll:true});
-      const summary = showSummary && deck.querySelector('.pv-handoff');
-      if (summary && summary.getBoundingClientRect().top < 0 && target.getBoundingClientRect().bottom - summary.getBoundingClientRect().top < innerHeight - 24) {
+      const summary = showSummary && deck.querySelector('.pv-handoff,.pv-message,.pv-quote,.pv-proposal');
+      // Mantenha a escolha e o próximo botão à vista se couberem juntos.
+      const actions = deck.querySelector('.pv-actions');
+      const fits = el => summary && el.getBoundingClientRect().bottom - summary.getBoundingClientRect().top < innerHeight - 24;
+      const end = actions && fits(actions) ? actions : target;
+      if (fits(end) && summary.getBoundingClientRect().top < 0) {
         summary.scrollIntoView({block:'start',behavior:'instant'});
-      } else target.scrollIntoView({block:'nearest',behavior:'instant'});
+      } else end.scrollIntoView({block:'nearest',behavior:'instant'});
     }
 
     // O exemplo acompanha as tarefas escolhidas. Cada versão do projeto
@@ -196,6 +200,71 @@
         ${teamReply('Oi, Lia! ' + intro + ' ' + question, replied)}
         ${replied ? `<p class="pv-waiting">${icon('time')}${pickup ? 'Aguardando Lia confirmar se pode retirar na loja.' : 'Aguardando o CEP de Lia.'}</p>` : ''}`;
       }
+      const lia = (channel, message) =>
+        `<div class="pv-message"><div class="pv-initial" aria-hidden="true">L</div>
+          <div><b>Lia · ${channel}</b><p>${message}</p></div></div>`;
+      const total = '<strong class="pv-price">R$ 1.080</strong>';
+
+      // A primeira pergunta e a proposta são escolhas distintas. Mesmo depois
+      // de pedir o CEP, a equipe pode resolver o prazo com uma retirada.
+      function negotiation({stage, pickup, offer, refused}, known) {
+        const reply = pickup ? 'Posso buscar na sexta às 15h. Vocês conseguem separar as 12 até lá?' :
+          'Mandei o CEP. Chega até sexta? Se precisar, posso buscar na loja às 15h.';
+        const request = pickup ? 'Lia quer retirar na sexta às 15h.' : 'Lia informou o CEP e aceita retirar na loja.';
+        if (stage === 'customer') return {
+          view:lia('Resposta à equipe', reply) +
+            `<p class="pv-waiting">${icon('time')}A equipe precisa conferir ${known ? 'o estoque e o prazo' : 'o preço, o estoque e o prazo'}.</p>`,
+          log:request, status:'Em negociação',
+          buttons:action(known ? 'Conferir estoque e prazo' : 'Conferir preço, estoque e prazo', 'box', 'check') + reset,
+        };
+
+        const collect = offer === 'pickup';
+        const proposal = collect ? 'Lia, as 12 bolsas ficam em ' + total + '. Pode retirar na sexta às 15h. Combinado?' :
+          'Lia, as 12 bolsas ficam em ' + total + '. Só conseguimos entregar na segunda. Ainda funciona para você?';
+        const refusal = 'Na segunda já é tarde. Preciso das bolsas para um evento na sexta à noite. Ainda dá para buscar na loja?';
+        const quote = (label, detail, tone = '') =>
+          `<div class="pv-quote ${tone}">
+            <div class="pv-quote-item">${bagArt()}<div><b>${label}</b>12 bolsas lilás</div>${total}</div>
+            <p>${icon(tone === 'pv-late' ? 'time' : 'ok')}${detail}</p>
+          </div>`;
+        if (stage === 'checked') {
+          const option = (id, label, date, disabled = false) =>
+            `<button type="button" data-offer="${id}" aria-pressed="${offer === id}" ${disabled ? 'disabled' : ''}>
+              ${label}<span>${date}</span></button>`;
+          const choices = pickup ? '' : `<div class="pv-routes pv-offers" role="group" aria-label="Qual prazo oferecer à Lia?">
+              ${option('pickup', 'Retirada', 'Sexta às 15h')}
+              ${option('delivery', 'Entrega', refused ? 'Prazo recusado' : 'Segunda', refused)}
+            </div>`;
+          return {
+            view:quote(known ? 'Estoque conferido' : 'Preço e estoque conferidos',
+              pickup ? 'As 12 ficam prontas na sexta a partir das 14h.' :
+                'Retirada na sexta a partir das 14h. Entrega só na segunda.') +
+              choices + teamReply(proposal, false),
+            log:refused ? 'Lia recusou a entrega e pediu para retirar na loja.' : request,
+            status:refused ? 'Proposta em revisão' : 'Em negociação',
+            buttons:action('Simular envio da proposta', 'chat', 'offer') + reset,
+          };
+        }
+        if (stage === 'offered') return {
+          view:teamReply(proposal, true) + `<p class="pv-waiting">${icon('time')}Aguardando a decisão de Lia.</p>`,
+          log:collect ? 'A equipe propôs a retirada na sexta às 15h.' : 'A equipe propôs a entrega na segunda.',
+          status:'Proposta enviada',
+          buttons:action('Ver decisão da Lia', 'chat', 'decision') + reset,
+        };
+        if (stage === 'lost') return {
+          view:lia('Resposta à proposta', refusal) + quote('Prazo recusado', 'A retirada na sexta ainda é possível.', 'pv-late'),
+          log:'Lia recusou a entrega na segunda.', status:'Prazo recusado',
+          buttons:action('Oferecer retirada', 'back', 'retry') + reset,
+        };
+        return {
+          view:lia('Resposta à proposta', 'Fechado! Vou buscar as 12 bolsas na sexta às 15h. Obrigada!') +
+            quote('Compra confirmada', 'Retirada na loja · Sexta às 15h', 'pv-won'),
+          log:refused ? 'Lia trocou a entrega por retirada e confirmou a compra.' : 'Lia aceitou a retirada na sexta às 15h.',
+          status:'Venda ganha',
+          buttons:action('Simular novamente', 'reset', 'restart'),
+        };
+      }
+
       function draw() {
         const key = progress.version;
         const full = key === 'all';
@@ -203,48 +272,57 @@
         const approval = full ? on('aprovacao') : first.includes('aprovacao');
         const human = full ? on('humano') : first.includes('humano');
         const {stage, pickup} = progress[key];
+        const known = hasTask('catalog');
+        const deal = ['customer','checked','offered','lost','won'].includes(stage) ?
+          negotiation(progress[key], known) : null;
         const handoff = stage === 'handoff' || stage === 'replied';
         const read = stage !== 'start';
-        const complete = stage === 'done' || stage === 'replied';
+        const complete = stage === 'done' || stage === 'won';
+        const recorded = complete || stage === 'replied' || !!deal;
         const available = full || firstReady;
         const pending = ids.filter(id => tasks[id] !== 'first');
         const unsure = ids.some(id => !tasks[id]);
         const name = hasTask('chat') ? 'Chat do site' : hasTask('capture') ? 'Formulário do site' : 'Mensagem recebida';
         const question = hasTask('history') ? 'Pode refazer a cotação para 12 bolsas lilás? Preciso delas até sexta.' :
           'Quanto ficam 12 bolsas lilás? Preciso delas até sexta.';
-        const price = '<strong class="pv-price">R$ 1.080</strong>';
-        const answer = hasTask('catalog') ? 'As 12 bolsas ficam em ' + price + '. Vou verificar a disponibilidade para sexta.' :
+        const price = known || (deal && stage !== 'customer') ? total : '';
+        const answer = known ? 'As 12 bolsas ficam em ' + price + '. Vou verificar a disponibilidade para sexta.' :
           'Vou consultar o preço das 12 bolsas e conferir o prazo para sexta.';
         const records = [
           hasTask('capture') && card('form','Formulário recebido','Lia pediu uma cotação para a loja.'),
           hasTask('history') && card('time','Histórico no CRM','Cotação anterior · 8 bolsas lilás'),
-          hasTask('catalog') && card('bag','Catálogo do site',handoff ? '12 × R$ 90 = ' + price : 'Bolsa lilás · R$ 90 por unidade'),
+          known && card('bag','Catálogo do site',handoff ? '12 × R$ 90 = ' + price : 'Bolsa lilás · R$ 90 por unidade'),
         ].filter(Boolean);
-        const log = !handoff ? 'Pedido de cotação anexado ao histórico.' :
+        const log = deal ? deal.log : !handoff ? 'Pedido de cotação anexado ao histórico.' :
           pickup ? 'A equipe sugeriu a retirada na loja.' : 'A equipe pediu o CEP para calcular o prazo.';
+        const leadLabel = deal ? 'Oportunidade #042' : stage === 'replied' ? 'Oportunidade criada · #042' : 'Oportunidade criada';
+        const leadStatus = deal ? '<span class="pv-deal-status">' + deal.status + '</span>' : ' · Em negociação';
         const writes = [
-          hasTask('log') && card('chat',complete ? 'Conversa registrada' : 'Registrar conversa',
-            complete ? 'CRM · ' + log : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
-          hasTask('lead') && card('users',complete ? 'Oportunidade criada' : 'Criar oportunidade',
-            complete ? 'CRM · 12 bolsas' + (hasTask('catalog') ? ' · ' + price : '') + ' · Em negociação' : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
+          hasTask('log') && card('chat',recorded ? 'Conversa registrada' : 'Registrar conversa',
+            recorded ? 'CRM · ' + log : 'Aguardando a resposta.', recorded ? 'pv-finished' : ''),
+          hasTask('lead') && card('users',recorded ? leadLabel : 'Criar oportunidade',
+            recorded ? 'CRM · 12 bolsas' + (price ? ' · ' + price : '') + leadStatus :
+              'Aguardando a resposta.', recorded ? 'pv-finished' : ''),
         ].filter(Boolean);
         const hasReads = records.length > 0;
         const label = !read ? hasReads ? 'Consultar e preparar resposta' : 'Preparar resposta' :
           approval ? 'Aprovar resposta' : 'Simular resposta';
-        const versionNote = full ? unsure ? 'Inclui tarefas com etapa a definir.' : 'Inclui também o que ficou para depois.' :
+        const versionNote = human && stage === 'review' ? 'Para negociar o prazo com Lia, escolha “Chamar equipe”.' :
+          full ? unsure ? 'Inclui tarefas com etapa a definir.' : 'Inclui também o que ficou para depois.' :
           !available ? 'Ainda não há tarefas de IA para a primeira entrega. Veja o projeto completo.' :
           on('humano') && !human ? 'A equipe pode assumir a conversa no projeto completo.' :
           pending.length === 2 && pending.includes('log') && pending.includes('lead') ?
             'No projeto completo, a Jade também registra a conversa e cria uma oportunidade no CRM.' :
           pending.length === 1 ? 'Mais 1 tarefa no projeto completo.' : pending.length ? 'Mais ' + pending.length + ' tarefas no projeto completo.' : 'Só as funções da primeira entrega.';
         const finalLabel = hasTask('chat') ? 'Resposta no chat' : 'Resposta simulada';
-        const conversation = handoff ? teamView({name, price, known:hasTask('catalog'), records, pickup, replied:complete}) :
-          `<div class="pv-message"><div class="pv-initial" aria-hidden="true">L</div>
-            <div><b>Lia · ${name}</b><p>${question}</p></div></div>
+        const conversation = deal ? deal.view : handoff ? teamView({name, price, known, records, pickup, replied:recorded}) :
+          `${lia(name, question)}
           ${read && hasReads ? '<div class="pv-sources">' + records.join('') + '</div>' : ''}
           ${read ? `<div class="pv-proposal"><b>${icon('jade')}${complete ? finalLabel : approval ? 'Revisão da equipe' : 'Sugestão da Jade'}</b><p>${answer}</p></div>` : ''}`;
         let buttons;
-        if (complete) buttons = action('Simular novamente', 'reset', 'restart');
+        if (deal) buttons = deal.buttons;
+        else if (stage === 'replied') buttons = action('Ver resposta da Lia', 'chat', 'customer') + reset;
+        else if (complete) buttons = action('Simular novamente', 'reset', 'restart');
         else if (handoff) buttons = teamActions();
         else buttons = action(label, read ? 'ok' : 'jade', 'continue') +
           (read && human ? callTeam() : '') + (read ? reset : '');
@@ -255,32 +333,44 @@
             ${version('first', 'Primeira entrega')}${version('all', 'Projeto completo')}
           </div><p class="pv-version-note">${versionNote}</p>` : ''}
           ${available ? `${conversation}
-          ${writes.length && (!handoff || complete) ? '<div class="pv-writes">' + writes.join('') + '</div>' : ''}
+          ${writes.length && stage !== 'handoff' ? '<div class="pv-writes">' + writes.join('') + '</div>' : ''}
           ${complete ? completed : ''}
           <div class="pv-actions">${buttons}</div>` : ''}`);
       }
       draw();
       deck.addEventListener('click', event => {
         const button = event.target.closest('button');
-        if (!button || button.getAttribute('aria-pressed') === 'true') return;
-        const {delivery, pv, route} = button.dataset;
+        if (!button || button.disabled || button.getAttribute('aria-pressed') === 'true') return;
+        const {delivery, pv, route, offer} = button.dataset;
         const state = progress[progress.version];
         if (delivery) progress.version = delivery;
         else if (route) state.pickup = route === 'pickup';
+        else if (offer) state.offer = offer;
         else if (pv === 'restart') {
           state.stage = 'start';
           state.pickup = false;
+          state.offer = 'pickup';
+          state.refused = false;
         } else if (pv === 'continue') state.stage = state.stage === 'start' ? 'review' : 'done';
         else if (pv === 'handoff') state.stage = 'handoff';
         else if (pv === 'back') state.stage = 'review';
         else if (pv === 'reply') state.stage = 'replied';
-        else return;
+        else if (pv === 'customer') state.stage = 'customer';
+        else if (pv === 'check') state.stage = 'checked';
+        else if (pv === 'offer') state.stage = 'offered';
+        else if (pv === 'decision') state.stage = state.offer === 'pickup' ? 'won' : 'lost';
+        else if (pv === 'retry') {
+          state.refused = true;
+          state.offer = 'pickup';
+          state.stage = 'checked';
+        } else return;
         draw();
         const selector = delivery ? '[data-delivery][aria-pressed=true]' :
+          offer || (pv === 'check' && !state.pickup) ? '[data-offer][aria-pressed=true]' :
           route || pv === 'handoff' ? '[data-route][aria-pressed=true]' :
           pv === 'back' ? '[data-pv=handoff]' : '.pv-actions button';
-        focusAction(selector, pv === 'handoff');
-        const readable = route ? '.pv-proposal' : '.pv-version-note,.pv-message,.pv-sources,.pv-handoff,.pv-proposal,.pv-waiting,.pv-writes,.pv-outcome';
+        focusAction(selector, pv === 'handoff' || !!offer || ['customer','check','offer','decision','retry'].includes(pv));
+        const readable = route || offer ? '.pv-proposal' : '.pv-version-note,.pv-message,.pv-quote,.pv-sources,.pv-handoff,.pv-proposal,.pv-waiting,.pv-writes,.pv-outcome';
         status.textContent = [...deck.querySelectorAll(readable)].map(el => el.innerText).join('. ') || 'Simulação reiniciada.';
       });
     }

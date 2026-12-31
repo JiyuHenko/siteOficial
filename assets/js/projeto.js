@@ -105,7 +105,7 @@
     },
     'jade-crm': {
       title:'Do site ao CRM com a Jade',
-      description:'Na simulação, Lia precisa de 12 bolsas até sexta. Aprove a resposta da Jade ou chame a equipe. Só inclua as tarefas no projeto se quiser.',
+      description:'Lia precisa de 12 bolsas até sexta. Chame a equipe para negociar o prazo e veja o que ela decide. Em “Projeto completo”, acompanhe a cotação no CRM.',
       features:{ia:['respostas','aprovacao','humano']},
       tasks:{site:{chat:'first', catalog:'first'}, crm:{history:'first', log:'later', lead:'later'}},
     },
@@ -836,7 +836,7 @@
     const signature = JSON.stringify([tasks, early, active('ia')]);
     if (conversation?.signature !== signature) {
       const initial = early.length && ids.some(id => tasks[id] === 'first');
-      const scenario = () => ({stage:'start', pickup:false});
+      const scenario = () => ({stage:'start', pickup:false, offer:'pickup', refused:false});
       conversation = {signature, version:initial ? 'first' : 'all', first:scenario(), all:scenario()};
     }
     return {tasks, example, first:early, progress:conversation};
