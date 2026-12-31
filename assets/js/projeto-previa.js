@@ -19,6 +19,8 @@
     ok: 'M5 12l5 5L20 7',
     refund: 'M3 8h12a6 6 0 0 1 0 12H8M8 3 3 8l5 5',
     back: 'M20 12H4m7-7-7 7 7 7',
+    arrow: 'M3 12h17m-7-7 7 7-7 7',
+    pending: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18Zm0 5v5m0 3v.1',
     reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
   };
   const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
@@ -142,41 +144,87 @@
         ${test(restock && steps.length === 1 ? 'Simular reposição' : 'Testar fluxo')}`);
     }
 
+    // A equipe só recebe as informações disponíveis nesta simulação.
+    const card = (symbol, label, value, tone = '') =>
+      `<div class="pv-record ${tone}">${symbol === 'bag' ? bagArt() : icon(symbol)}<div><b>${label}</b><span>${value}</span></div></div>`;
+    const completed = '<p class="pv-outcome">' + icon('ok') + 'Simulação concluída. Nenhuma mensagem foi enviada.</p>';
+    const callTeam = () => action('Chamar equipe', 'users', 'handoff', 'pv-alt' + mark('humano'));
+    const teamActions = () => action('Simular resposta da equipe', 'chat', 'reply') +
+      action('Voltar à Jade', 'back', 'back', 'pv-alt');
+    function transferSummary(from, request, sources, pending) {
+      return `<div class="pv-handoff">
+        <div class="pv-owner"><span>${icon('jade')} Jade ${icon('arrow')} ${icon('users')} Equipe</span>
+          <small>IA em pausa</small></div>
+        <div class="pv-brief"><b>${from}</b><strong>${request}</strong></div>
+        ${sources.join('')}
+        ${card('pending', 'A confirmar', pending, 'pv-pending')}
+      </div>`;
+    }
+    function teamReply(text, replied) {
+      return `<div class="pv-proposal pv-human"><b>${icon('users')}${replied ? 'Resposta da equipe' : 'Rascunho da equipe'}</b><p>${text}</p></div>`;
+    }
+    function focusAction(selector, showSummary) {
+      const target = deck.querySelector(selector);
+      target.focus({preventScroll:true});
+      const summary = showSummary && deck.querySelector('.pv-handoff');
+      if (summary && summary.getBoundingClientRect().top < 0 && target.getBoundingClientRect().bottom - summary.getBoundingClientRect().top < innerHeight - 24) {
+        summary.scrollIntoView({block:'start',behavior:'instant'});
+      } else target.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
+
     // O exemplo acompanha as tarefas escolhidas. Cada versão do projeto
     // guarda sua própria conversa e só usa textos e valores fictícios.
     function integrationDemo({tasks, first, progress}) {
       const ids = Object.keys(tasks);
       const timed = ids.some(id => tasks[id] !== 'first') || ativos.length !== first.length;
       const firstReady = first.length && ids.some(id => tasks[id] === 'first');
-      const card = (symbol, label, value, tone = '') =>
-        `<div class="pv-record ${tone}">${symbol === 'bag' ? bagArt() : icon(symbol)}<div><b>${label}</b><span>${value}</span></div></div>`;
       const version = (id, name) =>
         `<button type="button" data-delivery="${id}" aria-pressed="${id === progress.version}">${name}</button>`;
       const reset = '<button type="button" data-pv="restart" aria-label="Reiniciar esta versão" title="Reiniciar esta versão">' + icon('reset') + '</button>';
+      // Pedir o CEP é uma fala fictícia. A prévia não coleta o endereço.
+      function teamView({name, price, known, records, pickup, replied}) {
+        const pending = known ? 'Estoque e prazo para sexta-feira.' : 'Preço, estoque e prazo para sexta-feira.';
+        const intro = known ? 'As 12 bolsas ficam em ' + price + '.' : 'Vou conferir o preço das 12 bolsas.';
+        const question = pickup ? 'Você pode retirar na loja? Vou conferir se as bolsas ficam prontas até sexta.' :
+          'Qual é o CEP? Vou conferir se conseguimos entregar até sexta.';
+        const option = (id, label, selected) =>
+          `<button type="button" data-route="${id}" aria-pressed="${selected}">${label}</button>`;
+        return `${transferSummary('Lia · ' + name, '12 bolsas lilás até sexta-feira', records, pending)}
+        ${replied ? '' : `<div class="pv-routes" role="group" aria-label="Como a equipe vai responder?">
+            ${option('delivery', 'Pedir CEP', !pickup)}${option('pickup', 'Sugerir retirada', pickup)}
+          </div>`}
+        ${teamReply('Oi, Lia! ' + intro + ' ' + question, replied)}
+        ${replied ? `<p class="pv-waiting">${icon('time')}${pickup ? 'Aguardando Lia confirmar se pode retirar na loja.' : 'Aguardando o CEP de Lia.'}</p>` : ''}`;
+      }
       function draw() {
         const key = progress.version;
         const full = key === 'all';
         const hasTask = id => Object.hasOwn(tasks, id) && (full || tasks[id] === 'first');
         const approval = full ? on('aprovacao') : first.includes('aprovacao');
-        const stage = progress[key];
+        const human = full ? on('humano') : first.includes('humano');
+        const {stage, pickup} = progress[key];
+        const handoff = stage === 'handoff' || stage === 'replied';
         const read = stage !== 'start';
-        const complete = stage === 'done';
+        const complete = stage === 'done' || stage === 'replied';
         const available = full || firstReady;
         const pending = ids.filter(id => tasks[id] !== 'first');
         const unsure = ids.some(id => !tasks[id]);
         const name = hasTask('chat') ? 'Chat do site' : hasTask('capture') ? 'Formulário do site' : 'Mensagem recebida';
-        const question = hasTask('history') ? 'Pode refazer meu orçamento para 12 bolsas lilás?' : 'Quero um orçamento para 12 bolsas lilás.';
+        const question = hasTask('history') ? 'Pode refazer a cotação para 12 bolsas lilás? Preciso delas até sexta.' :
+          'Quanto ficam 12 bolsas lilás? Preciso delas até sexta.';
         const price = '<strong class="pv-price">R$ 1.080</strong>';
-        const answer = hasTask('catalog') ? 'As 12 bolsas ficam em ' + price + '. Quer que eu confirme o prazo de entrega?' :
-          'Vou confirmar o preço e o prazo para as 12 bolsas com a equipe.';
+        const answer = hasTask('catalog') ? 'As 12 bolsas ficam em ' + price + '. Vou verificar a disponibilidade para sexta.' :
+          'Vou consultar o preço das 12 bolsas e conferir o prazo para sexta.';
         const records = [
           hasTask('capture') && card('form','Formulário recebido','Lia pediu uma cotação para a loja.'),
           hasTask('history') && card('time','Histórico no CRM','Cotação anterior · 8 bolsas lilás'),
-          hasTask('catalog') && card('bag','Catálogo do site','Bolsa lilás · R$ 90 por unidade'),
+          hasTask('catalog') && card('bag','Catálogo do site',handoff ? '12 × R$ 90 = ' + price : 'Bolsa lilás · R$ 90 por unidade'),
         ].filter(Boolean);
+        const log = !handoff ? 'Pedido de cotação anexado ao histórico.' :
+          pickup ? 'A equipe sugeriu a retirada na loja.' : 'A equipe pediu o CEP para calcular o prazo.';
         const writes = [
           hasTask('log') && card('chat',complete ? 'Conversa registrada' : 'Registrar conversa',
-            complete ? 'CRM · Pedido de cotação anexado ao histórico.' : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
+            complete ? 'CRM · ' + log : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
           hasTask('lead') && card('users',complete ? 'Oportunidade criada' : 'Criar oportunidade',
             complete ? 'CRM · 12 bolsas' + (hasTask('catalog') ? ' · ' + price : '') + ' · Em negociação' : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
         ].filter(Boolean);
@@ -185,44 +233,55 @@
           approval ? 'Aprovar resposta' : 'Simular resposta';
         const versionNote = full ? unsure ? 'Inclui tarefas com etapa a definir.' : 'Inclui também o que ficou para depois.' :
           !available ? 'Ainda não há tarefas de IA para a primeira entrega. Veja o projeto completo.' :
+          on('humano') && !human ? 'A equipe pode assumir a conversa no projeto completo.' :
           pending.length === 2 && pending.includes('log') && pending.includes('lead') ?
             'No projeto completo, a Jade também registra a conversa e cria uma oportunidade no CRM.' :
           pending.length === 1 ? 'Mais 1 tarefa no projeto completo.' : pending.length ? 'Mais ' + pending.length + ' tarefas no projeto completo.' : 'Só as funções da primeira entrega.';
         const finalLabel = hasTask('chat') ? 'Resposta no chat' : 'Resposta simulada';
+        const conversation = handoff ? teamView({name, price, known:hasTask('catalog'), records, pickup, replied:complete}) :
+          `<div class="pv-message"><div class="pv-initial" aria-hidden="true">L</div>
+            <div><b>Lia · ${name}</b><p>${question}</p></div></div>
+          ${read && hasReads ? '<div class="pv-sources">' + records.join('') + '</div>' : ''}
+          ${read ? `<div class="pv-proposal"><b>${icon('jade')}${complete ? finalLabel : approval ? 'Revisão da equipe' : 'Sugestão da Jade'}</b><p>${answer}</p></div>` : ''}`;
+        let buttons;
+        if (complete) buttons = action('Simular novamente', 'reset', 'restart');
+        else if (handoff) buttons = teamActions();
+        else buttons = action(label, read ? 'ok' : 'jade', 'continue') +
+          (read && human ? callTeam() : '') + (read ? reset : '');
         deck.dataset.stage = stage;
         deck.dataset.version = key;
         shell('tools-demo', `
           ${timed ? `<div class="pv-versions" role="group" aria-label="Comparar entregas">
             ${version('first', 'Primeira entrega')}${version('all', 'Projeto completo')}
           </div><p class="pv-version-note">${versionNote}</p>` : ''}
-          ${available ? `<div class="pv-message"><div class="pv-initial" aria-hidden="true">L</div>
-            <div><b>Lia · ${name}</b><p>${question}</p></div></div>
-          ${read && hasReads ? '<div class="pv-sources">' + records.join('') + '</div>' : ''}
-          ${read ? `<div class="pv-proposal"><b>${icon('jade')}${complete ? finalLabel : approval ? 'Revisão da equipe' : 'Sugestão da Jade'}</b><p>${answer}</p></div>` : ''}
-          ${writes.length ? '<div class="pv-writes">' + writes.join('') + '</div>' : ''}
-          ${complete ? '<p class="pv-outcome">' + icon('ok') + 'Simulação concluída. Nenhuma mensagem foi enviada.</p>' : ''}
-          <div class="pv-actions">
-            ${complete ? action('Simular novamente', 'reset', 'restart') :
-              action(label, read ? 'ok' : 'jade', 'continue') + (read ? reset : '')}
-          </div>` : ''}`);
+          ${available ? `${conversation}
+          ${writes.length && (!handoff || complete) ? '<div class="pv-writes">' + writes.join('') + '</div>' : ''}
+          ${complete ? completed : ''}
+          <div class="pv-actions">${buttons}</div>` : ''}`);
       }
       draw();
       deck.addEventListener('click', event => {
         const button = event.target.closest('button');
-        if (!button) return;
-        const {delivery, pv} = button.dataset;
-        const key = progress.version;
-        if (delivery) {
-          if (delivery === key) return;
-          progress.version = delivery;
-        } else if (pv === 'restart') progress[key] = 'start';
-        else if (pv === 'continue') progress[key] = progress[key] === 'start' ? 'review' : 'done';
+        if (!button || button.getAttribute('aria-pressed') === 'true') return;
+        const {delivery, pv, route} = button.dataset;
+        const state = progress[progress.version];
+        if (delivery) progress.version = delivery;
+        else if (route) state.pickup = route === 'pickup';
+        else if (pv === 'restart') {
+          state.stage = 'start';
+          state.pickup = false;
+        } else if (pv === 'continue') state.stage = state.stage === 'start' ? 'review' : 'done';
+        else if (pv === 'handoff') state.stage = 'handoff';
+        else if (pv === 'back') state.stage = 'review';
+        else if (pv === 'reply') state.stage = 'replied';
+        else return;
         draw();
-        const target = deck.querySelector(delivery ? '[data-delivery][aria-pressed=true]' : '.pv-actions button');
-        target.focus({preventScroll:true});
-        target.scrollIntoView({block:'nearest',behavior:'instant'});
-        status.textContent = [...deck.querySelectorAll('.pv-version-note,.pv-sources,.pv-proposal,.pv-writes,.pv-outcome')]
-          .map(el => el.innerText).join('. ') || 'Simulação reiniciada.';
+        const selector = delivery ? '[data-delivery][aria-pressed=true]' :
+          route || pv === 'handoff' ? '[data-route][aria-pressed=true]' :
+          pv === 'back' ? '[data-pv=handoff]' : '.pv-actions button';
+        focusAction(selector, pv === 'handoff');
+        const readable = route ? '.pv-proposal' : '.pv-version-note,.pv-message,.pv-sources,.pv-handoff,.pv-proposal,.pv-waiting,.pv-writes,.pv-outcome';
+        status.textContent = [...deck.querySelectorAll(readable)].map(el => el.innerText).join('. ') || 'Simulação reiniciada.';
       });
     }
     if (tipo === 'tools') return integrationDemo(context);
@@ -233,27 +292,64 @@
       const review = on('aprovacao');
       const human = on('humano');
       const classify = on('triagem');
-      const ask = agenda ? 'Tem horário amanhã?' : 'Vocês atendem aos sábados?';
-      const message = [
-        base && 'A loja abre de segunda a sábado.',
-        agenda && 'Amanhã temos 10h e 15h. Qual prefere?',
-      ].filter(Boolean).join(' ') || (human ? 'Vou chamar a equipe para te ajudar.' : 'Vou conferir essa informação para você.');
-      const answer = review || base || agenda || human;
-      const answerName = review ? (done ? 'Resposta aprovada' : 'Aguardando aprovação') : done ? 'Resposta da Jade' : 'Sugestão da Jade';
-      const button = review ? 'Aprovar resposta' : human ? 'Chamar atendente' : answer ? 'Testar resposta' : 'Testar triagem';
-      shell('jade', `
-        <div class="pv-name">${icon('jade')} Jade <span>Atendimento</span></div>
-        <div class="pv-chat">
-          <div>${ask}</div>
-          ${classify ? '<p class="pv-intent' + mark('triagem') + '">' +
-            (!answer && !done ? 'Aguardando classificação' : 'Assunto · ' + (agenda ? 'Agendamento' : 'Funcionamento')) + '</p>' : ''}
-          ${answer ? `<div class="pv-bubble${mark('respostas') + mark('agenda') + mark('aprovacao')}">
-            <b>${answerName}</b>${message}
-          </div>` : ''}
-          ${human ? '<p class="pv-intent' + mark('humano') + '">' + (done ? icon('ok') + ' Equipe acionada' : icon('users') + ' Encaminhar à equipe') + '</p>' : ''}
-        </div>
-        ${test(button)}`);
+      const ask = agenda ? 'Tem horário amanhã depois das 17h?' : 'Vocês atendem aos sábados depois das 14h?';
+      const known = [
+        base && (agenda ? 'A loja abre de segunda a sábado.' : 'Abrimos aos sábados. Vou confirmar o horário de fechamento.'),
+        agenda && 'Amanhã só vejo vagas às 10h e às 15h. Algum desses horários serve?',
+      ].filter(Boolean);
+      const message = known.join(' ') || 'Vou conferir essa informação para você.';
+      const answer = review || known.length > 0;
+      const direct = human && !answer;
+      const pending = agenda ? 'Possibilidade de encaixe depois das 17h.' : 'Horário de fechamento aos sábados.';
+      const reply = agenda ? 'Vou verificar se há um encaixe. Se não houver, qual outro dia seria bom para você?' :
+        'Vou confirmar o horário deste sábado. A que horas você gostaria de vir?';
+      let stage = 'start';
+      function draw() {
+        const replied = stage === 'replied';
+        const transfer = replied || stage === 'handoff';
+        const complete = replied || stage === 'done';
+        const answerName = review ? (complete ? 'Resposta aprovada' : 'Aguardando aprovação') :
+          complete ? 'Resposta da Jade' : 'Sugestão da Jade';
+        const label = review ? 'Aprovar resposta' : answer ? 'Testar resposta' : 'Testar triagem';
+        const topic = classify ? 'Triagem · ' + (agenda ? 'Agendamento' : 'Funcionamento') : 'Mensagem recebida';
+        const sources = [
+          base && card('time', 'Regra da loja', 'Aberta de segunda a sábado.'),
+          agenda && card('calendar', 'Agenda de amanhã', 'Horários disponíveis · 10h e 15h'),
+        ].filter(Boolean);
+        const chat = `<div class="pv-name">${icon('jade')} Jade <span>Atendimento</span></div>
+          <div class="pv-chat">
+            <div>${ask}</div>
+            ${classify ? '<p class="pv-intent' + mark('triagem') + '">' +
+              (!answer && !human && !complete ? 'Aguardando classificação' : topic) + '</p>' : ''}
+            ${answer ? `<div class="pv-bubble${mark('respostas') + mark('agenda') + mark('aprovacao')}">
+              <b>${answerName}</b>${message}
+            </div>` : ''}
+          </div>`;
+        let buttons;
+        if (complete) buttons = action('Reiniciar teste', 'reset', 'restart');
+        else if (transfer) buttons = teamActions();
+        else if (direct) buttons = callTeam();
+        else buttons = action(label, 'play', 'run') + (human ? callTeam() : '');
+        deck.dataset.stage = stage;
+        shell('jade', `
+          ${transfer ? transferSummary(topic, ask, sources, pending) + teamReply(reply, replied) : chat}
+          ${complete && (answer || replied) ? completed : ''}
+          <div class="pv-actions">${buttons}</div>`);
+      }
+      draw();
+      deck.addEventListener('click', event => {
+        const button = event.target.closest('[data-pv]');
+        if (!button) return;
+        const key = button.dataset.pv;
+        stage = key === 'run' ? 'done' : key === 'handoff' ? 'handoff' : key === 'reply' ? 'replied' : 'start';
+        destaque = null;
+        draw();
+        focusAction(key === 'back' ? '[data-pv=handoff]' : '.pv-actions button', key === 'handoff');
+        status.textContent = [...deck.querySelectorAll('.pv-chat,.pv-handoff,.pv-proposal,.pv-outcome')]
+          .map(el => el.innerText).join('. ');
+      });
     }
+    if (tipo === 'ia') return jade();
 
     // Cada combinação tem uma única unidade e um aviso opcional nesta simulação.
     function storefront({assistant, inventory, catalog, automated}) {
@@ -775,7 +871,6 @@
       if (tipo === 'site') site();
       if (tipo === 'sistema') shop();
       if (tipo === 'automacao') automate();
-      if (tipo === 'ia') jade();
     }
     render();
     deck.addEventListener('click', event => {

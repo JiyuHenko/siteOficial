@@ -592,6 +592,35 @@ async function test(width, manual) {
   // A simulação funciona mesmo sem o interpretador. Consultar a cotação
   // não registra a conversa nem altera o conteúdo do orçamento.
   await page.goto(origin + '/products/jade');
+  // A caixa de entrada mantém os dois rascunhos separados. Um exemplo
+  // só pode preencher um campo vazio e a resposta manual não vai para a voz.
+  const inboxAnswer = find('#answer');
+  await find('#inbox').selectOption({index:2});
+  await inboxAnswer.fill('TesteLocal Jade');
+  await activate('#take');
+  assert.match(await find('#team-next').innerText(), /desconto/);
+  assert.equal(await inboxAnswer.inputValue(), '');
+  assert.ok(await find('#approve').isDisabled());
+  await activate('#team-draft');
+  assert.ok(await find('#answer:focus').isVisible());
+  assert.match(await inboxAnswer.inputValue(), /três peças/);
+  await inboxAnswer.fill('TesteLocal Equipe');
+  assert.ok(await find('#team-draft').isHidden());
+  await activate('#take');
+  assert.equal(await inboxAnswer.inputValue(), 'TesteLocal Jade');
+  await activate('#take');
+  await find('#inbox').selectOption({index:1});
+  assert.ok(await find('#team-note').isHidden());
+  await find('#inbox').selectOption({index:2});
+  assert.equal(await inboxAnswer.inputValue(), 'TesteLocal Equipe');
+  assert.ok(await find('#ouvir-jade').isHidden());
+  await activate('#approve');
+  assert.ok(await find('#team-note').isHidden());
+  assert.ok(!await inboxAnswer.isEditable());
+  assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
+  await activate('.workbench [data-reset]');
+  assert.match(await inboxAnswer.inputValue(), /Luísa/);
+  assert.equal(await find('#produto a[data-jornada-link=configurador]').getAttribute('href'), '/monte-seu-projeto#jade-crm');
   const jadeFaq = '.questions details:has(a[href="/monte-seu-projeto#jade-crm"])';
   await click(jadeFaq + ' summary');
   await click(jadeFaq + ' a');
@@ -601,18 +630,53 @@ async function test(width, manual) {
   assert.match(await integrationDemo.innerText(), /Cotação anterior · 8 bolsas/);
   assert.match(await integrationDemo.innerText(), /12 bolsas ficam em R\$ 1\.080/);
   assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
+  const teamAction = key => activate('.pv-tools-demo [data-pv=' + key + ']');
+  await teamAction('handoff');
+  const teamBrief = find('.pv-handoff');
+  assert.match(await teamBrief.innerText(), /12 bolsas lilás até sexta/);
+  assert.match(await teamBrief.innerText(), /8 bolsas/);
+  assert.match(await teamBrief.innerText(), /Estoque e prazo/);
+  assert.match(await teamBrief.innerText(), /R\$ 1\.080/);
+  assert.equal(await integrationDemo.locator('input,textarea,a').count(), 0);
+  await activate('[data-route=pickup]');
+  await teamAction('back');
+  assert.ok(await find('[data-pv=handoff]:focus').isVisible());
+  await teamAction('handoff');
+  assert.equal(await find('[data-route=pickup]').getAttribute('aria-pressed'), 'true');
   await activate('[data-delivery=all]');
   assert.equal(await integrationDemo.getAttribute('data-stage'), 'start');
   await activate(advance);
   assert.match(await find(advance).innerText(), /Aprovar resposta/);
+  await teamAction('handoff');
+  assert.match(await find('.pv-human').innerText(), /CEP/);
   assert.equal(await integrationDemo.locator('.pv-finished').count(), 0);
-  await activate(advance);
+  await teamAction('reply');
   assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+  assert.ok(await find('[data-pv=reply]').isHidden());
+  assert.match(await find('.pv-writes').innerText(), /equipe pediu o CEP/);
   await activate('[data-delivery=first]');
-  assert.equal(await integrationDemo.getAttribute('data-stage'), 'review');
-  await activate('.pv-tools-demo [data-pv=restart]');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'handoff');
+  assert.match(await find('.pv-human').innerText(), /retirar/);
+  await teamAction('reply');
+  assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
+  await teamAction('restart');
   await activate('[data-delivery=all]');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'replied');
+  assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+  await teamAction('restart');
+  await activate(advance);
+  await activate(advance);
   assert.equal(await integrationDemo.getAttribute('data-stage'), 'done');
+  assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+  assert.doesNotMatch(await find('.pv-writes').innerText(), /retirada|CEP/);
+  await teamAction('restart');
+  await activate(advance);
+  await teamAction('handoff');
+  await activate('[data-route=pickup]');
+  await teamAction('reply');
+  assert.match(await find('.pv-writes').innerText(), /equipe sugeriu a retirada/);
+  assert.doesNotMatch(await find('.pv-writes').innerText(), /CEP/);
+  assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
   await click('#choose-order');
   await click('#review-build');
   assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade/i);
@@ -622,13 +686,44 @@ async function test(width, manual) {
   await click('#features label:has([value=aprovacao])');
   await activate(advance);
   assert.match(await find(advance).innerText(), /Simular resposta/);
+  await teamAction('handoff');
+  await teamAction('reply');
   await activate('#use-tasks');
   for (const id of ['catalog','chat','history']) assert.equal(await stage(id).inputValue(), 'first');
   for (const id of ['log','lead']) assert.equal(await stage(id).inputValue(), 'later');
   await click('#review-build');
   assert.match(await message.inputValue(), /registrar a conversa e criar uma oportunidade/);
   assert.match(await message.inputValue(), /atender pelo chat e consultar o catálogo/);
-  assert.doesNotMatch(await message.inputValue(), /cotação|Lia |R\$|bolsa|aprovação/i);
+  assert.doesNotMatch(await message.inputValue(), /cotação|Lia |R\$|bolsa|aprovação|CEP|sexta|retirada/i);
+
+  // Sem catálogo na primeira entrega e com atendimento humano adiado.
+  await click('#edit-order');
+  await stage('catalog').selectOption('later');
+  await click('#priorities label:has([value=humano])');
+  await click('#edit-features');
+  await activate(advance);
+  assert.ok(await find('[data-pv=handoff]').isHidden());
+  assert.doesNotMatch(await integrationDemo.innerText(), /R\$/);
+  await activate('[data-delivery=all]');
+  await activate(advance);
+  await teamAction('handoff');
+  assert.match(await teamBrief.innerText(), /R\$ 1\.080/);
+  await click('#features label:has([value=humano])');
+  await activate('[data-delivery=all]');
+  await activate(advance);
+  assert.ok(await find('[data-pv=handoff]').isHidden());
+
+  await page.goto('about:blank');
+  await load('agenda');
+  await activate('.pv-jade [data-pv=run]');
+  assert.match(await find('.pv-jade').innerText(), /Resposta aprovada/);
+  assert.ok(await teamBrief.isHidden());
+  await activate('.pv-jade [data-pv=restart]');
+  await activate('.pv-jade [data-pv=handoff]');
+  assert.match(await teamBrief.innerText(), /10h e 15h/);
+  assert.match(await teamBrief.innerText(), /encaixe depois das 17h/);
+  await activate('.pv-jade [data-pv=reply]');
+  assert.match(await find('.pv-human').innerText(), /Resposta da equipe/);
 
   await page.goto(origin + '/tecnologia-para-comercio');
   const faq = '.sv-options details:has(a[href="/monte-seu-projeto#catalogo-estoque"])';
@@ -1172,7 +1267,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, transferência para a equipe, caixa de entrada, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {
