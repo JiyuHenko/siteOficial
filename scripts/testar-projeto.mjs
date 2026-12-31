@@ -33,6 +33,7 @@ async function test(width, manual) {
   });
   const find = selector => page.locator(selector);
   const click = selector => mobile ? find(selector).tap() : find(selector).click();
+  const activate = selector => mobile ? find(selector).tap() : find(selector).press('Enter');
   async function sample(id) {
     const group = '#jp-samples details:has(' + id + ')';
     if (!await find(id).isVisible()) await click(group + ' summary');
@@ -62,7 +63,48 @@ async function test(width, manual) {
     await stage('history', '#jp-options').selectOption('later');
     await click('#jp-revise');
     await click('#jp-apply');
+
+    // Preservar uma tarefa e recuperar uma etapa são decisões independentes.
+    const task = id => '#jp-tasks [data-task=' + id + ']';
+    const change = id => find(task(id)).getAttribute('data-change');
+    async function compareTasks() {
+      await click('#jp-next');
+      await click('#jp-options button:first-child');
+      if (!await find('#jp-tasks').evaluate(el => el.open)) await activate('#jp-tasks > summary');
+    }
+    await click('.jp-line .jp-open');
+    await sample('#jp-integrate');
+    await click('#jp-suggest');
+    await click('#jp-options [data-goal=crm][value=history]');
+    await stage('log', '#jp-options').selectOption('first');
+    await compareTasks();
+    assert.equal(await change('history'), 'remove');
+    assert.equal(await change('log'), 'move');
+    await activate(task('history') + ' button');
+    assert.equal(await change('history'), 'keep');
+    assert.equal(await change('log'), 'move');
+    await activate(task('log') + ' button');
+    assert.equal(await change('log'), 'keep');
+    await click('#jp-apply');
     await click('#choose-order');
+    assert.equal(await stage('history').inputValue(), 'first');
+    assert.equal(await stage('log').inputValue(), 'later');
+    await click('#edit-features');
+
+    // Uma tarefa sem etapa definida também entra na comparação. Desfazer
+    // a nova integração deve restaurar o pedido anterior, inclusive o CRM.
+    await click('.jp-line .jp-open');
+    await sample('#jp-site-stages');
+    await click('#jp-suggest');
+    await stage('capture', '#jp-options').selectOption('');
+    await compareTasks();
+    assert.equal(await change('capture'), 'add');
+    assert.equal(await change('history'), 'keep');
+    await click('#jp-apply');
+    await click('#jp-undo');
+    await click('#choose-order');
+    assert.equal(await stage('capture').count(), 0);
+    assert.equal(await find('#existing-tools [data-tool=site]').count(), 0);
   }
   assert.equal(await stage('history').inputValue(), 'first');
   assert.equal(await stage('log').inputValue(), 'later');
@@ -86,7 +128,6 @@ async function test(width, manual) {
   assert.doesNotMatch(storage, /TesteLocal|Já uso um CRM/);
 
   // O guia oferece a prévia junto com o Labs. Na revisão, o pedido fica na aba atual.
-  const activate = selector => mobile ? find(selector).tap() : find(selector).press('Enter');
   const guide = 'dialog.cm-jade[open] .jg-actions';
   const simulations = [
     ['pedidos', 'aviso-estoque', '/labs#pedido', '.pv-stock'],
@@ -548,6 +589,47 @@ async function test(width, manual) {
     assert.deepEqual(await chosen(), ['caixa','estoque','pedidos']);
     assert.ok(await find('.pv-linked').isVisible());
   }
+  // A simulação funciona mesmo sem o interpretador. Consultar a cotação
+  // não registra a conversa nem altera o conteúdo do orçamento.
+  await page.goto(origin + '/products/jade');
+  const jadeFaq = '.questions details:has(a[href="/monte-seu-projeto#jade-crm"])';
+  await click(jadeFaq + ' summary');
+  await click(jadeFaq + ' a');
+  const integrationDemo = find('.pv-tools-demo');
+  const advance = '.pv-tools-demo [data-pv=continue]';
+  await activate(advance);
+  assert.match(await integrationDemo.innerText(), /Cotação anterior · 8 bolsas/);
+  assert.match(await integrationDemo.innerText(), /12 bolsas ficam em R\$ 1\.080/);
+  assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
+  await activate('[data-delivery=all]');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'start');
+  await activate(advance);
+  assert.match(await find(advance).innerText(), /Aprovar resposta/);
+  assert.equal(await integrationDemo.locator('.pv-finished').count(), 0);
+  await activate(advance);
+  assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
+  await activate('[data-delivery=first]');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'review');
+  await activate('.pv-tools-demo [data-pv=restart]');
+  await activate('[data-delivery=all]');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'done');
+  await click('#choose-order');
+  await click('#review-build');
+  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade/i);
+
+  await page.goto('about:blank');
+  await load('jade-crm');
+  await click('#features label:has([value=aprovacao])');
+  await activate(advance);
+  assert.match(await find(advance).innerText(), /Simular resposta/);
+  await activate('#use-tasks');
+  for (const id of ['catalog','chat','history']) assert.equal(await stage(id).inputValue(), 'first');
+  for (const id of ['log','lead']) assert.equal(await stage(id).inputValue(), 'later');
+  await click('#review-build');
+  assert.match(await message.inputValue(), /registrar a conversa e criar uma oportunidade/);
+  assert.match(await message.inputValue(), /atender pelo chat e consultar o catálogo/);
+  assert.doesNotMatch(await message.inputValue(), /cotação|Lia |R\$|bolsa|aprovação/i);
+
   await page.goto(origin + '/tecnologia-para-comercio');
   const faq = '.sv-options details:has(a[href="/monte-seu-projeto#catalogo-estoque"])';
   await click(faq + ' summary');
@@ -1090,7 +1172,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {

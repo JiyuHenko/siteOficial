@@ -72,10 +72,45 @@
   @keyframes pv-enter { from { opacity:.55; transform:translateY(4px) } }
 }
 
+/* As duas entregas usam o mesmo pedido fictício. */
+#preview-screen .pv-tools-demo {
+  --accent:#125946; color:#17362f; background:linear-gradient(158deg,#e7f6f2,#f5f9f9 55%,#f2effc);
+  min-height:0; gap:clamp(9px,2.5cqw,14px); font-variant-numeric:tabular-nums
+}
+.pv-versions { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+#preview-screen .pv-versions button { min-height:44px; border-radius:11px; background:#ffffffbf; border:1px solid #9ebcb2; padding:7px; color:#254e43; font-size:.95em }
+#preview-screen .pv-versions [aria-pressed=true] { background:var(--accent); color:white; border-color:var(--accent) }
+.pv-version-note { font-size:.94em; text-align:center; color:#406158; text-wrap:balance }
+.pv-tools-demo .pv-message { display:flex; gap:.75em; align-items:flex-start; padding:1em; background:white; border-radius:4px 17px 17px 17px; border:1px solid #17362f14 }
+.pv-initial { width:2.35em; height:2.35em; flex:none; display:grid; place-items:center; border-radius:50%; background:#e4d9fa; color:#532e83; font-weight:800 }
+.pv-tools-demo b { display:block; font-weight:750; margin-bottom:.18em }
+.pv-tools-demo .pv-message b { color:#553c80; font-size:.92em }
+.pv-tools-demo :is(.pv-sources,.pv-writes) { border:1px solid #774db42e; border-radius:12px; background:#ffffffb5; padding-inline:.9em }
+.pv-record { display:flex; gap:.75em; align-items:center; font-size:.94em; padding:.68em 0 }
+.pv-record+.pv-record { border-top:1px solid var(--rule) }
+.pv-record span { color:#4a5364 }
+.pv-price { white-space:nowrap }
+#preview-screen .pv-record .pv-piece svg { width:2.1em; height:2.1em }
+.pv-record svg { color:#7352a6 }
+.pv-record.pv-finished svg,.pv-finished b { color:#126149 }
+.pv-proposal { background:#d1efe5; color:#143d33; padding:.9em 1em; border-radius:16px 4px 16px 16px; align-self:flex-end; width:94% }
+.pv-proposal b,.pv-outcome { display:flex; align-items:center; gap:.5em; color:#115540; font-size:.95em }
+.pv-outcome { font-weight:670 }
+#use-tasks { display:block; margin:10px auto 0; color:var(--mint); font-size:14px; min-height:44px; font-weight:660; text-decoration:underline; text-underline-offset:4px }
+@container (max-width:360px) {
+  .pv-tools-demo .pv-message,.pv-proposal { padding:.78em }
+  .pv-record { font-size:1em }
+  .pv-versions button { text-wrap:balance }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pv-tools-demo .pv-proposal,.pv-tools-demo .pv-outcome { animation:pv-enter .22s ease-out }
+}
+
 /* O pedido compartilhado entre atendimento e loja */
 #preview-modes { display:flex; gap:4px; margin-bottom:12px; padding:4px; background:#14131d; border:1px solid var(--line); border-radius:15px }
 #preview-modes button { flex:1; min-height:44px; padding:6px; font-weight:650; font-size:clamp(13px,1vw,16px); border-radius:11px; color:var(--muted) }
 #preview-modes.four-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#preview-modes.four-modes:has(button:nth-child(5)):not(:has(button[hidden])) button:last-child { grid-column:1/-1 }
 #preview-modes button:hover { color:white }
 #preview-modes [aria-pressed=true] { background:#302640; box-shadow:inset 0 0 0 1px #ccaefe73; color:#e4d0ff }
 #preview-screen .pv-linked { --accent:#156047; background:linear-gradient(145deg,#f6f4ff,#f9fbff 43%,#ecf7f4); color:#232039; font-variant-numeric:tabular-nums }

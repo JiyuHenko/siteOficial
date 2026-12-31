@@ -71,6 +71,7 @@
     const plan = get('jp-plan');
     const status = get('jp-status');
     const diff = get('jp-diff');
+    const tasks = get('jp-tasks');
     const next = get('jp-next');
     const context = get('jp-context');
     const editGoals = get('jp-edit-goals');
@@ -146,6 +147,8 @@
       status.hidden = true;
       diff.hidden = true;
       diff.open = false;
+      tasks.hidden = true;
+      tasks.open = false;
       dialog.scrollTop = 0;
       title.focus({preventScroll:true});
     }
@@ -157,16 +160,14 @@
       panel.append(button);
       return button;
     }
-    function showContext(keys = []) {
-      const roles = {...tools.read(), ...changes};
-      const lines = tools.previewGoals(roles, keys.concat(getCombined()), goalEdits);
-      context.textContent = [tools.describe(roles), ...lines].filter(Boolean).join('\n');
+    function showContext() {
+      context.textContent = tools.describe({...tools.read(), ...changes});
       context.hidden = !context.textContent;
     }
     // A revisão pode voltar às tarefas sem refazer a pergunta sobre
     // aprovação, nem perder uma função ou etapa editada na sugestão.
     function reviewContext(keys) {
-      showContext(keys);
+      showContext();
       const enabled = tools.goalKeys({...tools.read(), ...changes}, keys.concat(getCombined()));
       if (!enabled.length) return;
       editGoals.hidden = false;
@@ -208,9 +209,7 @@
       const keys = Object.keys(selections);
       const multiple = keys.length > 1;
       const keep = getCombined().filter(key => !keys.includes(key));
-      const hasEarlyTask = tools.needsAI({...tools.read(), ...changes}, keys, goalEdits);
-      const deferredAI = selections.ia?.every(id => currentPhase('ia', id) === 'later');
-      const timed = keys.some(key => timing[key]) || (hasEarlyTask && deferredAI);
+      const timed = keys.some(key => timing[key]);
       const payment = saleExample && selections.sistema?.includes('pedidos') && selections.sistema.includes('caixa');
       const hint = payment ? (saleExample === 'split' ?
         'Com Pedidos e Caixa, você pode comparar uma venda à vista e em duas vezes.' :
@@ -249,8 +248,6 @@
           group.append(row);
         }
       }
-      submit.hidden = timed;
-      plan.hidden = !timed;
       updateSubmit();
     }
     function readSelections() {
@@ -333,22 +330,84 @@
       diff.scrollIntoView({block:'nearest'});
     }
 
-    function updateComparison(disabled) {
+    const titles = {
+      add:['Entra', 'Entram'], remove:['Sai', 'Saem'],
+      move:['Muda de etapa', 'Mudam de etapa'], keep:['Continua', 'Continuam'],
+    };
+    function countsFor(groups) {
+      const counts = [];
+      for (const [type, names] of Object.entries(titles)) {
+        const count = groups[type].length;
+        if (type !== 'keep' && count) counts.push(count + ' ' + names[count === 1 ? 0 : 1].toLowerCase());
+      }
+      return counts.join(' · ');
+    }
+
+    function keepTask(key, id, from) {
+      // Só altere o rascunho da sugestão. A seleção original ainda é necessária
+      // para comparar as demais tarefas e para desfazer a aplicação.
+      goalEdits[key] = {...tools.selectedGoals(key, goalEdits), [id]:from};
+      if (staged) updatePlan();
+      else updateSubmit();
+      tasks.querySelector('summary').focus({preventScroll:true});
+      tasks.scrollIntoView({block:'nearest'});
+    }
+
+    function taskComparison(groups) {
+      const list = get('jp-task-list');
+      const initial = tasks.hidden;
+      tasks.hidden = !groups.length;
+      list.replaceChildren();
+      if (!groups.length) return;
+      const tally = {add:[], remove:[], move:[], keep:[]};
+      for (const {key, where, rows, enabled} of groups) {
+        const section = document.createElement('div');
+        const heading = document.createElement('strong');
+        heading.textContent = where;
+        section.append(heading);
+        for (const {id, label, type, from, to} of rows) {
+          tally[type].push(id);
+          const row = document.createElement('div');
+          row.dataset.task = id;
+          row.dataset.change = type;
+          const copy = document.createElement('div');
+          const detail = document.createElement('span');
+          const when = phase => tools.stages[phase];
+          detail.textContent = type === 'move' ? when(from) + ' → ' + when(to) :
+            titles[type][0] + ' · ' + when(to ?? from);
+          copy.append(label, detail);
+          row.append(copy);
+          if (enabled && (type === 'remove' || type === 'move')) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = type === 'move' ? 'Manter etapa' : 'Manter';
+            button.setAttribute('aria-label', button.textContent + ' · ' + label + ' · ' + when(from));
+            button.addEventListener('click', () => keepTask(key, id, from));
+            row.append(button);
+          }
+          section.append(row);
+        }
+        if (!enabled) {
+          const note = document.createElement('small');
+          note.textContent = 'A sugestão deixa essa integração com a IA fora do pedido.';
+          section.append(note);
+        }
+        list.append(section);
+      }
+      get('jp-task-counts').textContent = countsFor(tally) || 'Mesmas tarefas e etapas';
+      if (initial) tasks.open = !!(tally.remove.length || tally.move.length || (tally.add.length && groups.length === 1));
+    }
+
+    function updateComparison(selections, preview, disabled) {
+      taskComparison(preview.groups);
       diff.hidden = disabled;
       if (disabled) return;
-      const selections = staged || readSelections();
-      const groups = compare(selections, readPhases());
+      const groups = preview.features;
       const list = get('jp-diff-list');
-      const counts = [];
-      const titles = {
-        add:['Entra', 'Entram'], remove:['Sai', 'Saem'],
-        move:['Muda de etapa', 'Mudam de etapa'], keep:['Continua', 'Continuam'],
-      };
       list.replaceChildren();
       for (const [type, rows] of Object.entries(groups)) {
         if (!rows.length) continue;
         const name = titles[type][rows.length === 1 ? 0 : 1];
-        if (type !== 'keep') counts.push(rows.length + ' ' + name.toLowerCase());
         const block = document.createElement('div');
         block.dataset.change = type;
         const title = document.createElement('strong');
@@ -383,7 +442,7 @@
         list.append(block);
       }
       const same = plan.hidden ? 'Mesmas funções e etapas' : 'Mesmas funções · revise as etapas';
-      get('jp-counts').textContent = counts.join(' · ') || same;
+      get('jp-counts').textContent = countsFor(groups) || same;
     }
 
     function updatePlan() {
@@ -399,19 +458,32 @@
         }
       }
       const first = phases.filter(phase => phase === 'first').length;
-      const conflict = staged.ia && !selects.some(select => select.dataset.kind === 'ia' && select.value === 'first') &&
-        tools.needsAI({...tools.read(), ...changes}, Object.keys(staged), goalEdits);
-      submit.disabled = unresolved || !first || !!conflict;
-      updateComparison(submit.disabled);
+      const preview = compare(staged, readPhases(), changes, goalEdits);
+      submit.disabled = unresolved || !first || preview.conflict;
+      updateComparison(staged, preview, submit.disabled);
       status.classList.toggle('jp-warning', submit.disabled);
       status.textContent = unresolved ? 'Encontrei prazos diferentes para a mesma escolha. Selecione a etapa.' :
-        conflict ? 'Há tarefas de IA na primeira entrega. Inclua ao menos uma função de IA nessa etapa ou reveja as tarefas.' :
+        preview.conflict ? conflictMessage(staged) :
         !first ? 'Escolha pelo menos uma função para a primeira entrega ou volte e adicione outra função.' :
         first + ' na primeira entrega · ' + (phases.length - first) + ' para depois';
     }
+    function conflictMessage(selections) {
+      return selections.ia ? 'Há tarefas de IA na primeira entrega. Inclua uma função de IA nessa etapa ou reveja as tarefas.' :
+        'O atendimento com IA ficou para depois. Em “Editar tarefas e etapas”, reveja as tarefas da primeira entrega.';
+    }
     function updateSubmit() {
-      const button = plan.hidden ? submit : plan;
-      button.disabled = !panel.querySelector('input:checked');
+      const selections = readSelections();
+      const preview = compare(selections, null, changes, goalEdits);
+      // Uma tarefa recuperada pode exigir IA antes do prazo atual.
+      const review = Object.keys(selections).some(key => timing[key]) || (preview.conflict && !!selections.ia);
+      plan.hidden = !review;
+      submit.hidden = review;
+      const button = review ? plan : submit;
+      const blocked = preview.conflict && !selections.ia;
+      status.hidden = !blocked;
+      status.classList.toggle('jp-warning', blocked);
+      status.textContent = blocked ? conflictMessage(selections) : '';
+      button.disabled = blocked || !panel.querySelector('input:checked');
       for (const group of panel.querySelectorAll('details')) {
         const labels = [...group.querySelectorAll('input:checked')].map(input =>
           kinds[input.dataset.kind].features[input.value][0]);
@@ -420,7 +492,7 @@
         description.classList.toggle('jp-missing', !labels.length);
         if (!labels.length) button.disabled = true;
       }
-      updateComparison(button.disabled);
+      updateComparison(selections, preview, button.disabled);
     }
     function clarify(kind, result, done = review, ids = result.hits[kind], pending = result.conflicts?.[kind] || []) {
       if (pending.length) {
@@ -673,14 +745,16 @@
       if (!undo) return;
       if (!profileStep) restoreDraft();
       notice.hidden = false;
-      get('jp-preview').hidden = !saleExample || !selections.sistema?.includes('pedidos') || !selections.sistema.includes('caixa') ||
-        !get('preview-screen').querySelector('[data-payment]');
+      const sale = saleExample && selections.sistema?.includes('pedidos') && selections.sistema.includes('caixa') &&
+        get('preview-screen').querySelector('[data-payment]');
+      get('jp-preview').hidden = !sale && !get('preview-screen').querySelector('.pv-tools-demo');
       const label = keys.length > 1 ? keys.length + ' soluções' : kinds[keys[0]].name;
       notice.querySelector('span').textContent = phases ? 'Funções e etapas aplicadas' : 'Sugestão aplicada · ' + label;
     });
     get('jp-preview').addEventListener('click', () => {
       const screen = get('preview-screen');
-      screen.querySelector('[data-payment][aria-pressed=true]')?.focus({preventScroll:true});
+      const target = screen.querySelector('[data-payment][aria-pressed=true], [data-delivery][aria-pressed=true], .pv-tools-demo .pv-btn');
+      target?.focus({preventScroll:true});
       screen.closest('.build-preview').scrollIntoView({block:'start'});
     });
     get('jp-undo').addEventListener('click', () => undo?.());

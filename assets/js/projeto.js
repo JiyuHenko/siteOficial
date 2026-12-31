@@ -103,6 +103,12 @@
       description:'Escolha a cor e o aro. Reserve a última unidade e troque de tamanho para ver como a vitrine acompanha o estoque de cada opção.',
       features:{site:['catalogo'], sistema:['estoque']},
     },
+    'jade-crm': {
+      title:'Do site ao CRM com a Jade',
+      description:'Compare a primeira entrega com o projeto completo. Os dados são fictícios. Use as tarefas no projeto se fizerem sentido para sua equipe.',
+      features:{ia:['respostas','aprovacao','humano']},
+      tasks:{site:{chat:'first', catalog:'first'}, crm:{history:'first', log:'later', lead:'later'}},
+    },
     'devolucao': {
       title:'Devolução de uma compra',
       description:'A loja já recebeu a primeira parcela. Devolva a compra agora ou receba o restante antes de testar o estorno.',
@@ -244,6 +250,8 @@
   // A prévia é ilustrativa. Somente uma escolha explícita altera o orçamento.
   const modes = byId('preview-modes');
   const individual = byId('preview-single');
+  const connected = byId('preview-tools');
+  const useTasks = byId('use-tasks');
   const together = byId('preview-together');
   const calendar = byId('preview-calendar');
   const stock = byId('preview-stock');
@@ -269,7 +277,8 @@
   let counterSale, linkedSale;
   let mode = lab?.features.ia && lab.features.sistema ? together : individual;
   if (lab?.features.site) mode = lab.features.site.includes('agenda') ? calendar : stock;
-  if ((mode === stock || mode === calendar || lab === installments || lab === returns) && window.CMPrevia) {
+  if (lab?.tasks) mode = connected;
+  if ((mode === stock || mode === calendar || mode === connected || lab === installments || lab === returns) && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
     modes.before(byId(entry));
   }
@@ -344,8 +353,10 @@
     byId('calendar-option').hidden = !window.CMPrevia || !fromAgenda || combined() || !has('ia','agenda') ||
       !plainSite || !!tools.read().site || !picker.showModal;
     removeSite.hidden = !siteAdded || !slots || scope.length !== 2 || !plainSite;
-    modes.hidden = !window.CMPrevia || !(slots || order || storefront);
-    modes.classList.toggle('four-modes', storefront && slots && order);
+    const tasks = kind === 'ia' && count ? previewTasks() : null;
+    connected.hidden = !tasks;
+    modes.hidden = !window.CMPrevia || !(slots || order || storefront || tasks);
+    modes.classList.toggle('four-modes', [slots, order, storefront, tasks].filter(Boolean).length >= 3);
     stock.hidden = !storefront;
     stock.textContent = catalog ? (withJade ? 'Vitrine + Jade' : automated ? 'Vitrine + aviso' : 'Site + sistema') :
       withJade ? 'Estoque + Jade' : 'Reposição';
@@ -353,10 +364,12 @@
     calendar.hidden = !slots;
     individual.textContent = kind === 'site' ? 'Só site' : kind === 'ia' ? 'Só Jade' : kind === 'automacao' ? 'Só automação' : 'Só sistema';
     const selected = mode.hidden || modes.hidden ? individual : mode;
-    for (const button of [individual, stock, calendar, together]) button.setAttribute('aria-pressed', String(button === selected));
+    useTasks.hidden = selected !== connected || !tasks?.example;
+    for (const button of [individual, stock, calendar, connected, together]) button.setAttribute('aria-pressed', String(button === selected));
     const stockTitle = catalog ? (withJade ? 'Catálogo, estoque e Jade' : 'Catálogo e estoque') :
       withJade ? 'Estoque e atendimento' : 'Estoque e reposição';
-    byId('preview-name').textContent = selected === stock ? stockTitle :
+    byId('preview-name').textContent = selected === connected ? 'Jade e integrações' :
+      selected === stock ? stockTitle :
       selected === calendar ? 'Agenda compartilhada' :
       selected === together ? 'Pedido na loja' :
       kind === 'automacao' && items.includes('reposicao') ? 'Automação da loja' : kinds[kind].preview;
@@ -367,6 +380,8 @@
       note.className = 'empty-preview';
       note.textContent = count ? describe(kind, items) : 'Sua prévia aparece aqui quando você escolhe uma função.';
       screen.replaceChildren(note);
+    } else if (selected === connected) {
+      window.CMPrevia('tools', items, highlight, tasks);
     } else if (selected === stock) {
       const assistant = !withJade ? 'none' : has('ia','aprovacao') ? 'review' : 'auto';
       const previous = screen.querySelector('.pv-stock')?.dataset;
@@ -584,8 +599,10 @@
   // não há uma decisão. A ausência da chave significa que ela ficou de fora.
   const stages = {first:'Primeira entrega', later:'Para depois', '':'A definir'};
   function validGoals(key, selection) {
-    return Object.fromEntries(Object.entries(selection || {}).filter(([id, phase]) =>
-      Object.hasOwn(integrations[key].options, id) && Object.hasOwn(stages, phase)));
+    // Manter uma tarefa não deve trocar a ordem do texto no orçamento.
+    return Object.fromEntries(Object.keys(integrations[key].options)
+      .filter(id => Object.hasOwn(selection || {}, id) && Object.hasOwn(stages, selection[id]))
+      .map(id => [id, selection[id]]));
   }
   function goalEntries(roles, keys, selection) {
     const lines = [];
@@ -751,12 +768,9 @@
   });
 
   const tools = {
-    integrations, goalKeys, goalField, readGoal,
+    integrations, stages, goalKeys, goalField, readGoal,
     selectedGoals(key, edits) {
       return edits[key] ?? goals[key] ?? {};
-    },
-    previewGoals(roles, keys, edits) {
-      return goalEntries(roles, keys, {...goals, ...edits}).map(line => line.text);
     },
     needsAI(roles, keys, edits = {}) {
       return goalKeys(roles, keys).some(key => Object.values(this.selectedGoals(key, edits)).includes('first'));
@@ -803,6 +817,36 @@
     existingTools.hidden = !existingTools.childElementCount;
     byId('tools-label').textContent = existingTools.hidden ? 'O que sua equipe já usa?' : 'Outras ferramentas que sua equipe usa';
   }
+
+  // Uma simulação usa só os códigos das tarefas. O exemplo da página da Jade
+  // fica separado das escolhas reais até a pessoa decidir usá-lo.
+  let conversation;
+  function previewTasks() {
+    const roles = tools.read();
+    const example = !!lab?.tasks && !labStart.hidden && !Object.keys(roles).length;
+    const selection = example ? lab.tasks : goals;
+    const keys = example ? Object.keys(selection) : goalKeys(roles, scope);
+    const tasks = Object.assign({}, ...keys.map(key => validGoals(key, selection[key])));
+    const ids = Object.keys(tasks);
+    if (!ids.length) {
+      conversation = null;
+      return null;
+    }
+    const early = first('ia');
+    const signature = JSON.stringify([tasks, early, active('ia')]);
+    if (conversation?.signature !== signature) {
+      const initial = early.length && ids.some(id => tasks[id] === 'first');
+      conversation = {signature, version:initial ? 'first' : 'all', first:'start', all:'start'};
+    }
+    return {tasks, example, first:early, progress:conversation};
+  }
+  useTasks.addEventListener('click', () => {
+    if (useTasks.hidden || !previewTasks()?.example) return;
+    goals = structuredClone(lab.tasks);
+    setTools({site:'connect', crm:'connect'});
+    useTasks.hidden = true;
+    byId('choose-order').click();
+  });
 
   function generate(now, future, link, context) {
     const extra = need.value.trim();
@@ -1050,13 +1094,14 @@
   byId('features').addEventListener('change', ({target}) => {
     begin();
     assistant?.clearUndo();
-    labStart.hidden = true;
+    if (!lab?.tasks) labStart.hidden = true;
     if (kind === 'site') siteAdded = false;
     if (target.checked) current.chosen.add(target.value);
     else {
       current.chosen.delete(target.value);
       current.later.delete(target.value);
     }
+    if (!current.chosen.size && kind === 'ia') conversation = null;
     updatePreview(target.checked ? target.value : null);
   });
   byId('preview-screen').addEventListener('click', event => {
@@ -1180,6 +1225,7 @@
     byId('connection-summary').hidden = true;
     byId('connection-summary').querySelector('dd').textContent = '';
     goals = {};
+    conversation = null;
     setTools({});
     showGoals();
     byId('tools-summary').hidden = true;
@@ -1213,7 +1259,7 @@
 
   // Comparar e aplicar usam o mesmo plano. As prévias visitadas podem guardar
   // prioridades, mas só as funções do pedido atual entram na comparação.
-  function suggestionPlan(selections, phases) {
+  function suggestionPlan(selections, phases, changes, goalEdits) {
     const keys = Object.keys(selections);
     const included = combined() ? [...new Set([...scope, ...keys])] : keys;
     const updates = new Map();
@@ -1223,11 +1269,22 @@
         (phases?.[key][id] ?? currentPhase(key, id)) === 'later'));
       updates.set(key, {chosen, later});
     }
-    return {included, updates};
+    const confirmed = {...tools.read(), ...changes};
+    for (const [key, role] of Object.entries(changes)) {
+      if (role === 'ignore') delete confirmed[key];
+    }
+    const tasks = {...goals};
+    for (const key of Object.keys(integrations)) {
+      if (confirmed[key] !== 'connect') delete tasks[key];
+      else if (included.includes('ia') && Object.hasOwn(goalEdits, key)) {
+        tasks[key] = validGoals(key, goalEdits[key]);
+      }
+    }
+    return {included, updates, confirmed, tasks};
   }
 
-  function compareSuggestion(selections, phases) {
-    const {included, updates} = suggestionPlan(selections, phases);
+  function compareSuggestion(selections, phases, changes, goalEdits) {
+    const {included, updates, confirmed, tasks} = suggestionPlan(selections, phases, changes, goalEdits);
     const result = {add:[], remove:[], move:[], keep:[]};
     for (const [key, project] of Object.entries(kinds)) {
       const next = updates.get(key) || models.get(key);
@@ -1240,7 +1297,25 @@
         result[type].push({key, id, label, from, to});
       }
     }
-    return result;
+    // Uma etapa vazia significa “A definir”. Só null indica uma tarefa ausente.
+    const before = goalKeys(tools.read(), scope);
+    const after = goalKeys(confirmed, included);
+    const groups = [];
+    for (const [key, {where, options}] of Object.entries(integrations)) {
+      const enabled = after.includes(key);
+      const rows = [];
+      for (const [id, [label]] of Object.entries(options)) {
+        const from = before.includes(key) ? goals[key]?.[id] ?? null : null;
+        const to = enabled ? tasks[key]?.[id] ?? null : null;
+        if (from === null && to === null) continue;
+        const type = from === null ? 'add' : to === null ? 'remove' : from !== to ? 'move' : 'keep';
+        rows.push({id, label, from, to, type});
+      }
+      if (rows.length) groups.push({key, where, rows, enabled});
+    }
+    const early = groups.some(group => group.rows.some(row => row.to === 'first'));
+    const conflict = early && !Object.values(result).some(rows => rows.some(row => row.key === 'ia' && row.to === 'first'));
+    return {features:result, groups, conflict};
   }
 
   // A revisão só modifica a seleção ao confirmar. Guarde os modelos anteriores
@@ -1254,25 +1329,17 @@
     begin();
     const before = {
       kind, page, scope, mode, counterSale:structuredClone(counterSale), linkedSale:structuredClone(linkedSale), inventory:structuredClone(inventory),
+      conversation:structuredClone(conversation),
       siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden,
     };
-    const confirmed = {...before.tools, ...changes};
-    for (const [key, role] of Object.entries(changes)) {
-      if (role === 'ignore') delete confirmed[key];
-    }
-    const {included, updates} = suggestionPlan(selections, phases);
-    goals = {...before.goals};
-    for (const key of Object.keys(integrations)) {
-      if (confirmed[key] !== 'connect') delete goals[key];
-      else if (included.includes('ia') && Object.hasOwn(goalEdits, key)) {
-        goals[key] = validGoals(key, goalEdits[key]);
-      }
-    }
+    const {included, updates, confirmed, tasks} = suggestionPlan(selections, phases, changes, goalEdits);
+    goals = tasks;
     setTools(confirmed);
     for (const [key, model] of updates) models.set(key, model);
     byId('prefill').hidden = true;
     labStart.hidden = true;
     siteAdded = false;
+    conversation = null;
     const demo = ['refund','refund-split','split'].includes(saleExample) &&
       selections.sistema?.includes('pedidos') && selections.sistema.includes('caixa');
     if (demo) {
@@ -1282,11 +1349,15 @@
     else if (selections.sistema?.includes('estoque') &&
         (selections.site?.includes('catalogo') || selections.automacao?.includes('reposicao') ||
           (selections.ia?.includes('respostas') && !(selections.sistema.includes('pedidos') && selections.ia.includes('aprovacao'))))) mode = stock;
-    setScope(included, demo ? 'sistema' : keys[0]);
+    const connectionsDemo = !demo && selections.ia && goalKeys(confirmed, included)
+      .some(key => Object.keys(goals[key] || {}).length);
+    if (connectionsDemo) mode = connected;
+    setScope(included, demo ? 'sistema' : connectionsDemo ? 'ia' : keys[0]);
     show(0);
     return () => {
       models.clear();
       goals = before.goals;
+      conversation = before.conversation;
       setTools(before.tools);
       before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();

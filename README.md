@@ -128,6 +128,12 @@ Escolha “Etapas no CRM” ou “Etapas no site”. Em “consultar o históric
 
 O campo `goalTiming` guarda a etapa por ferramenta e código da tarefa, separado das funções em `timing`. As alternativas só entram no pedido após a escolha. Confira se “depois do atendimento” descreve o fluxo da conversa e se “depois de dois meses” indica outra etapa. Se todas as funções de IA ficaram para depois e há tarefas de IA na primeira entrega, o configurador avisa antes de concluir.
 
+Para comparar sugestões, aplique “Etapas no CRM” em `/monte-seu-projeto#jade`. Peça outra sugestão, desmarque a consulta ao histórico e antecipe o registro da conversa. Confira as mudanças por ferramenta. “Manter” recupera a tarefa e “Manter etapa” restaura a prioridade anterior. “A definir” também é uma escolha válida. Reveja as etapas, aplique e desfaça. Se a integração inteira ficar de fora, a revisão deve indicar a saída sem oferecer a recuperação de tarefas isoladas.
+
+Na página da Jade, a pergunta sobre site e CRM leva a `/monte-seu-projeto#jade-crm`. Compare “Primeira entrega” e “Projeto completo”. A cliente fictícia pediu 8 bolsas antes e quer 12 agora. A Jade só mostra preços se puder consultar o catálogo. O registro da conversa e a oportunidade dependem das tarefas da versão escolhida. Reiniciar uma versão preserva a outra. Teste também sem a aprovação de respostas.
+
+Avance normalmente e confira que as tarefas do exemplo ficam fora do orçamento. Volte ao atalho e escolha “Usar estas tarefas no projeto” para editar as cinco tarefas em Prioridades. Só as escolhas entram no pedido. A simulação usa dados fictícios em memória e funciona sem o interpretador. Ao configurar tarefas manualmente, volte às funções de IA e selecione “Integrações” na prévia.
+
 Para testar sem a Jade, abra `/monte-seu-projeto#ia`. Em Prioridades, use “Integrar meu site” e “Integrar meu CRM”. As duas opções aparecem quando o pedido inclui atendimento com IA e a respectiva ferramenta ainda não consta na lista. É possível escolher as tarefas e suas etapas mesmo com o interpretador indisponível.
 
 Ajuste as tarefas na etapa de Prioridades e confira a descrição em “Integração desejada”. “Ainda não sei” mantém a intenção de integrar sem acrescentar tarefas ao pedido. Confira o texto livre, a remoção da IA e a opção de desfazer. A página não acessa o site nem o CRM do visitante.

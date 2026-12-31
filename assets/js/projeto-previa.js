@@ -87,11 +87,15 @@
         </div><div class="pv-response" role="status" hidden></div>` : ''}`);
     }
 
+    function bagArt() {
+      return `<div class="pv-piece" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M17 16v-5a7 7 0 0 1 14 0v5"/><path d="M12 15h24l4 26H8Z" fill="#ab84dd"/><path fill="#714799" d="m36 15 6 26h-6Z"/><path fill="#e4cafa" d="M12 15h24v10L24 30l-13-5Z"/><rect x="21" y="26" width="6" height="6" rx="2" fill="#fff0bb"/></svg>
+        </div>`;
+    }
+
     function saleProduct() {
       return `<div class="pv-product">
-        <div class="pv-piece" aria-hidden="true">
-          <svg viewBox="0 0 48 48"><path d="M17 16v-5a7 7 0 0 1 14 0v5"/><path d="M12 15h24l4 26H8Z" fill="#ab84dd"/><path fill="#714799" d="m36 15 6 26h-6Z"/><path fill="#e4cafa" d="M12 15h24v10L24 30l-13-5Z"/><rect x="21" y="26" width="6" height="6" rx="2" fill="#fff0bb"/></svg>
-        </div>
+        ${bagArt()}
         <div><b>Bolsa lilás</b><small>${tipo === 'linked' ? 'Pedido #281 · 1 un.' : '1 unidade'}</small></div>
         <strong>R$ 90</strong>
       </div>`;
@@ -137,6 +141,91 @@
           'Uma pessoa pediu um aviso. Simule a volta do produto ao estoque.') + '</p>' : ''}
         ${test(restock && steps.length === 1 ? 'Simular reposição' : 'Testar fluxo')}`);
     }
+
+    // O exemplo acompanha as tarefas escolhidas. Cada versão do projeto
+    // guarda sua própria conversa e só usa textos e valores fictícios.
+    function integrationDemo({tasks, first, progress}) {
+      const ids = Object.keys(tasks);
+      const timed = ids.some(id => tasks[id] !== 'first') || ativos.length !== first.length;
+      const firstReady = first.length && ids.some(id => tasks[id] === 'first');
+      const card = (symbol, label, value, tone = '') =>
+        `<div class="pv-record ${tone}">${symbol === 'bag' ? bagArt() : icon(symbol)}<div><b>${label}</b><span>${value}</span></div></div>`;
+      const version = (id, name) =>
+        `<button type="button" data-delivery="${id}" aria-pressed="${id === progress.version}">${name}</button>`;
+      const reset = '<button type="button" data-pv="restart" aria-label="Reiniciar esta versão" title="Reiniciar esta versão">' + icon('reset') + '</button>';
+      function draw() {
+        const key = progress.version;
+        const full = key === 'all';
+        const hasTask = id => Object.hasOwn(tasks, id) && (full || tasks[id] === 'first');
+        const approval = full ? on('aprovacao') : first.includes('aprovacao');
+        const stage = progress[key];
+        const read = stage !== 'start';
+        const complete = stage === 'done';
+        const available = full || firstReady;
+        const pending = ids.filter(id => tasks[id] !== 'first');
+        const unsure = ids.some(id => !tasks[id]);
+        const name = hasTask('chat') ? 'Chat do site' : hasTask('capture') ? 'Formulário do site' : 'Mensagem recebida';
+        const question = hasTask('history') ? 'Pode refazer meu orçamento para 12 bolsas lilás?' : 'Quero um orçamento para 12 bolsas lilás.';
+        const price = '<strong class="pv-price">R$ 1.080</strong>';
+        const answer = hasTask('catalog') ? 'As 12 bolsas ficam em ' + price + '. Quer que eu confirme o prazo de entrega?' :
+          'Vou confirmar o preço e o prazo para as 12 bolsas com a equipe.';
+        const records = [
+          hasTask('capture') && card('form','Formulário recebido','Lia pediu uma cotação para a loja.'),
+          hasTask('history') && card('time','Histórico no CRM','Cotação anterior · 8 bolsas lilás'),
+          hasTask('catalog') && card('bag','Catálogo do site','Bolsa lilás · R$ 90 por unidade'),
+        ].filter(Boolean);
+        const writes = [
+          hasTask('log') && card('chat',complete ? 'Conversa registrada' : 'Registrar conversa',
+            complete ? 'CRM · Pedido de cotação anexado ao histórico.' : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
+          hasTask('lead') && card('users',complete ? 'Oportunidade criada' : 'Criar oportunidade',
+            complete ? 'CRM · 12 bolsas' + (hasTask('catalog') ? ' · ' + price : '') + ' · Em negociação' : 'Aguardando a resposta.', complete ? 'pv-finished' : ''),
+        ].filter(Boolean);
+        const hasReads = records.length > 0;
+        const label = !read ? hasReads ? 'Consultar e preparar resposta' : 'Preparar resposta' :
+          approval ? 'Aprovar resposta' : 'Simular resposta';
+        const versionNote = full ? unsure ? 'Inclui tarefas com etapa a definir.' : 'Inclui também o que ficou para depois.' :
+          !available ? 'Ainda não há tarefas de IA para a primeira entrega. Veja o projeto completo.' :
+          pending.length === 2 && pending.includes('log') && pending.includes('lead') ?
+            'No projeto completo, a Jade também registra a conversa e cria uma oportunidade no CRM.' :
+          pending.length === 1 ? 'Mais 1 tarefa no projeto completo.' : pending.length ? 'Mais ' + pending.length + ' tarefas no projeto completo.' : 'Só as funções da primeira entrega.';
+        const finalLabel = hasTask('chat') ? 'Resposta no chat' : 'Resposta simulada';
+        deck.dataset.stage = stage;
+        deck.dataset.version = key;
+        shell('tools-demo', `
+          ${timed ? `<div class="pv-versions" role="group" aria-label="Comparar entregas">
+            ${version('first', 'Primeira entrega')}${version('all', 'Projeto completo')}
+          </div><p class="pv-version-note">${versionNote}</p>` : ''}
+          ${available ? `<div class="pv-message"><div class="pv-initial" aria-hidden="true">L</div>
+            <div><b>Lia · ${name}</b><p>${question}</p></div></div>
+          ${read && hasReads ? '<div class="pv-sources">' + records.join('') + '</div>' : ''}
+          ${read ? `<div class="pv-proposal"><b>${icon('jade')}${complete ? finalLabel : approval ? 'Revisão da equipe' : 'Sugestão da Jade'}</b><p>${answer}</p></div>` : ''}
+          ${writes.length ? '<div class="pv-writes">' + writes.join('') + '</div>' : ''}
+          ${complete ? '<p class="pv-outcome">' + icon('ok') + 'Simulação concluída. Nenhuma mensagem foi enviada.</p>' : ''}
+          <div class="pv-actions">
+            ${complete ? action('Simular novamente', 'reset', 'restart') :
+              action(label, read ? 'ok' : 'jade', 'continue') + (read ? reset : '')}
+          </div>` : ''}`);
+      }
+      draw();
+      deck.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        const {delivery, pv} = button.dataset;
+        const key = progress.version;
+        if (delivery) {
+          if (delivery === key) return;
+          progress.version = delivery;
+        } else if (pv === 'restart') progress[key] = 'start';
+        else if (pv === 'continue') progress[key] = progress[key] === 'start' ? 'review' : 'done';
+        draw();
+        const target = deck.querySelector(delivery ? '[data-delivery][aria-pressed=true]' : '.pv-actions button');
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'nearest',behavior:'instant'});
+        status.textContent = [...deck.querySelectorAll('.pv-version-note,.pv-sources,.pv-proposal,.pv-writes,.pv-outcome')]
+          .map(el => el.innerText).join('. ') || 'Simulação reiniciada.';
+      });
+    }
+    if (tipo === 'tools') return integrationDemo(context);
 
     function jade() {
       const agenda = on('agenda');
