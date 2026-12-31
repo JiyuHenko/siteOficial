@@ -1,6 +1,6 @@
 # Custom Mind · Site oficial e roadmap
 
-**Atualizado em 30 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #55](https://github.com/JiyuHenko/siteOficial/commit/d5304d00e282e2935849e62a28a9567e10b16a37)
+**Atualizado em 31 de dezembro de 2026** · [Site oficial](https://www.custommind.com.br/) · [Repositório](https://github.com/JiyuHenko/siteOficial) · [Versão de referência após a PR #56](https://github.com/JiyuHenko/siteOficial/commit/b42bf1fa4e8e4efb62060e593a0a1db3c26c97ca)
 
 ## Onde paramos
 
@@ -27,8 +27,10 @@ Agora dá para testar uma operação e transformar o exemplo em um pedido de or�
 19. **[Devolução](https://www.custommind.com.br/monte-seu-projeto#devolucao)** · A [PR #54](https://github.com/JiyuHenko/siteOficial/pull/54) abre a venda de uma bolsa de R$ 90 com R$ 45 já recebidos. “Devolver compra” permite revisar o estorno de R$ 45 e o cancelamento da outra parcela. Depois da quitação, o estorno é de R$ 90. A loja pode liberar a peça de imediato ou aguardar a conferência. Dá para desfazer, voltar à venda com atraso e comparar as duas formas de pagamento. A [página de comércio](https://www.custommind.com.br/tecnologia-para-comercio#exemplo) distingue a desistência da devolução. O orçamento só recebe a regra se a pessoa pedir.
 20. **[Exemplos da Jade](https://www.custommind.com.br/monte-seu-projeto#jade)** · A mesma PR organiza 16 exemplos em quatro assuntos e permite recuperar a frase original após testar um exemplo. Em “Vendas e devoluções”, escolha “Devolução e estorno”, confira as funções, aplique e use “Ver simulação”. A interpretação continua local, por palavras-chave. A frase não entra no pedido.
 21. **[Comparar funções](https://www.custommind.com.br/monte-seu-projeto#labs-parcelas)** · Com a [PR #55](https://github.com/JiyuHenko/siteOficial/pull/55), peça uma sugestão à Jade e escolha “Vendas e devoluções” e “Estoque e caixa”. A comparação mostra a entrada de Relatórios, a saída de Controle de pedidos e a permanência do atendimento com IA. Clique em “Manter” para conservar Controle de pedidos antes de aplicar. Também é possível conferir mudanças de etapa. As prévias apenas visitadas ficam fora da comparação.
+22. **[Tarefas de integração](https://www.custommind.com.br/monte-seu-projeto#jade)** · Na [PR #56](https://github.com/JiyuHenko/siteOficial/pull/56), a Jade compara o pedido atual com a sugestão. Aplique “Etapas no CRM” e peça uma nova sugestão que retire a consulta ao histórico e antecipe o registro da conversa. “Manter” recupera a tarefa. “Manter etapa” restaura a prioridade anterior, inclusive “A definir”. Quando a integração inteira sai, o resumo explica a mudança. Se uma tarefa precisar de IA antes da etapa prevista, a pessoa pode ajustar as prioridades.
+23. **[Do site ao CRM](https://www.custommind.com.br/monte-seu-projeto#jade-crm)** · O exemplo da [página da Jade](https://www.custommind.com.br/products/jade) parte de uma nova cotação de 12 bolsas. Na primeira entrega, a Jade consulta o catálogo e a cotação anterior de 8 bolsas. Compare com “Projeto completo”, aprove a resposta e veja o registro da conversa e a oportunidade no CRM. Reiniciar uma versão preserva a outra. A prévia também reflete as tarefas configuradas manualmente. Só “Usar estas tarefas no projeto” leva as cinco tarefas do exemplo a Prioridades. A simulação é local e os dados são fictícios.
 
-**Próximo experimento sugerido** — estender a comparação às tarefas de integração. Se a equipe já pediu que a IA consulte o histórico de um CRM e a nova sugestão propuser apenas registrar conversas, mostrar a diferença antes de aplicar. Permitir preservar a tarefa e sua prioridade. Testar a volta à edição, o modo manual e o texto final sem expor a frase do visitante.
+**Próximo experimento sugerido** — deixar a pessoa escolher entre aprovar a resposta e chamar a equipe quando “Atendimento humano” estiver ativo. Mostrar ao atendente o que a cliente pediu, os dados já consultados e o que falta confirmar. Conferir o caso sem catálogo e a primeira entrega sem CRM. Evitar registros em duplicidade ao voltar e manter o resumo fictício fora do orçamento.
 
 ## As seis prioridades originais
 
@@ -39,7 +41,7 @@ Agora dá para testar uma operação e transformar o exemplo em um pedido de or�
 | Portfólio cinematográfico | Carrossel infinito com roda do mouse, trackpad e toque. Nove projetos com recortes para computador e celular. Dois percursos levam do portfólio ao configurador. [Exemplo da Joias Leopoldina](https://www.custommind.com.br/portfolio/joias-leopoldina#telas). | Contar a história de projetos selecionados com problema, decisões, telas e evidências aprovadas. |
 | Analytics e conversão | Eventos do diagnóstico, demonstrações, portfólio, guia, Labs, orçamento e contato na fila local de medição. Rascunho do GTM com oito tags pausadas. | Confirmar consentimento, destino e recebimento no GA4 antes de interpretar conversões. |
 | Custom Mind Labs | [Pedidos](https://www.custommind.com.br/labs) simula reserva, estoque, venda à vista ou em duas vezes, caixa, atraso e estorno. [Agenda](https://www.custommind.com.br/labs-agenda) simula confirmação, remarcação, cancelamento e lista de espera. Cinco cenários em cada experimento e atalhos para montar um projeto. | Escolher o terceiro experimento com base nas dúvidas comerciais mais frequentes. |
-| Jade no site | Guia com simulações de estoque, remarcação e vendas parceladas, comparação de pagamentos e devoluções no configurador, revisão das mudanças antes de aplicar, 16 exemplos em quatro grupos, onze caminhos de diagnóstico e pedidos combinados. A Jade reconhece ferramentas atuais e permite rever etapas e objetivos da IA no site e no CRM. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
+| Jade no site | Guia com simulações de estoque, remarcação e vendas parceladas, comparação de pagamentos e devoluções no configurador, revisão das mudanças antes de aplicar, 16 exemplos em quatro grupos, onze caminhos de diagnóstico e pedidos combinados. A Jade compara as tarefas da IA no site e no CRM. A simulação da cotação permite testar duas etapas de entrega. | Conferir mudanças de ideia e condições de atendimento em uma amostra nova. Comparar regras locais com uma eventual API usando as mesmas frases fictícias. |
 
 ### O que o configurador acrescentou
 
@@ -93,7 +95,9 @@ A ordem abaixo é uma recomendação de trabalho. Não há datas, contratação 
 - [x] Simular a devolução no configurador antes e depois da quitação. Estornar só o valor recebido, cancelar o saldo em aberto e devolver a peça uma única vez no cenário escolhido.
 - [x] Agrupar os 16 exemplos, preservar a frase original durante o teste e oferecer um atalho para a simulação de venda ou estorno.
 - [x] Comparar funções e etapas da sugestão com o pedido atual, manter funções da solução em edição e recuperar o projeto anterior ao desfazer.
-- [ ] Comparar também as tarefas da IA no site e no CRM. Permitir manter uma tarefa e sua prioridade ao revisar uma sugestão.
+- [x] Comparar também as tarefas da IA no site e no CRM. Permitir manter uma tarefa e sua prioridade ao revisar uma sugestão.
+- [x] Comparar duas entregas com a mesma cotação fictícia. Permitir levar as tarefas para Prioridades por escolha explícita e testar sem o interpretador.
+- [ ] Simular a transferência da cotação para uma pessoa da equipe. Mostrar o que já foi consultado e as pendências conforme a etapa selecionada.
 - [ ] Antes de enviar texto a um serviço externo, definir provedor, orçamento de uso, retenção, aviso de privacidade e limites por requisição. O GitHub Pages é estático. Credenciais e chamadas autenticadas precisam ficar em um serviço de servidor.
 - [x] Validar frases claras, ambíguas e sem correspondência, negações simples, preservação do pedido e modo manual com o interpretador indisponível. A interpretação por palavras-chave ainda pode errar em frases complexas.
 
@@ -242,6 +246,8 @@ A [PR #33](https://github.com/JiyuHenko/siteOficial/pull/33) reuniu as soluçõe
 
 **Validação da PR #55.** Conferimos o HTML do configurador, o CSS e os dois scripts de `d5304d0` no domínio oficial. Testamos a troca completa de solução, a preservação da combinação, a mudança de etapa nos dois sentidos, o botão “Manter” e a restauração da venda parcial. Para as duas versões, usamos Chromium em 320, 390, 768, 1024 e 1440 px localmente e em 390 e 1440 px no site publicado. A suíte local passou com e sem interpretador, além dos 636 cenários da Jade e da verificação de medição. Os envios foram bloqueados.
 
+**Validação da PR #56.** Os dois HTML, dois estilos e três scripts de `b42bf1f` conferiram no domínio oficial. Testamos em Chromium a comparação por ferramenta, a preservação de tarefas e etapas, a desativação do CRM, a troca de solução, o aviso sobre a primeira entrega, a cotação por versão, a inclusão opcional e a restauração ao desfazer. Os oito percursos passaram em 320, 390, 768, 1024 e 1440 px localmente e em 390 e 1440 px no site publicado. A suíte do configurador passou com e sem o interpretador, assim como os 636 cenários da Jade, medição, SEO e as verificações do site. Envios bloqueados.
+
 O teste opcional `node scripts/testar-projeto.mjs` usa Playwright e Chromium com os arquivos locais, com e sem o interpretador da Jade. Consulte o README para a instalação e o uso da variável `CHROMIUM_PATH`.
 
 Para conferir uma nova alteração, execute na raiz do repositório com Node.js 22 ou superior.
@@ -262,8 +268,8 @@ node scripts/testar-jade.mjs
 git diff --check
 ```
 
-Ao retomar, confira a versão atual da `main` e as PRs posteriores à #55. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
+Ao retomar, confira a versão atual da `main` e as PRs posteriores à #56. Trabalhe em uma branch nova a partir da `main`. Revise as telas em celular, tablet e desktop. A integração na `main` aciona o GitHub Pages. Após publicar, confira o domínio oficial e atualize este registro.
 
 ## Texto para iniciar a próxima sessão
 
-> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e confira a main atual. As PRs #54 e #55 publicaram as devoluções, os exemplos agrupados e a comparação das funções da Jade com o pedido. Experimente comparar também as tarefas de integração com o site e o CRM. Confira se a pessoa consegue preservar uma tarefa com sua prioridade. Mantenha o rascunho, a personalização por adesão, a revisão opcional, o modo manual e os temas dos clientes. Teste teclado, toque, Voltar, Desfazer e redução de movimento. Use dados fictícios e bloqueie envios. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
+> Retome o site da Custom Mind em JiyuHenko/siteOficial. Leia docs/ROADMAP.md na branch docs/roadmap-site e confira a main atual. A PR #56 publicou a comparação das tarefas de integração e a simulação em /monte-seu-projeto#jade-crm. Experimente oferecer a transferência para a equipe quando houver atendimento humano, com um resumo que respeite as tarefas de cada etapa. Mantenha o rascunho, a personalização por adesão, a revisão opcional, o modo manual e os temas dos clientes. Teste teclado, toque, Voltar, Desfazer e redução de movimento. Use dados fictícios e bloqueie envios. Antes de usar IA generativa com texto real, confirme infraestrutura, privacidade, custos e disponibilidade de uma API da Jade.
