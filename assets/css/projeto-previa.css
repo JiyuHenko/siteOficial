@@ -133,7 +133,7 @@
 .pv-proposal.pv-human b,.pv-waiting { color:#553686 }
 .pv-waiting { font-weight:660; font-size:.96em }
 #preview-screen :is(.pv-tools-demo,.pv-jade) .pv-alt { background:transparent; border:1px solid #8c77b8; color:#513484 }
-#preview-screen :is(.pv-tools-demo,.pv-jade) [data-pv=reply] { background:#56388b }
+#preview-screen :is(.pv-tools-demo,.pv-jade) :is([data-pv=reply],[data-pv=offer],[data-pv=retry],[data-pv=check]) { background:#56388b }
 :is(.pv-tools-demo,.pv-jade) .pv-actions { scroll-margin-block:12px }
 #preview-screen :is(.pv-tools-demo,.pv-jade) button { scroll-margin-block:10px }
 @container (max-width:455px) {
@@ -147,6 +147,40 @@
   .pv-handoff { padding-inline:.8em }
   .pv-owner { margin-inline:-.8em; padding-inline:.8em }
   .pv-brief strong { font-size:1.12em }
+}
+
+/* A mesma cotação acompanha a conferência, a proposta e a decisão de Lia. */
+.pv-quote {
+  --ink:#553686; --tint:#eee8fc; color:var(--ink); background:white; border:1px solid #c6b7e8;
+  border-radius:14px; box-shadow:0 4px 16px #462a7009
+}
+.pv-quote-item,.pv-quote p { display:flex; align-items:center; gap:.7em; padding:.85em 1em }
+.pv-quote-item { flex-wrap:wrap; color:#414459 }
+.pv-quote-item b { color:var(--ink); font-size:.95em }
+.pv-quote-item .pv-price { margin-left:auto; letter-spacing:-.04em; font-size:1.34em; color:#30244b }
+.pv-quote p { border-radius:0 0 13px 13px; background:var(--tint); font-weight:680; font-size:.95em }
+.pv-quote.pv-won { --ink:#115740; --tint:#d1efe5; border-color:#97ccba }
+.pv-quote.pv-late { --ink:#743d11; --tint:#fff1da; border-color:#edce9e }
+.pv-writes .pv-record .pv-deal-status {
+  display:inline-block; padding:.2em .6em; margin-left:.65em; border-radius:1em;
+  font-size:.93em; font-weight:730; background:#eee8fc; color:#553686
+}
+[data-stage=lost] .pv-writes .pv-record .pv-deal-status { color:#743d11; background:#fff1da }
+[data-stage=won] .pv-writes .pv-record .pv-deal-status { color:#115740; background:#d1efe5 }
+#preview-screen .pv-offers button { flex-direction:column; gap:.1em; padding-block:.6em }
+.pv-offers span { font-weight:570; font-size:.94em }
+#preview-screen .pv-offers button:disabled { color:#625d70; cursor:default; filter:none }
+.pv-tools-demo :is(.pv-message,.pv-quote,.pv-proposal) { scroll-margin-block:12px }
+@container (max-width:375px) {
+  .pv-quote-item { padding:.8em; gap:.55em }
+  .pv-quote-item .pv-price { font-size:1.16em }
+  .pv-writes .pv-record .pv-deal-status { display:block; width:fit-content; margin:.35em 0 0 }
+}
+@container (max-width:310px) {
+  .pv-quote-item .pv-piece { display:none }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pv-quote,.pv-tools-demo:is([data-stage=customer],[data-stage=lost],[data-stage=won]) .pv-message { animation:pv-enter .22s ease-out }
 }
 
 /* O pedido compartilhado entre atendimento e loja */
