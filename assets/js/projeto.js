@@ -105,9 +105,16 @@
     },
     'jade-crm': {
       title:'Do site ao CRM com a Jade',
-      description:'Lia precisa de 12 bolsas até sexta. Chame a equipe para negociar o prazo e veja o que ela decide. Em “Projeto completo”, acompanhe a cotação no CRM.',
+      description:'Chame a equipe para negociar o prazo com Lia. Se ela aceitar, separe as 12 bolsas, simule o pagamento e confirme a retirada. Em “Projeto completo”, acompanhe também o CRM.',
       features:{ia:['respostas','aprovacao','humano']},
       tasks:{site:{chat:'first', catalog:'first'}, crm:{history:'first', log:'later', lead:'later'}},
+    },
+    'retirada': {
+      title:'Da reserva à retirada',
+      description:'Lia combinou de buscar 12 bolsas na sexta às 15h. Separe o pedido, teste o cancelamento ou simule o pagamento e a retirada.',
+      features:{sistema:['pedidos','estoque','caixa']},
+      requires:{sistema:['pedidos','estoque','caixa']},
+      need:'Reservar os itens do pedido, liberar o estoque ao cancelar a reserva e registrar o pagamento e a retirada em momentos distintos.',
     },
     'devolucao': {
       title:'Devolução de uma compra',
@@ -263,6 +270,7 @@
   let inventory = newInventory(!!lab?.reserved);
   const installments = labExamples['labs-parcelas'];
   const returns = labExamples.devolucao;
+  const pickup = labExamples.retirada;
   function newSale(example) {
     const split = example ? example !== 'refund' : lab === installments;
     const sale = {payment:split ? 'split' : 'full', stage:'ask', full:'reserved', split:'reserved', returned:{}};
@@ -278,7 +286,7 @@
   let mode = lab?.features.ia && lab.features.sistema ? together : individual;
   if (lab?.features.site) mode = lab.features.site.includes('agenda') ? calendar : stock;
   if (lab?.tasks) mode = connected;
-  if ((mode === stock || mode === calendar || mode === connected || lab === installments || lab === returns) && window.CMPrevia) {
+  if ((mode === stock || mode === calendar || mode === connected || lab === installments || lab === returns || lab === pickup) && window.CMPrevia) {
     // Com JavaScript, o atalho leva direto ao teste, inclusive no celular.
     modes.before(byId(entry));
   }
@@ -321,6 +329,7 @@
     const canOrder = has('sistema','pedidos') && has('sistema','estoque') && has('ia','respostas') && has('ia','aprovacao');
     const order = (kind === 'sistema' || kind === 'ia') && canOrder;
     if (!has('sistema','pedidos') || !has('sistema','caixa')) counterSale = newSale();
+    if (counterSale.pickup && !has('sistema','estoque')) counterSale = newSale();
     if (!canOrder) linkedSale = newSale();
     else if (!has('sistema','caixa')) {
       // Retirar Caixa não deve reservar novamente a peça já devolvida.
@@ -368,7 +377,8 @@
     for (const button of [individual, stock, calendar, connected, together]) button.setAttribute('aria-pressed', String(button === selected));
     const stockTitle = catalog ? (withJade ? 'Catálogo, estoque e Jade' : 'Catálogo e estoque') :
       withJade ? 'Estoque e atendimento' : 'Estoque e reposição';
-    byId('preview-name').textContent = selected === connected ? 'Jade e integrações' :
+    byId('preview-name').textContent = selected === individual && kind === 'sistema' && counterSale.pickup ? 'Retirada na loja' :
+      selected === connected ? 'Jade e integrações' :
       selected === stock ? stockTitle :
       selected === calendar ? 'Agenda compartilhada' :
       selected === together ? 'Pedido na loja' :
@@ -501,7 +511,8 @@
     const relevant = example?.requires && Object.entries(example.requires).every(([key, ids]) => ids.every(id => has(key, id)));
     const otherColor = !example?.requires && stockJade();
     suggestion.hidden = !(relevant || otherColor) || !!need.value;
-    byId('lab-prompt').textContent = example === installments ? 'Incluir o controle de parcelas no orçamento' :
+    byId('lab-prompt').textContent = example === pickup ? 'Incluir reserva e retirada no orçamento' :
+      example === installments ? 'Incluir o controle de parcelas no orçamento' :
       otherColor ? 'Usar sugestão da prévia com a Jade' : 'Usar sugestão do Labs';
     labNeed.textContent = relevant ? example.need : otherColor ?
       'Sugerir outra cor disponível no mesmo tamanho e aguardar a confirmação para reservar.' : '';
@@ -996,6 +1007,7 @@
 
   function initialize() {
     counterSale = newSale(lab === returns ? 'refund-split' : null);
+    if (lab === pickup) counterSale.pickup = 'store';
     linkedSale = newSale();
     const profile = profiles?.perfil();
     const recommended = {atrair:'site', vendas:'sistema', atender:'ia', integrar:'automacao', agenda:'ia'}[profile?.prioridade];

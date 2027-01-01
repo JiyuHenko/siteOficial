@@ -138,7 +138,7 @@
 #preview-screen :is(.pv-tools-demo,.pv-jade) button { scroll-margin-block:10px }
 @container (max-width:455px) {
   :is(.pv-tools-demo,.pv-jade) .pv-actions:has(.pv-alt) { display:grid; grid-template-columns:1fr }
-  .pv-tools-demo .pv-actions:has([data-pv=handoff]) { grid-template-columns:1fr auto }
+  .pv-tools-demo .pv-actions:has([data-pv=handoff],[data-pv=cancel]) { grid-template-columns:1fr auto }
   :is(.pv-tools-demo,.pv-jade) .pv-actions:has(.pv-alt) .pv-btn:first-child,
   :is(.pv-tools-demo,.pv-jade) [data-pv=back] { grid-column:1/-1 }
 }
@@ -181,6 +181,58 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .pv-quote,.pv-tools-demo:is([data-stage=customer],[data-stage=lost],[data-stage=won]) .pv-message { animation:pv-enter .22s ease-out }
+}
+
+/* Retirada na loja. Cada bolsa da prateleira representa uma unidade. */
+.pv-fulfillment { scroll-margin-block:12px; color:#34294d; --ink:#543484; --tint:#eee8fc }
+.pv-process,.pv-process li,.pv-process span,.pv-pickup-note b { display:flex; align-items:center }
+.pv-process { list-style:none; padding:0; margin:0 0 .85em; gap:.6em; color:#665781; font-weight:700; font-size:.94em }
+.pv-process li { gap:.42em }
+.pv-process li:not(:last-child) { flex:1 }
+.pv-process li:not(:last-child)::after { content:""; height:1px; flex:1; background:#c8c3de }
+.pv-process li > span { justify-content:center; border-radius:50%; width:1.8em; height:1.8em; background:white; border:1px solid #b8abcf }
+.pv-process .pv-ticked { color:#115740 }
+.pv-process .pv-ticked span { color:white; background:#125946; border-color:#125946 }
+.pv-counter { background:white; border:1px solid #d3cae8; border-radius:15px; box-shadow:0 4px 16px #462a7009 }
+.pv-counter .pv-quote-item { border-bottom:1px dashed #d4cce1 }
+.pv-counter .pv-quote-item b { font-size:1.12em; letter-spacing:-.035em; color:#30244b }
+.pv-shelf { display:grid; grid-template-columns:repeat(18,1fr); gap:1.2%; margin:1em 1em 0; padding:.45em 0 .35em; border-bottom:2px solid #e5deef }
+.pv-shelf i { position:relative; aspect-ratio:1.06; border-radius:12% 12% 18% 18%; background:currentColor; transform:perspective(55px) rotateX(23deg) }
+.pv-shelf i::after { content:""; position:absolute; inset:0 0 40%; background:#ffffff38; clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%) }
+.pv-shelf i::before {
+  content:""; position:absolute; left:22%; right:22%; top:-41%; height:58%;
+  border:clamp(1px,.32cqw,2px) solid currentColor; border-radius:60% 60% 0 0
+}
+.pv-shelf .free,.pv-counter [data-stock=available] { color:#14684f }
+.pv-shelf .held,.pv-counter [data-stock=held] { color:#7951ae }
+.pv-shelf .gone { color:#e8e5ed }
+.pv-counter dl { display:grid; grid-template-columns:1fr 1fr 1.17fr; text-align:center; margin:.8em 0 .9em }
+.pv-counter dl div+div { border-left:1px solid var(--rule) }
+.pv-counter dt { justify-content:center; font-size:.94em; color:#524e66 }
+.pv-counter dd { font-weight:780; font-size:1.42em; letter-spacing:-.045em; white-space:nowrap }
+.pv-pickup-note { border-radius:0 0 14px 14px; color:var(--ink); background:var(--tint); padding:.78em 1em; font-size:.96em }
+.pv-pickup-note b { font-size:1.08em; gap:.4em }
+[data-stage=released] .pv-fulfillment { --ink:#743d11; --tint:#fff1da }
+:is([data-stage=paid],[data-stage=collected]) .pv-fulfillment { --ink:#115740; --tint:#d1efe5 }
+[data-stage=released] .pv-writes .pv-record .pv-deal-status { color:#743d11; background:#fff1da }
+:is([data-stage=paid],[data-stage=collected]) .pv-writes .pv-record .pv-deal-status { color:#115740; background:#d1efe5 }
+@container (max-width:365px) {
+  .pv-process { gap:.3em; font-size:.91em }
+  .pv-process li { gap:.26em }
+  .pv-process li > span { width:1.5em; height:1.5em }
+  .pv-counter dd { font-size:1.26em }
+  .pv-shelf { margin-inline:.75em }
+}
+@container (max-width:310px) {
+  .pv-process { justify-content:space-around }
+  .pv-process li { flex-direction:column; flex:1 }
+  .pv-process li:not(:last-child)::after { display:none }
+  .pv-counter dl { grid-template-columns:.9fr 1fr 1.2fr }
+  .pv-counter dd { font-size:1.16em }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .pv-pickup-note,.pv-shelf .held,.pv-shelf .gone { animation:pv-enter .24s ease-out }
+  [data-stage=paid] .pv-counter [data-stock=cash] { animation:pv-enter .24s ease-out }
 }
 
 /* O pedido compartilhado entre atendimento e loja */

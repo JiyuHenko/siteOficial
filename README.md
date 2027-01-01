@@ -138,9 +138,13 @@ Use “Consultar e preparar resposta” e “Chamar equipe”. Em cada entrega, 
 
 Em “Projeto completo”, peça o CEP, simule a resposta da equipe e escolha “Ver resposta da Lia”. Confira o estoque e o prazo. Compare o rascunho de retirada na sexta às 15h com o de entrega na segunda. Simule a proposta de segunda e veja a recusa. Ofereça a retirada, simule a nova proposta e confira a decisão da cliente. A oportunidade fictícia #042 deve passar de “Prazo recusado” a “Venda ganha” sem duplicar. Se a equipe sugeriu retirada no início, Lia já indica o horário e só essa opção aparece. Sem catálogo, o preço só aparece após a conferência da equipe.
 
+Depois do aceite de Lia, escolha “Ver estoque e caixa”. O estoque começa com 18 bolsas à venda e o caixa com R$ 250. Separe as 12 bolsas e confira que restam 6 à venda. Cancele a reserva e veja as 18 disponíveis novamente. Separe outra vez, simule o pagamento de R$ 1.080 e confira o saldo de R$ 1.330. Ao confirmar a retirada, ficam 6 à venda e nenhuma separada. O caixa não muda nessa etapa. Compare as versões e confira que o CRM mantém uma só oportunidade. O pedido e os saldos são fictícios.
+
+A pergunta sobre retirada em `/products/loja-inteligente` leva direto à loja em `/monte-seu-projeto#retirada`. O exemplo começa com o pedido aceito e as funções de pedidos, estoque e caixa. Remova uma delas para voltar à prévia comum. Em Prioridades, a sugestão de reserva e retirada só entra no orçamento quando escolhida. A simulação da Jade não acrescenta funções de sistema ao projeto.
+
 Desative “Atendimento humano” ou adie a função para testar quando aparece a opção de transferência. Sem “Aprovação de respostas” ainda é possível chamar a equipe. Teste também as exceções de horário em `/monte-seu-projeto#ia` e `/monte-seu-projeto#agenda`. Aprovar a resposta da Jade e chamar a equipe são ações independentes.
 
-Avance normalmente e confira que as tarefas do exemplo ficam fora do orçamento. Volte ao atalho e escolha “Usar estas tarefas no projeto” para editar as cinco tarefas em Prioridades. Só as escolhas entram no pedido. A simulação usa dados fictícios em memória e funciona sem o interpretador. Ao configurar tarefas manualmente, volte às funções de IA e selecione “Integrações” na prévia.
+Avance normalmente e confira que as tarefas do exemplo ficam fora do orçamento. Volte ao atalho e escolha “Incluir tarefas do site e do CRM” para editar as cinco tarefas em Prioridades. Só as escolhas entram no pedido. A simulação usa dados fictícios em memória e funciona sem o interpretador. Ao configurar tarefas manualmente, volte às funções de IA e selecione “Integrações” na prévia.
 
 Para testar sem a Jade, abra `/monte-seu-projeto#ia`. Em Prioridades, use “Integrar meu site” e “Integrar meu CRM”. As duas opções aparecem quando o pedido inclui atendimento com IA e a respectiva ferramenta ainda não consta na lista. É possível escolher as tarefas e suas etapas mesmo com o interpretador indisponível.
 
