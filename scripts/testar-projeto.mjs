@@ -26,7 +26,7 @@ async function test(width, manual) {
     }
     if (host !== origin || (manual && pathname.endsWith('/jade-intencao.js'))) return route.abort();
     const html = ['/contato', '/monte-seu-projeto', '/labs', '/labs-agenda', '/diagnostico', '/tecnologia-para-comercio',
-      '/products/jade', '/portfolio/joias-leopoldina', '/portfolio/fernanda-lemos'].includes(pathname);
+      '/products/jade', '/products/loja-inteligente', '/portfolio/joias-leopoldina', '/portfolio/fernanda-lemos'].includes(pathname);
     if (!html && !/^\/assets\/[\w./-]+$/.test(pathname)) return route.abort();
     const file = pathname.slice(1) + (html ? '.html' : '');
     return route.fulfill({path:fileURLToPath(new URL(file, root))});
@@ -491,6 +491,29 @@ async function test(width, manual) {
     assert.equal(await find('#lab-need').isVisible(), false);
     assert.equal(await need.inputValue(), '');
   }
+  // O atalho da loja começa com o pedido aceito e sem nenhuma tarefa de CRM.
+  await page.goto(origin + '/products/loja-inteligente');
+  const pickupFaq = '.questions details:has(a[href="/monte-seu-projeto#retirada"])';
+  await click(pickupFaq + ' summary');
+  await click(pickupFaq + ' a');
+  const pickupAction = key => activate('.pv-tools-demo [data-pv=' + key + ']');
+  await pickupAction('reserve');
+  await pickupAction('pay');
+  await pickupAction('collect');
+  assert.equal(await find('.pv-tools-demo').getAttribute('data-stage'), 'collected');
+  assert.equal(await find('.pv-writes').count(), 0);
+  await pickupAction('restart');
+  assert.equal(await find('[data-stock=available]').innerText(), '18');
+  assert.equal(await find('[data-stock=cash]').innerText(), 'R$ 250');
+  await click('#choose-order');
+  const pickupNeed = await find('#lab-need').innerText();
+  assert.match(pickupNeed, /reserva.*pagamento.*retirada/);
+  assert.equal(await find('#project-need').inputValue(), '');
+  await click('#lab-need');
+  await click('#review-build');
+  assert.equal((await message.inputValue()).split(pickupNeed).length, 2);
+  assert.doesNotMatch(await message.inputValue(), /Lia |15h|bolsas|R\$|#042/);
+
   await page.goto(origin + '/tecnologia-para-comercio');
   const returnFaq = '.sv-options details:has(a[href="/monte-seu-projeto#devolucao"])';
   await click('[aria-controls=devolucao]');
@@ -667,7 +690,9 @@ async function test(width, manual) {
   await teamAction('decision');
   assert.equal(await integrationDemo.getAttribute('data-stage'), 'won');
   assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
-  await teamAction('restart');
+  await teamAction('store');
+  await teamAction('reserve');
+  await checkPickup('reserved', false);
   await activate('[data-delivery=all]');
 
   // O prazo recusado e a nova proposta pertencem à mesma cotação.
@@ -678,6 +703,29 @@ async function test(width, manual) {
     assert.equal(records.match(/#042/g)?.length, 1);
     if (expectedStage === 'lost') assert.match(records, /Prazo recusado/);
     if (expectedStage === 'won') assert.match(records, /Venda ganha/);
+  }
+  // Disponíveis, separadas e saldo de caixa em cada etapa da mesma compra.
+  async function checkPickup(step, crm = true) {
+    const [available, held, cash, actions] = {
+      store:     [18,  0, 'R$ 250',   ['reserve']],
+      reserved:  [ 6, 12, 'R$ 250',   ['cancel', 'pay']],
+      released:  [18,  0, 'R$ 250',   ['reserve']],
+      paid:      [ 6, 12, 'R$ 1.330', ['collect']],
+      collected: [ 6,  0, 'R$ 1.330', []],
+    }[step];
+    if (crm) await checkQuote(step);
+    else {
+      assert.equal(await integrationDemo.getAttribute('data-stage'), step);
+      assert.equal(await integrationDemo.locator('.pv-writes').count(), 0);
+    }
+    const counter = integrationDemo.locator('.pv-fulfillment');
+    for (const [id, value] of Object.entries({available, held, cash})) {
+      const text = await counter.locator('[data-stock=' + id + ']').innerText();
+      assert.equal(text.trim().replace(/\s+/g, ' '), String(value), step + ' · ' + id);
+    }
+    const buttons = integrationDemo.locator('[data-pv]:enabled:visible');
+    const active = await buttons.evaluateAll(els => els.map(el => el.dataset.pv));
+    assert.deepEqual(active.sort(), [...actions, 'restart'].sort(), step);
   }
   await checkQuote('replied');
   await teamAction('customer');
@@ -695,6 +743,7 @@ async function test(width, manual) {
   assert.match(await find('.pv-human').innerText(), /segunda/i);
   await teamAction('decision');
   await checkQuote('lost');
+  assert.equal(await integrationDemo.locator('[data-pv=store]').count(), 0);
   await teamAction('retry');
   await checkQuote('checked');
   assert.equal(await find('[data-offer=pickup]').getAttribute('aria-pressed'), 'true');
@@ -703,12 +752,32 @@ async function test(width, manual) {
   assert.match(await find('.pv-human').innerText(), /sexta/i);
   await teamAction('decision');
   await checkQuote('won');
+  await teamAction('store');
+  await checkPickup('store');
+  await teamAction('reserve');
+  await checkPickup('reserved');
+  await teamAction('cancel');
+  await checkPickup('released');
+  await activate('[data-delivery=first]');
+  await checkPickup('reserved', false);
   await teamAction('restart');
   assert.equal(await integrationDemo.getAttribute('data-stage'), 'start');
+  await activate('[data-delivery=all]');
+  await checkPickup('released');
+  await teamAction('reserve');
+  await checkPickup('reserved');
+  await teamAction('pay');
+  await checkPickup('paid');
+  await teamAction('collect');
+  await checkPickup('collected');
+  await teamAction('restart');
+  assert.equal(await integrationDemo.getAttribute('data-stage'), 'start');
+  assert.equal(await integrationDemo.locator('.pv-fulfillment').count(), 0);
   assert.doesNotMatch(await integrationDemo.innerText(), /#042/);
   await activate(advance);
   await activate(advance);
   assert.equal(await integrationDemo.getAttribute('data-stage'), 'done');
+  assert.equal(await integrationDemo.locator('[data-pv=store]').count(), 0);
   assert.equal(await integrationDemo.locator('.pv-finished').count(), 2);
   assert.doesNotMatch(await find('.pv-writes').innerText(), /retirada|CEP/);
   await teamAction('restart');
@@ -724,9 +793,11 @@ async function test(width, manual) {
   await teamAction('offer');
   await teamAction('decision');
   await checkQuote('won');
+  for (const key of ['store', 'reserve', 'pay', 'collect']) await teamAction(key);
+  await checkPickup('collected');
   await click('#choose-order');
   await click('#review-build');
-  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade|#042|\bLia\b|retirada|sexta|15h/i);
+  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade|#042|\bLia\b|retirada|sexta|15h|reserva|estoque|caixa|pagamento/i);
 
   await page.goto('about:blank');
   await load('jade-crm');
@@ -1314,7 +1385,7 @@ async function test(width, manual) {
   assert.doesNotMatch(await page.evaluate(() => JSON.stringify([location.href, localStorage, sessionStorage, window.dataLayer])), /TesteLocal/);
   assert.deepEqual(errors, []);
   await page.close();
-  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, transferência para a equipe, negociação, caixa de entrada, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
+  console.log('OK — ' + width + ' px, ' + (manual ? 'sem interpretador' : 'com a Jade') + ', etapas, tarefas, integração com site e CRM, transferência para a equipe, negociação, reserva, pagamento e retirada, caixa de entrada, rascunho, guia da Jade, Labs, diagnóstico, pedidos, parcelas, devoluções, catálogo, variações de estoque, sugestão de cor, avisos independentes, portfólio e agenda');
 }
 
 try {

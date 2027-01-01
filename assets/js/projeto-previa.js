@@ -166,7 +166,7 @@
     function focusAction(selector, showSummary) {
       const target = deck.querySelector(selector);
       target.focus({preventScroll:true});
-      const summary = showSummary && deck.querySelector('.pv-handoff,.pv-message,.pv-quote,.pv-proposal');
+      const summary = showSummary && deck.querySelector('.pv-handoff,.pv-message,.pv-quote,.pv-proposal,.pv-fulfillment');
       // Mantenha a escolha e o próximo botão à vista se couberem juntos.
       const actions = deck.querySelector('.pv-actions');
       const fits = el => summary && el.getBoundingClientRect().bottom - summary.getBoundingClientRect().top < innerHeight - 24;
@@ -176,6 +176,95 @@
       } else end.scrollIntoView({block:'nearest',behavior:'instant'});
     }
 
+    // A loja pode começar com a cotação aceita ou abrir direto pelo exemplo
+    // de retirada. Os saldos derivam da etapa, sem acumular cliques ou renders.
+    const order = {units:12, unitPrice:90, stock:18, opening:250};
+    const reais = value => 'R$ ' + value.toLocaleString('pt-BR');
+    const orderValue = order.units * order.unitPrice;
+    const total = '<strong class="pv-price">' + reais(orderValue) + '</strong>';
+    const reset = '<button type="button" data-pv="restart" aria-label="Reiniciar esta versão" title="Reiniciar esta versão">' + icon('reset') + '</button>';
+    const pickupSteps = {
+      store: {
+        title:'Pedido confirmado', note:'Lia combinou a retirada. Ao separar o pedido, sobram 6 bolsas à venda.',
+        log:'Lia confirmou a retirada na sexta às 15h.', status:'Venda ganha',
+        actions:{reserve:['reserved','Separar 12 bolsas','box']},
+      },
+      reserved: {
+        title:'Reserva feita', note:'As 12 bolsas continuam na loja. O caixa só muda quando Lia paga.',
+        log:'A equipe separou as bolsas para Lia.', status:'Aguardando pagamento',
+        actions:{pay:['paid','Simular pagamento','cash'], cancel:['released','Cancelar reserva','back']},
+      },
+      released: {
+        title:'Reserva cancelada', note:'As 12 bolsas voltaram à venda. Nenhum valor entrou no caixa.',
+        log:'A equipe liberou as bolsas antes do pagamento.', status:'Reserva cancelada',
+        actions:{reserve:['reserved','Separar novamente','box']},
+      },
+      paid: {
+        title:'Pagamento recebido', note:'Entraram ' + reais(orderValue) + ' no caixa. As 12 bolsas aguardam Lia na loja.',
+        log:'Lia pagou o pedido. Falta retirar as bolsas.', status:'Pago',
+        actions:{collect:['collected','Confirmar retirada','ok']},
+      },
+      collected: {
+        title:'Retirada concluída', note:'Lia levou as 12 bolsas. O pagamento já estava no caixa.',
+        log:'Lia retirou as 12 bolsas na loja.', status:'Retirado',
+        actions:{},
+      },
+    };
+    function fulfillment(stage) {
+      const step = pickupSteps[stage];
+      const collected = stage === 'collected';
+      const paid = collected || stage === 'paid';
+      const separated = paid || stage === 'reserved';
+      const available = order.stock - (separated ? order.units : 0);
+      const held = separated && !collected ? order.units : 0;
+      const cash = order.opening + (paid ? orderValue : 0);
+      const phases = [['Reserva',separated],['Pagamento',paid],['Retirada',collected]].map(([label, done], i) => {
+        return `<li class="${done ? 'pv-ticked' : ''}"><span aria-hidden="true">${done ? icon('ok') : i + 1}</span>${label}${done ? '<small class="cm-sr">, etapa concluída</small>' : ''}</li>`;
+      });
+      const shelf = Array.from({length:order.stock}, (_,i) =>
+        '<i class="' + (i < available ? 'free' : collected ? 'gone' : 'held') + '"></i>').join('');
+      const buttons = Object.entries(step.actions).map(([key, [,label,symbol]]) =>
+        action(label, symbol, key, key === 'cancel' ? 'pv-alt' : '')).join('');
+      return {
+        ...step,
+        view:`<div class="pv-fulfillment">
+          <ol class="pv-process" aria-label="Etapas do pedido">${phases.join('')}</ol>
+          <div class="pv-counter">
+            <div class="pv-quote-item">${bagArt()}<div><b>${order.units} bolsas lilás</b>Lia · Sexta às 15h</div>${total}</div>
+            <div class="pv-shelf" aria-hidden="true">${shelf}</div>
+            <dl>
+              <div><dt>À venda</dt><dd data-stock="available">${available}</dd></div>
+              <div><dt>Separadas</dt><dd data-stock="held">${held}</dd></div>
+              <div><dt>Caixa</dt><dd data-stock="cash">${reais(cash)}</dd></div>
+            </dl>
+            <div class="pv-pickup-note"><b>${icon(stage === 'released' ? 'back' : paid ? 'ok' : 'box')}${step.title}</b>${step.note}</div>
+          </div>
+        </div>`,
+        buttons:collected ? action('Simular novamente','reset','restart') : buttons + reset,
+      };
+    }
+    const pickupEnd = '<p class="pv-outcome">' + icon('ok') + 'Simulação concluída. Nenhuma cobrança foi feita.</p>';
+
+    function pickupDemo(sale) {
+      function draw() {
+        const {view, buttons} = fulfillment(sale.pickup);
+        deck.dataset.stage = sale.pickup;
+        shell('tools-demo', view + (sale.pickup === 'collected' ? pickupEnd : '') +
+          '<div class="pv-actions">' + buttons + '</div>');
+      }
+      draw();
+      deck.addEventListener('click', event => {
+        const key = event.target.closest('[data-pv]')?.dataset.pv;
+        const next = key === 'restart' ? 'store' : pickupSteps[sale.pickup].actions[key]?.[0];
+        if (!next) return;
+        sale.pickup = next;
+        draw();
+        focusAction('.pv-actions button', true);
+        status.textContent = deck.querySelector('.pv-pickup-note').innerText + ' ' + deck.querySelector('dl').innerText;
+      });
+    }
+    if (tipo === 'sistema' && context?.pickup) return pickupDemo(context);
+
     // O exemplo acompanha as tarefas escolhidas. Cada versão do projeto
     // guarda sua própria conversa e só usa textos e valores fictícios.
     function integrationDemo({tasks, first, progress}) {
@@ -184,7 +273,6 @@
       const firstReady = first.length && ids.some(id => tasks[id] === 'first');
       const version = (id, name) =>
         `<button type="button" data-delivery="${id}" aria-pressed="${id === progress.version}">${name}</button>`;
-      const reset = '<button type="button" data-pv="restart" aria-label="Reiniciar esta versão" title="Reiniciar esta versão">' + icon('reset') + '</button>';
       // Pedir o CEP é uma fala fictícia. A prévia não coleta o endereço.
       function teamView({name, price, known, records, pickup, replied}) {
         const pending = known ? 'Estoque e prazo para sexta-feira.' : 'Preço, estoque e prazo para sexta-feira.';
@@ -203,7 +291,6 @@
       const lia = (channel, message) =>
         `<div class="pv-message"><div class="pv-initial" aria-hidden="true">L</div>
           <div><b>Lia · ${channel}</b><p>${message}</p></div></div>`;
-      const total = '<strong class="pv-price">R$ 1.080</strong>';
 
       // A primeira pergunta e a proposta são escolhas distintas. Mesmo depois
       // de pedir o CEP, a equipe pode resolver o prazo com uma retirada.
@@ -261,7 +348,7 @@
             quote('Compra confirmada', 'Retirada na loja · Sexta às 15h', 'pv-won'),
           log:refused ? 'Lia trocou a entrega por retirada e confirmou a compra.' : 'Lia aceitou a retirada na sexta às 15h.',
           status:'Venda ganha',
-          buttons:action('Simular novamente', 'reset', 'restart'),
+          buttons:action('Ver estoque e caixa', 'box', 'store') + reset,
         };
       }
 
@@ -273,11 +360,12 @@
         const human = full ? on('humano') : first.includes('humano');
         const {stage, pickup} = progress[key];
         const known = hasTask('catalog');
-        const deal = ['customer','checked','offered','lost','won'].includes(stage) ?
+        const inStore = Object.hasOwn(pickupSteps, stage);
+        const deal = inStore ? fulfillment(stage) : ['customer','checked','offered','lost','won'].includes(stage) ?
           negotiation(progress[key], known) : null;
         const handoff = stage === 'handoff' || stage === 'replied';
         const read = stage !== 'start';
-        const complete = stage === 'done' || stage === 'won';
+        const complete = stage === 'done';
         const recorded = complete || stage === 'replied' || !!deal;
         const available = full || firstReady;
         const pending = ids.filter(id => tasks[id] !== 'first');
@@ -307,7 +395,8 @@
         const hasReads = records.length > 0;
         const label = !read ? hasReads ? 'Consultar e preparar resposta' : 'Preparar resposta' :
           approval ? 'Aprovar resposta' : 'Simular resposta';
-        const versionNote = human && stage === 'review' ? 'Para negociar o prazo com Lia, escolha “Chamar equipe”.' :
+        const versionNote = inStore ? 'Simulação da loja · Estoque e caixa fictícios' :
+          human && stage === 'review' ? 'Para negociar o prazo com Lia, escolha “Chamar equipe”.' :
           full ? unsure ? 'Inclui tarefas com etapa a definir.' : 'Inclui também o que ficou para depois.' :
           !available ? 'Ainda não há tarefas de IA para a primeira entrega. Veja o projeto completo.' :
           on('humano') && !human ? 'A equipe pode assumir a conversa no projeto completo.' :
@@ -334,7 +423,7 @@
           </div><p class="pv-version-note">${versionNote}</p>` : ''}
           ${available ? `${conversation}
           ${writes.length && stage !== 'handoff' ? '<div class="pv-writes">' + writes.join('') + '</div>' : ''}
-          ${complete ? completed : ''}
+          ${complete ? completed : stage === 'collected' ? pickupEnd : ''}
           <div class="pv-actions">${buttons}</div>` : ''}`);
       }
       draw();
@@ -359,6 +448,8 @@
         else if (pv === 'check') state.stage = 'checked';
         else if (pv === 'offer') state.stage = 'offered';
         else if (pv === 'decision') state.stage = state.offer === 'pickup' ? 'won' : 'lost';
+        else if (pv === 'store' && state.stage === 'won') state.stage = 'store';
+        else if (pickupSteps[state.stage]?.actions[pv]) state.stage = pickupSteps[state.stage].actions[pv][0];
         else if (pv === 'retry') {
           state.refused = true;
           state.offer = 'pickup';
@@ -369,8 +460,8 @@
           offer || (pv === 'check' && !state.pickup) ? '[data-offer][aria-pressed=true]' :
           route || pv === 'handoff' ? '[data-route][aria-pressed=true]' :
           pv === 'back' ? '[data-pv=handoff]' : '.pv-actions button';
-        focusAction(selector, pv === 'handoff' || !!offer || ['customer','check','offer','decision','retry'].includes(pv));
-        const readable = route || offer ? '.pv-proposal' : '.pv-version-note,.pv-message,.pv-quote,.pv-sources,.pv-handoff,.pv-proposal,.pv-waiting,.pv-writes,.pv-outcome';
+        focusAction(selector, !!pickupSteps[state.stage] || pv === 'handoff' || !!offer || ['customer','check','offer','decision','retry'].includes(pv));
+        const readable = route || offer ? '.pv-proposal' : '.pv-version-note,.pv-pickup-note,.pv-counter dl,.pv-message,.pv-quote,.pv-sources,.pv-handoff,.pv-proposal,.pv-waiting,.pv-writes,.pv-outcome';
         status.textContent = [...deck.querySelectorAll(readable)].map(el => el.innerText).join('. ') || 'Simulação reiniciada.';
       });
     }
