@@ -46,7 +46,8 @@
 #lab-start strong { display:block; font-size:15px; font-weight:680; color:var(--mint) }
 #lab-start p { max-width:68ch; color:#dbd9e4; margin-top:5px; font-size:15px; line-height:1.5 }
 #lab-clear { font-size:14px; color:var(--mint); min-height:44px; text-decoration:underline; text-underline-offset:4px; flex:none }
-#project-need { field-sizing:content; min-height:50px; max-height:240px; resize:vertical; line-height:1.48 }
+#project-need,#connection-text { field-sizing:content; min-height:50px; max-height:240px; resize:vertical; line-height:1.48 }
+#connection-text { min-height:98px }
 #lab-prompt { font-size:13px; color:var(--muted); margin-top:14px }
 #lab-need { color:var(--mint); display:flex; align-items:baseline; gap:10px; font-size:14px; line-height:1.5; text-align:left; min-height:44px; padding:6px 0 }
 #lab-need::before { content:'+'; font-size:18px; line-height:1 }
@@ -250,12 +251,12 @@
 #kind label:has(input:checked) .kind-count { background:#21153121; color:inherit }
 #choose-features.combined .build-pair { margin-top:29px }
 #choose-features.combined #scope-note { color:var(--mint) }
-html:has(#combine-dialog[open]) { overflow:hidden }
-#combine-dialog { padding:0; width:min(540px,100% - 24px); max-width:none; max-height:calc(100dvh - 24px); overscroll-behavior:contain; color:var(--white); margin:auto; border-radius:24px; border:1px solid #d2bbff45; background:radial-gradient(ellipse at top right,#32224b,transparent 53%),#101017 }
-#combine-dialog::backdrop { background:#030409ce; backdrop-filter:blur(8px) }
+html:has(:is(#combine-dialog,#store-dialog)[open]) { overflow:hidden }
+:is(#combine-dialog,#store-dialog) { padding:0; width:min(540px,100% - 24px); max-width:none; max-height:calc(100dvh - 24px); overscroll-behavior:contain; color:var(--white); margin:auto; border-radius:24px; border:1px solid #d2bbff45; background:radial-gradient(ellipse at top right,#32224b,transparent 53%),#101017 }
+:is(#combine-dialog,#store-dialog)::backdrop { background:#030409ce; backdrop-filter:blur(8px) }
 .combine-inner { padding:clamp(20px,4vw,34px) }
-#combine-title { margin-top:12px; font-size:clamp(28px,4vw,37px); line-height:1.08 }
-#combine-hint { font-size:15px }
+:is(#combine-title,#store-title) { margin-top:12px; font-size:clamp(28px,4vw,37px); line-height:1.08 }
+:is(#combine-hint,#store-hint) { font-size:15px }
 #combine-options { margin-block:20px 23px; border-top:1px solid var(--line) }
 #combine-options label { min-height:66px; display:flex; gap:15px; align-items:center; border-bottom:1px solid var(--line); cursor:pointer; padding:12px 0 }
 #combine-options label:has(:checked),#combine-options label:hover { color:var(--lilac) }
@@ -264,10 +265,10 @@ html:has(#combine-dialog[open]) { overflow:hidden }
 #combine-options label svg { width:22px; height:22px }
 #combine-options input { order:1; margin:0 3px 0 auto; width:22px; height:22px; accent-color:var(--lilac); flex:none; cursor:pointer }
 .combine-actions { display:flex; gap:14px; justify-content:space-between; align-items:center }
-#combine-apply { background:var(--lilac); min-height:48px }
-#combine-apply:hover:enabled { background:white }
-#combine-apply:disabled { opacity:.5; cursor:default }
-#combine-cancel { color:#d7cce7; min-height:44px; font-size:15px; font-weight:600 }
+:is(#combine-apply,#store-apply) { background:var(--lilac); min-height:48px }
+:is(#combine-apply,#store-apply):hover:enabled { background:white }
+:is(#combine-apply,#store-apply):disabled { opacity:.5; cursor:default }
+:is(#combine-cancel,#store-cancel) { color:#d7cce7; min-height:44px; font-size:15px; font-weight:600 }
 #priorities fieldset { padding:0; min-width:0; border:0; display:flow-root }
 #priorities fieldset+fieldset { margin-top:24px }
 #priorities legend { float:left; display:flex; align-items:center; padding:0 12px 0 0; min-height:44px; color:var(--lilac); font-weight:670; font-size:17px; letter-spacing:-.02em }
@@ -294,13 +295,13 @@ html:has(#combine-dialog[open]) { overflow:hidden }
   #choose-features.combined .build-pair { margin-top:23px }
   #priorities [data-move] { font-size:12px }
   #priorities legend { font-size:16px }
-  #combine-apply { font-size:14px; padding-inline:16px }
+  :is(#combine-apply,#store-apply) { font-size:14px; padding-inline:16px }
 }
 @media(max-width:380px) {
   #kind label:has(.kind-count:not([hidden])) { font-size:12px; gap:4px }
   .kind-count { min-width:18px; height:18px; font-size:11px }
-  #combine-apply { font-size:13px; padding-inline:12px }
-  #combine-cancel { font-size:13px }
+  :is(#combine-apply,#store-apply) { font-size:13px; padding-inline:12px }
+  :is(#combine-cancel,#store-cancel) { font-size:13px }
   #combine-options label { gap:10px }
   #combine-options label strong { font-size:15px }
   #combine-options label small { font-size:12px }
@@ -309,4 +310,51 @@ html:has(#combine-dialog[open]) { overflow:hidden }
 @media(max-width:420px), (min-width:731px) and (max-width:900px) {
   #existing-tools label { flex-direction:column; align-items:stretch; gap:6px }
   #existing-tools select { width:100%; font-size:16px }
+}
+
+/* Da prévia de retirada ao orçamento */
+#store-project { margin-top:14px }
+#use-tasks:disabled { opacity:.6; cursor:default }
+#review-store,#store-change { display:flex; gap:12px; align-items:center; font-size:15px; width:100% }
+#review-store { padding:14px 18px; background:linear-gradient(110deg,#aa8aff23,#aa8aff0a); color:var(--lilac); border:1px solid #cfacff63; font-weight:680; border-radius:14px; text-align:left; scroll-margin-block:16px }
+#review-store svg:last-child { margin-left:auto }
+#review-store:hover { border-color:var(--lilac); background-color:#ad95ff12 }
+#store-change { justify-content:space-between; margin-top:6px; color:var(--mint); font-size:14px; line-height:1.5; scroll-margin-block:18px }
+#store-undo { flex:none; min-height:44px; color:var(--white); text-decoration:underline; text-underline-offset:4px; font-weight:620 }
+#store-dialog { width:min(570px,100% - 24px) }
+#store-dialog .eyebrow { color:var(--lilac) }
+#store-title:focus { outline:none }
+#store-options { margin-block:18px; border-top:1px solid var(--line) }
+#store-options>div { display:flex; align-items:center; justify-content:space-between; gap:14px; border-bottom:1px solid var(--line); padding-block:12px }
+#store-options label { display:flex; align-items:center; min-height:44px; gap:12px; flex:1; cursor:pointer }
+#store-options label:has(:disabled) { cursor:default }
+#store-options input { flex:none; margin:0; accent-color:var(--lilac); width:21px; height:21px; cursor:inherit }
+#store-options label strong { font-size:16px }
+#store-options label small,#store-note { font-size:13px; line-height:1.45; color:var(--muted) }
+#store-options label:has(:disabled) small { color:var(--mint) }
+#store-options div>span { font-size:14px; color:#d5d1de }
+#store-options select { flex:none; width:169px; min-height:44px; padding:0 8px; border-radius:10px; font-size:15px; background:#201c2b; color:#d5c6ff; border:1px solid #c8aaff59; cursor:pointer }
+#store-options select:has([value=first]:checked) { background:#102522; color:var(--mint); border-color:#9aead957 }
+#store-options select:disabled { color:var(--muted); border-color:var(--line); background:#18151e; opacity:.65; cursor:default }
+#store-options option { background:#18151e; color:white }
+#store-summary { padding:14px 16px; background:#d2bbff0d; border-radius:14px; font-size:14px; line-height:1.5 }
+#store-summary strong { color:var(--mint); font-weight:650 }
+#store-summary p { margin-top:6px; display:flex; flex-wrap:wrap; gap:0 14px }
+#store-summary span { min-width:115px; color:#cbc6d7 }
+#store-note { margin-top:10px }
+#store-dialog .combine-actions { margin-top:18px }
+@media (max-width:540px) {
+  #store-options>div { display:block; padding-block:9px }
+  #store-options select { display:block; font-size:16px; margin:6px 0 0 33px; width:calc(100% - 33px) }
+  #store-options div>span { display:block; margin-left:33px }
+  #store-summary { padding:12px }
+  #store-summary p { display:block }
+  #store-summary span { display:block; font-size:13px }
+  #store-options { margin-block:12px }
+  #store-dialog .combine-inner { padding:18px }
+  #review-store { font-size:14px; gap:9px; padding:13px 12px }
+}
+@media (max-height:810px) {
+  #store-dialog .combine-actions { position:sticky; bottom:0; margin:14px 0 -12px; padding:10px 0 12px; background:#101017; border-top:1px solid var(--line) }
+  #store-dialog { scroll-padding-bottom:86px }
 }
