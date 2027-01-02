@@ -9,7 +9,7 @@
 <link rel="preload" href="/assets/fonts/livia/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/livia/cormorant-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/studio.css">
-<link rel="stylesheet" href="/assets/css/projeto.css?v=7">
+<link rel="stylesheet" href="/assets/css/projeto.css?v=8">
 <link rel="stylesheet" href="/assets/css/projeto-previa.css?v=15">
 <link rel="stylesheet" href="/assets/css/jade-projeto.css?v=15">
 <script>if(location.protocol==='http:'||location.protocol==='https:'){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-MF32WD9H')};</script>
@@ -144,7 +144,18 @@
               <input type="checkbox" autocomplete="off" id="calendar-include">
               <span>Incluir no orçamento<small>Usar a mesma agenda para o site e o atendimento com IA.</small></span>
             </label>
-            <button type="button" id="use-tasks" hidden>Incluir tarefas do site e do CRM</button>
+            <div id="store-project" hidden>
+              <button type="button" id="review-store" aria-haspopup="dialog" aria-controls="store-dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5V14"/></svg>
+                <span>Escolher funções da loja</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+              </button>
+              <div id="store-change" hidden>
+                <span role="status"></span>
+                <button type="button" id="store-undo">Desfazer</button>
+              </div>
+            </div>
+            <button type="button" id="use-tasks" aria-describedby="scope-note" hidden>Incluir tarefas do site e do CRM</button>
             <p id="payment-hint" hidden>Para incluir o controle de parcelas no orçamento, use a sugestão em Prioridades.</p>
             <p id="feature-count" role="status"></p>
             <div id="calendar-option" hidden>
@@ -257,6 +268,21 @@
         <div class="combine-actions">
           <button type="button" id="combine-cancel">Cancelar</button>
           <button type="button" class="studio-btn" id="combine-apply">Confirmar seleção</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="store-dialog" aria-labelledby="store-title" aria-describedby="store-hint">
+      <div class="combine-inner">
+        <span class="eyebrow">Da simulação ao orçamento</span>
+        <h3 id="store-title" tabindex="-1" autofocus>Funções da loja</h3>
+        <p class="build-copy" id="store-hint"></p>
+        <div id="store-options" role="group" aria-labelledby="store-title"></div>
+        <div id="store-summary" role="status" aria-atomic="true"></div>
+        <p id="store-note">A simulação continua completa. Você escolhe as tarefas do site e do CRM separadamente.</p>
+        <div class="combine-actions">
+          <button type="button" id="store-cancel">Cancelar</button>
+          <button type="button" class="studio-btn" id="store-apply" disabled>Aplicar ao projeto</button>
         </div>
       </div>
     </dialog>
@@ -384,6 +410,6 @@
 <script src="/assets/js/projeto-previa.js?v=15" defer></script>
 <script src="/assets/js/jade-intencao.js?v=17" defer></script>
 <script src="/assets/js/jade-projeto.js?v=17" defer></script>
-<script src="/assets/js/projeto.js?v=25" defer></script>
+<script src="/assets/js/projeto.js?v=26" defer></script>
 <script src="/assets/js/projeto-scene.js" defer></script>
 </body></html>

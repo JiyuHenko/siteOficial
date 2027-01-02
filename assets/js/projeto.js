@@ -259,6 +259,12 @@
   const individual = byId('preview-single');
   const connected = byId('preview-tools');
   const useTasks = byId('use-tasks');
+  const storeDialog = byId('store-dialog');
+  const storeOptions = byId('store-options');
+  const reviewStore = byId('review-store');
+  const storeChange = byId('store-change');
+  let storeUndo = null;
+  const inStore = () => !!byId('preview-screen').querySelector('.pv-tools-demo .pv-fulfillment');
   const together = byId('preview-together');
   const calendar = byId('preview-calendar');
   const stock = byId('preview-stock');
@@ -305,6 +311,7 @@
   });
   function changeCalendarSite(include) {
     begin();
+    storeUndo = null;
     assistant?.clearUndo();
     labStart.hidden = byId('prefill').hidden = true;
     siteAdded = include;
@@ -374,6 +381,7 @@
     individual.textContent = kind === 'site' ? 'Só site' : kind === 'ia' ? 'Só Jade' : kind === 'automacao' ? 'Só automação' : 'Só sistema';
     const selected = mode.hidden || modes.hidden ? individual : mode;
     useTasks.hidden = selected !== connected || !tasks?.example;
+    useTasks.disabled = byId('choose-order').disabled;
     for (const button of [individual, stock, calendar, connected, together]) button.setAttribute('aria-pressed', String(button === selected));
     const stockTitle = catalog ? (withJade ? 'Catálogo, estoque e Jade' : 'Catálogo e estoque') :
       withJade ? 'Estoque e atendimento' : 'Estoque e reposição';
@@ -407,6 +415,7 @@
     } else window.CMPrevia(kind, items, highlight, counterSale);
     showPaymentHint();
     syncBriefs();
+    syncStore();
   }
 
   function updatePriorities() {
@@ -448,6 +457,7 @@
       const key = scope.join('+');
       const selected = connections.get(key) || new Set();
       if (!(selected instanceof Set)) return;
+      storeUndo = null;
       if (input.checked) selected.add(option());
       else selected.delete(option());
       connections.set(key, selected);
@@ -460,10 +470,26 @@
       },
     };
   });
+  // A sugestão da loja só vale para o conjunto de funções que a pessoa viu.
+  // Uma frase editada continua sendo texto livre.
+  const storeFunctions = {
+    pedidos:'acompanhar o pedido até a retirada',
+    estoque:'reservar itens e liberar o estoque ao cancelar',
+    caixa:'registrar o pagamento no caixa',
+  };
+  const storeBrief = {
+    selected() { return Object.keys(storeFunctions).filter(id => has('sistema', id)); },
+    enabled() { return scope.includes('ia') && this.selected().length > 0; },
+    option() { return 'store-' + this.selected().join('-'); },
+    get text() {
+      return 'Após a confirmação no atendimento, ' + list.format(this.selected().map(id => storeFunctions[id])) + '.';
+    },
+  };
+  const connectionOptions = [storeBrief, ...briefs];
   function savedConnection() {
     const value = connections.get(scope.join('+'));
     if (typeof value === 'string') return value;
-    return briefs.filter(b => value?.has(b.option()) && b.enabled()).map(b => b.text).join(' ');
+    return connectionOptions.filter(b => value?.has(b.option()) && b.enabled()).map(b => b.text).join(' ');
   }
   function syncBriefs() {
     const value = connections.get(scope.join('+'));
@@ -477,7 +503,8 @@
   const examples = byId('connection-examples');
   const choices = byId('connection-choices');
   function editConnection() {
-    const match = briefs.find(b => b.enabled() && b.text === connection.value);
+    storeUndo = null;
+    const match = connectionOptions.find(b => b.enabled() && b.text === connection.value);
     connections.set(scope.join('+'), match ? new Set([match.option()]) : connection.value);
     examples.hidden = !choices.childElementCount || !!connection.value;
   }
@@ -509,7 +536,7 @@
     }
     const example = comparingInstallments() ? installments : lab;
     const relevant = example?.requires && Object.entries(example.requires).every(([key, ids]) => ids.every(id => has(key, id)));
-    const otherColor = !example?.requires && stockJade();
+    const otherColor = !example?.requires && stockJade() && !inStore();
     suggestion.hidden = !(relevant || otherColor) || !!need.value;
     byId('lab-prompt').textContent = example === pickup ? 'Incluir reserva e retirada no orçamento' :
       example === installments ? 'Incluir o controle de parcelas no orçamento' :
@@ -530,10 +557,12 @@
     connection.value = combined() ? savedConnection() : '';
     choices.replaceChildren();
     if (!combined()) return;
+    const pickupExample = inStore() && storeBrief.enabled();
     const options = [
-      ...briefs.map(b => [b.enabled(), b.text]),
+      [pickupExample, storeBrief.text],
+      ...briefs.map(b => [b.enabled() && !(pickupExample && b.preview === 'stock'), b.text]),
       [has('sistema','pedidos') && has('automacao','alerta'), 'Avisar a equipe quando um pedido entrar no sistema.'],
-      [!sharedStock() && stockJade(), 'Consultar o estoque por cor e tamanho nas respostas da IA.'],
+      [!pickupExample && !sharedStock() && stockJade(), 'Consultar o estoque por cor e tamanho nas respostas da IA.'],
       [has('site','catalogo') && has('ia','respostas'), 'Usar o catálogo do site para responder a dúvidas sobre produtos.'],
       [has('site','agenda') && has('automacao','lembrete'), 'Enviar um lembrete antes da visita agendada pelo site.'],
       [has('site','catalogo') && has('automacao','formulario'), 'Levar o item escolhido no catálogo para o formulário de pedido.'],
@@ -834,7 +863,7 @@
   let conversation;
   function previewTasks() {
     const roles = tools.read();
-    const example = !!lab?.tasks && !labStart.hidden && !Object.keys(roles).length;
+    const example = !!lab?.tasks && (!labStart.hidden || conversation?.storeExample) && !Object.keys(roles).length;
     const selection = example ? lab.tasks : goals;
     const keys = example ? Object.keys(selection) : goalKeys(roles, scope);
     const tasks = Object.assign({}, ...keys.map(key => validGoals(key, selection[key])));
@@ -850,14 +879,147 @@
       const scenario = () => ({stage:'start', pickup:false, offer:'pickup', refused:false});
       conversation = {signature, version:initial ? 'first' : 'all', first:scenario(), all:scenario()};
     }
+    if (!example) delete conversation.storeExample;
     return {tasks, example, first:early, progress:conversation};
   }
   useTasks.addEventListener('click', () => {
-    if (useTasks.hidden || !previewTasks()?.example) return;
+    if (useTasks.hidden || useTasks.disabled || !previewTasks()?.example) return;
     goals = structuredClone(lab.tasks);
     setTools({site:'connect', crm:'connect'});
     useTasks.hidden = true;
     byId('choose-order').click();
+  });
+
+  // Só os códigos das funções e suas etapas saem da revisão. A conversa
+  // pode continuar avançando, inclusive entre uma inclusão e outra.
+  function syncStore() {
+    const available = kind === 'ia' && mode === connected && storeDialog.showModal && inStore();
+    byId('store-project').hidden = !available && !(storeUndo && kind === 'ia' && mode === connected && !connected.hidden);
+    reviewStore.hidden = !available;
+    const complete = Object.keys(storeFunctions).every(id => has('sistema', id));
+    reviewStore.querySelector('span').textContent = complete ? 'Ver funções da loja' : 'Escolher funções da loja';
+    storeChange.hidden = !storeUndo;
+    storeChange.querySelector('span').textContent = storeUndo?.notice || '';
+  }
+  function storePlan() {
+    const additions = [];
+    for (const input of storeOptions.querySelectorAll('input:enabled')) {
+      const select = storeOptions.querySelector('select[data-id="' + input.value + '"]');
+      select.disabled = !input.checked;
+      if (input.checked) additions.push({id:input.value, phase:select.value});
+    }
+    return additions;
+  }
+  function compareStore() {
+    const additions = storePlan();
+    const summary = byId('store-summary');
+    const before = countAll(active);
+    const title = document.createElement('strong');
+    title.textContent = additions.length ? 'Seu projeto passa de ' + before + ' para ' + (before + additions.length) + ' funções' :
+      storeOptions.querySelector('input:enabled') ? 'Nenhuma função nova selecionada' : 'As três funções já estão no projeto';
+    summary.replaceChildren(title);
+    for (const phase of ['first','later']) {
+      const names = additions.filter(a => a.phase === phase).map(a => kinds.sistema.features[a.id][0]);
+      if (!names.length) continue;
+      const row = document.createElement('p');
+      const label = document.createElement('span');
+      label.textContent = stages[phase];
+      row.append(label, list.format(names));
+      summary.append(row);
+    }
+    byId('store-apply').disabled = !additions.length;
+  }
+  reviewStore.addEventListener('click', () => {
+    if (reviewStore.hidden) return;
+    storeOptions.replaceChildren();
+    for (const [id, hint] of Object.entries(storeFunctions)) {
+      const name = kinds.sistema.features[id][0];
+      const included = has('sistema', id);
+      const phase = currentPhase('sistema', id) || 'first';
+      const row = document.createElement('div');
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = id;
+      input.checked = true;
+      input.disabled = included;
+      const text = document.createElement('span');
+      const title = document.createElement('strong');
+      const detail = document.createElement('small');
+      title.textContent = name;
+      detail.textContent = included ? 'Já no projeto' : hint[0].toUpperCase() + hint.slice(1) + '.';
+      text.append(title, detail);
+      label.append(input, text);
+      row.append(label);
+      if (included) {
+        const saved = document.createElement('span');
+        saved.textContent = stages[phase];
+        row.append(saved);
+      } else {
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', 'Etapa de ' + name);
+        select.dataset.id = id;
+        for (const key of ['first','later']) select.add(new Option(stages[key], key));
+        select.value = phase;
+        row.append(select);
+      }
+      storeOptions.append(row);
+    }
+    byId('store-hint').textContent = storeOptions.querySelector('input:enabled')
+      ? 'Escolha o que incluir no sistema e quando. Suas escolhas anteriores continuam valendo.'
+      : 'Você pode mudar as etapas em Prioridades.';
+    byId('store-note').hidden = useTasks.hidden || !storeOptions.querySelector('input:enabled');
+    compareStore();
+    storeDialog.showModal();
+    storeDialog.scrollTop = 0;
+  });
+  storeOptions.addEventListener('change', compareStore);
+  byId('store-cancel').addEventListener('click', () => storeDialog.close());
+  byId('store-apply').addEventListener('click', () => {
+    const additions = storePlan();
+    if (!storeDialog.open || !additions.length) return;
+    begin();
+    assistant?.clearUndo();
+    storeDialog.close();
+    const system = models.get('sistema');
+    const expanding = !scope.includes('sistema');
+    const keys = Object.keys(kinds).filter(key => key === 'sistema' || scope.includes(key));
+    const target = keys.join('+');
+    const names = additions.map(a => kinds.sistema.features[a.id][0]);
+    if (!useTasks.hidden) conversation.storeExample = true;
+    storeUndo = {scope, system, previous:storeUndo,
+      connection:connections.get(target), notice:'No projeto · ' + list.format(names)};
+    // Outra combinação pode ter sido apenas visitada. Não puxe seu texto
+    // nem as funções padrão do sistema para o pedido atual.
+    if (expanding) {
+      const value = connections.get(scope.join('+'));
+      if (value === undefined) connections.delete(target);
+      else connections.set(target, structuredClone(value));
+    }
+    const model = expanding ? {chosen:new Set(), later:new Set()} : structuredClone(system);
+    for (const {id, phase} of additions) {
+      model.chosen.add(id);
+      if (phase === 'later') model.later.add(id);
+    }
+    models.set('sistema', model);
+    setScope(keys, 'ia');
+    byId('store-undo').focus({preventScroll:true});
+    storeChange.scrollIntoView({block:'nearest'});
+  });
+  byId('store-undo').addEventListener('click', () => {
+    if (!storeUndo) return;
+    const before = storeUndo;
+    storeUndo = before.previous;
+    if (before.system) models.set('sistema', before.system);
+    else models.delete('sistema');
+    if (!before.scope.includes('sistema')) {
+      if (before.connection === undefined) connections.delete(scope.join('+'));
+      else connections.set(scope.join('+'), before.connection);
+    }
+    setScope(before.scope, 'ia');
+    const focus = reviewStore.hidden ? connected : reviewStore;
+    focus.focus({preventScroll:true});
+    focus.scrollIntoView({block:'nearest'});
   });
 
   function generate(now, future, link, context) {
@@ -1082,6 +1244,8 @@
     picker.close();
     if (keys.length === scope.length && keys.every(key => scope.includes(key))) return;
     begin();
+    storeUndo = null;
+    if (conversation) delete conversation.storeExample;
     assistant?.clearUndo();
     byId('prefill').hidden = true;
     labStart.hidden = true;
@@ -1098,6 +1262,8 @@
       const key = event.target.value;
       if (combined()) setKind(key);
       else {
+        storeUndo = null;
+        if (conversation) delete conversation.storeExample;
         assistant?.clearUndo();
         labStart.hidden = true;
         setScope([key], key);
@@ -1106,6 +1272,7 @@
   });
   byId('features').addEventListener('change', ({target}) => {
     begin();
+    storeUndo = null;
     assistant?.clearUndo();
     if (!lab?.tasks) labStart.hidden = true;
     if (kind === 'site') siteAdded = false;
@@ -1119,9 +1286,11 @@
   });
   byId('preview-screen').addEventListener('click', event => {
     if (event.target.closest('button')) begin();
+    if (mode === connected) syncStore();
     if (event.target.closest('[data-payment],[data-pv]')) showPaymentHint();
   });
   function setPriority(input, essential) {
+    if (input.dataset.kind === 'sistema') storeUndo = null;
     const model = models.get(input.dataset.kind);
     input.checked = essential;
     if (essential) model.later.delete(input.value);
@@ -1209,6 +1378,8 @@
 
   const dialog = byId('clear-project');
   function forgetLab() {
+    storeUndo = null;
+    conversation = null;
     mode = individual;
     siteAdded = false;
     lab = null;
@@ -1226,6 +1397,7 @@
     byId('build-question').focus();
   });
   function reset() {
+    storeUndo = null;
     if (lab) forgetLab();
     else {
       mode = individual;
@@ -1342,10 +1514,11 @@
     begin();
     const before = {
       kind, page, scope, mode, counterSale:structuredClone(counterSale), linkedSale:structuredClone(linkedSale), inventory:structuredClone(inventory),
-      conversation:structuredClone(conversation),
+      conversation:structuredClone(conversation), storeUndo,
       siteAdded, models:new Map(models), tools:tools.read(), goals, labHidden:labStart.hidden, prefill:byId('prefill').hidden,
     };
     const {included, updates, confirmed, tasks} = suggestionPlan(selections, phases, changes, goalEdits);
+    storeUndo = null;
     goals = tasks;
     setTools(confirmed);
     for (const [key, model] of updates) models.set(key, model);
@@ -1371,6 +1544,7 @@
       models.clear();
       goals = before.goals;
       conversation = before.conversation;
+      storeUndo = before.storeUndo;
       setTools(before.tools);
       before.models.forEach((model, key) => models.set(key, model));
       byId('prefill').hidden = before.prefill || !profiles?.perfil();

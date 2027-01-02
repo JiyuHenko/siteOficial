@@ -795,9 +795,81 @@ async function test(width, manual) {
   await checkQuote('won');
   for (const key of ['store', 'reserve', 'pay', 'collect']) await teamAction(key);
   await checkPickup('collected');
+
+  // A revisão da loja não altera o pedido até a confirmação, mesmo sem o interpretador.
+  const storeFeature = id => '#store-options input[value=' + id + ']';
+  const activeKinds = () => find('#kind input:enabled').evaluateAll(inputs => inputs.map(el => el.value).sort());
+  const initialKinds = await activeKinds();
+  await activate('#review-store');
+  assert.ok(await find('#store-dialog').isVisible());
+  for (const id of ['pedidos','estoque','caixa']) await click(storeFeature(id));
+  assert.ok(await find('#store-apply').isDisabled());
+  await activate('#store-cancel');
+  assert.ok(await find('#store-dialog').isHidden());
+  assert.deepEqual(await activeKinds(), initialKinds);
+  await checkPickup('collected');
+
+  await activate('#review-store');
+  await click(storeFeature('estoque'));
+  await find('#store-options select[data-id=caixa]').selectOption('later');
+  const storeSummary = await find('#store-summary').innerText();
+  assert.match(storeSummary, /pedidos/i);
+  assert.match(storeSummary, /caixa/i);
+  assert.doesNotMatch(storeSummary, /estoque/i);
+  await activate('#store-apply');
+  assert.deepEqual(await activeKinds(), ['ia','sistema']);
+  await checkPickup('collected');
+  await activate('#review-store');
+  for (const id of ['pedidos','caixa']) {
+    assert.ok(await find(storeFeature(id)).isChecked());
+    assert.ok(await find(storeFeature(id)).isDisabled());
+  }
+  assert.ok(await find(storeFeature('estoque')).isEnabled());
+  await activate('#store-cancel');
+  await click('#choose-order');
+  assert.ok(await find('#priorities input[value=pedidos]').isChecked());
+  assert.ok(!await find('#priorities input[value=caixa]').isChecked());
+  assert.equal(await find('#priorities input[value=estoque]').count(), 0);
+  assert.equal(await find('#connection-text').inputValue(), '');
+  await click('#review-build');
+  assert.match(await message.inputValue(), /Controle de pedidos[\s\S]+Para depois[\s\S]+Caixa/);
+  assert.doesNotMatch(await message.inputValue(), /estoque|retirada|pagamento|CRM|Lia |R\$|bolsa|#042/i);
+  await click('#edit-order');
+  await click('#edit-features');
+  await activate('#store-undo');
+  assert.deepEqual(await activeKinds(), initialKinds);
+  await checkPickup('collected');
   await click('#choose-order');
   await click('#review-build');
-  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade|#042|\bLia\b|retirada|sexta|15h|reserva|estoque|caixa|pagamento/i);
+  assert.doesNotMatch(await message.inputValue(), /CRM|chat|cotação|R\$|bolsa|histórico|catálogo|oportunidade|#042|\bLia\b|retirada|sexta|15h|reserva|estoque|caixa|pagamento|controle de pedidos/i);
+
+  // A sugestão acompanha as funções da loja e exige uma escolha explícita.
+  await click('#edit-order');
+  await click('#edit-features');
+  await activate('#review-store');
+  await click(storeFeature('estoque'));
+  await activate('#store-apply');
+  await click('#choose-order');
+  await click('#priorities label:has([value=caixa])');
+  await click('#connection-choices button:first-child');
+  const storeNote = await find('#connection-text').inputValue();
+  assert.match(storeNote, /retirada.*pagamento no caixa/);
+  assert.doesNotMatch(storeNote, /estoque|Lia |R\$|bolsa/i);
+  await click('#review-build');
+  assert.equal((await message.inputValue()).split(storeNote).length, 2);
+  await click('#edit-order');
+  await click('#edit-features');
+  await checkPickup('collected');
+  assert.ok(await find('#store-undo').isHidden());
+  await click('#kind label:has([value=sistema])');
+  await click('#features label:has([value=caixa])');
+  await click('#choose-order');
+  assert.equal(await find('#connection-text').inputValue(), '');
+  await click('#edit-features');
+  await click('#features label:has([value=pedidos])');
+  await click('#kind label:has([value=ia])');
+  await checkPickup('collected');
+  assert.ok(await find('#use-tasks').isDisabled());
 
   await page.goto('about:blank');
   await load('jade-crm');
